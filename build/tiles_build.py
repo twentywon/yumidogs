@@ -69,7 +69,7 @@ def grass():
                 if not(-40<min(y[i],ey)+oy and max(y[i],ey)+oy<M+40):continue
                 d.line([(x[i]+ox,y[i]+oy),(mx+ox,my+oy)],fill=s(c*.78),width=w);d.line([(mx+ox,my+oy),(ex+ox,ey+oy)],fill=s(c*1.12),width=w)
     q=np.asarray(im.resize((N,N),Image.LANCZOS))/255.;l=np.where(q<=.04045,q/12.92,((q+.055)/1.055)**2.4)
-    save('grass',l*1.35*(1+.05*fbm(4,1.8,1,6)[...,None]))
+    save('grass',l*1.12*(1+.05*fbm(4,1.8,1,6)[...,None]))
 
 # ---- dirt: packed earth with clods, damp patches and small stones (1.5 m) ----
 def dirt():
