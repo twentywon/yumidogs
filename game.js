@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 if(!window.THREE||!THREE.GLTFLoader||!THREE.RGBELoader){$('load').textContent='3D 엔진을 불러오지 못했어요. 페이지를 새로 고쳐 주세요.';throw new Error('three missing')}
 const A='assets/',KEY='yumidogs-1',LM_SCALE=4;
-const POOL={x:1.25,z:-.85,r:.58},STONE={x:-1.25,z:-1.05},LAMP=new THREE.Vector3(-1.25,.52,-1.05),WATER=.045,BR=.035;
+const POOL={x:99,z:99,r:.58},STONE={x:-1.25,z:-1.05},BED=STONE,MR=.16,LAMP=new THREE.Vector3(-1.25,.52,-1.05),WATER=.045,BR=.035;
 const SUN_DIR=new THREE.Vector3(.7827,-.582,.2208).normalize(),SUN_COS=.582;
 const SHELL='#d4f0b2',lc=h=>new THREE.Color(h).convertSRGBToLinear();
 const FOODS={
@@ -16,14 +16,14 @@ const HINT0={pet:'등을 문지르거나 머리를 살살 긁어 주세요. 톡 
 const CUPS=[{n:'새싹컵',d:'처음 나가는 거북이들의 짧은 물길',len:5,beat:.62,riv:[.24,.27,.29],prize:[15,8,4,2]},
   {n:'물결컵',d:'제법 빠른 거북이들이 모여요',len:6,beat:.58,riv:[.3,.33,.36],prize:[30,15,8,3]},
   {n:'파도컵',d:'박자를 거의 완벽하게 맞춰야 이겨요',len:7,beat:.54,riv:[.36,.39,.42],prize:[60,30,15,5]}];
-const RIV=[{n:'번개',c:'#e8862f',sh:'#ffc98c',s:1.02},{n:'느긋이',c:'#8f7be0',sh:'#d2bfff',s:.96},{n:'파도',c:'#2f93d0',sh:'#a9d6ff',s:1}];
+const RIV=[{n:'번개',c:'#e8862f',sh:'#d9a066',s:1.02},{n:'느긋이',c:'#8f7be0',sh:'#9a948c',s:.96},{n:'파도',c:'#2f93d0',sh:'#6b4a35',s:1}],SWIMY=-.15;
 const now=()=>Date.now(),cl=v=>Math.max(0,Math.min(100,+v||0)),V=()=>new THREE.Vector3();
 const bat=w=>{const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28>0};
 const jo=(w,a,b)=>w+(bat(w)?a:b);
 const callName=n=>{if(n.length>1&&n.endsWith('이')&&bat(n.slice(0,-1)))return n.slice(0,-1)+'아';return n+(bat(n)?'아':'야')};
 const fresh=()=>({name:'초록이',hunger:58,mood:72,clean:46,bond:22,coins:30,food:{pellet:5,lettuce:4,shrimp:3,berry:1},deco:{plant:true,log:false,flower:false},req:{day:'',list:[]},place:{},voice:{name:{n:0,w:[]},tr:{},sk:{}},tip:{},lamp:true,snd:true,wins:0,races:0,plays:0,walks:0,walkM:0,cup:0,best:[0,0,0],born:now()-2*864e5,last:now()});
 const rugH=(x,z)=>Math.hypot(x+.45,z+.75)<.95?.01:0;
-const stoneH=(x,z)=>{const dx=(x-STONE.x)/.33,dz=(z-STONE.z)/.27,r2=dx*dx+dz*dz;return r2<1?-.005+.09*Math.sqrt(1-r2*r2*r2):-1};
+const stoneH=(x,z)=>{const dx=Math.abs(x-BED.x)/.37,dz=Math.abs(z-BED.z)/.3,r=Math.pow(dx*dx*dx*dx+dz*dz*dz*dz,.25);return r<.7?.04:r<1?.04+.045*Math.sin(Math.PI*(r-.7)/.3):-1};   // the dog bed: a cushion inside a low padded rim
 const poolH=(x,z)=>{const r=Math.hypot(x-POOL.x,z-POOL.z);return r<.58?.008:r<.7?.008+.08*Math.sin(Math.PI*(r-.58)/.12):-1};
 const hAt=(x,z)=>Math.max(rugH(x,z),stoneH(x,z),poolH(x,z));
 const inPool=(x,z)=>false;
@@ -48,7 +48,7 @@ const F=[],P=[],RP=[];
 const FM={on:false,arr:false,tx:0,tz:0,dx:0,dz:1,idle:0,react:0,lx:0,ly:0,tlx:0,tly:0,q:null};
 const B={on:false,p:new THREE.Vector3(),v:new THREE.Vector3(),wet:false,rest:0,snd:0};
 const FIMG={};
-const size=()=>.8+Math.min(100,S.bond)/100*.3;
+const size=()=>.9+Math.min(100,S.bond)/100*.1;
 
 /* ---------- sound: tiny synthesized effects, no files ---------- */
 const SND=(()=>{let ac=null,out=null,nb=null;const ok=()=>ac&&S&&S.snd;
@@ -104,7 +104,7 @@ try{const o=JSON.parse(localStorage.getItem(QK)||'null');if(o){QS.auto=o.auto!==
 function shadowSize(l,n){if(l.shadow.mapSize.x===n)return;l.shadow.mapSize.set(n,n);if(l.shadow.map){l.shadow.map.dispose();l.shadow.map=null}}
 function qLight(l,k){QS.sh.push([l,k]);qApplyLight(l,k)}
 function qApplyLight(l,k){const L=QLV[QS.lv];if(k==='spot'){if(L.spot)shadowSize(l,L.spot)}else shadowSize(l,L.sun)}   // the lamp's shadow is switched in draw()
-function qApply(){const L=QLV[QS.lv];ren.setPixelRatio(Math.min(L.pr,window.devicePixelRatio||1));fit();
+function qApply(){const L=QLV[QS.lv];DOG.quality([10,16,22][QS.lv]);ren.setPixelRatio(Math.min(L.pr,window.devicePixelRatio||1));fit();
   for(const [l,k] of QS.sh)qApplyLight(l,k);
   const w=QS.water;if(w&&w.userData.nm){const m=w.material,want=L.rip?w.userData.nm:null;if(m.normalMap!==want){m.normalMap=want;m.needsUpdate=true}}}
 function qSave(){try{localStorage.setItem(QK,JSON.stringify({auto:QS.auto,lv:QS.lv}))}catch(e){}}
@@ -486,7 +486,7 @@ function handFeed(){if(T.handFood||T.hideT>0)return;const d=FOODS[sel];
   if(S.food[sel]<=0){note(`${jo(d.n,'이','가')} 다 떨어졌어요. 상점에서 사 주세요.`);return}
   S.food[sel]--;const m=W.food[sel].clone();scene.add(m);T.handFood={k:sel,m,left:d.bites*d.count,t:-.35};FM.idle=0;ui();save();say('냠?')}
 function handFeedStep(dt){const h=T.handFood,z=size(),d=FOODS[h.k];h.t+=dt;
-  const ca=Math.cos(T.a),sa=-Math.sin(T.a);h.m.position.set(T.x+ca*.3*z,T.y+.062*z+Math.sin(tm*3)*.002,T.z+sa*.3*z);h.m.rotation.set(0,T.a+.4,h.k==='lettuce'?.5:0);
+  const ca=Math.cos(T.a),sa=-Math.sin(T.a);h.m.position.set(T.x+ca*.27*z,T.y+.218*z+Math.sin(tm*3)*.002,T.z+sa*.27*z);h.m.rotation.set(0,T.a+.4,h.k==='lettuce'?.5:0);
   if(h.t>=.55){h.t=0;h.left--;if(!h.rq){h.rq=1;reqHit('hand');reqHit('eat_'+h.k)}T.chomp=.45;T.lunge=.3;S.hunger=cl(S.hunger+d.fill);S.mood=cl(S.mood+d.mood+.5);S.bond=cl(S.bond+.6*(1-S.bond/115));
     puff('c',h.m.position,4,ctex(d.crumb));SND.chomp();
     if(h.left<=0){kill(h.m);T.handFood=null;say(d.say);puff('h',headPos(),3);SND.happy();save()}
@@ -494,15 +494,15 @@ function handFeedStep(dt){const h=T.handFood,z=size(),d=FOODS[h.k];h.t+=dt;
 
 /* ---------- petting ---------- */
 function rub(p){FM.idle=0;
-  if(mode==='brush'){if(!inPool(T.x,T.z)){if(T.sayT<=0)say('풀장으로 갈게요');if(!T.bathN||tm-T.bathN>6){T.bathN=tm;hush(`목욕은 풀장에서 해요. ${jo(S.name,'이','가')} 물에 들어가면 등껍질을 문질러 주세요.`)}T.busy=Math.min(T.busy,.15);return}
+  if(mode==='brush'){T.joy=Math.max(T.joy||0,.6);
     const b=S.clean;S.clean=cl(S.clean+2.6);S.mood=cl(S.mood+.25);puff('b',p,2);if(Math.random()<.22)SND.paddle(Math.random()*2|0);
     if(b<100&&S.clean>=100){reqHit('shine');say('반짝반짝!');puff('s',headPos(),5);SND.happy();hush('등껍질이 반짝반짝해졌어요!')}}
-  else{reqHit('pet');S.mood=cl(S.mood+1.4);S.bond=cl(S.bond+.35*(1-S.bond/115));puff('h',p,1);if(T.hideT>0)T.hideT=Math.min(T.hideT,.25);if(T.sayT<=0&&Math.random()<.18)say(['좋아요','헤헤','더 해줘요','기분 최고'][Math.random()*4|0])}}
-function scratch(p){FM.idle=0;reqHit('scratch');T.scr=Math.min(1,T.scr+.35);S.mood=cl(S.mood+1.2);S.bond=cl(S.bond+.45*(1-S.bond/115));puff('h',p,1);T.hideT=Math.min(T.hideT,.2);
+  else{reqHit('pet');S.mood=cl(S.mood+1.4);S.bond=cl(S.bond+.35*(1-S.bond/115));puff('h',p,1);T.joy=1;if(T.sayT<=0&&Math.random()<.18)say(['좋아요','헤헤','더 해줘요','기분 최고'][Math.random()*4|0])}}
+function scratch(p){FM.idle=0;reqHit('scratch');T.scr=Math.min(1,T.scr+.35);S.mood=cl(S.mood+1.2);S.bond=cl(S.bond+.45*(1-S.bond/115));puff('h',p,1);T.joy=1;
   if(T.sayT<=0&&Math.random()<.22)say(['시원해요','거기거기!','헤헤','좋아요~'][Math.random()*4|0]);if(Math.random()<.2)SND.happy()}
 function tapHead(){FM.idle=0;const shy=FM.on?(S.bond<20?.5:.08):(S.bond<35?1:.3);
-  if(Math.random()<shy){T.hideT=1.8;S.mood=cl(S.mood-1);say('깜짝!');SND.hide();hush(`${jo(S.name,'이','가')} 놀라서 등껍질 속에 숨었어요. 등을 문질러 달래 주세요.`)}
-  else{T.nod=.9;S.mood=cl(S.mood+2);S.bond=cl(S.bond+.3);puff('h',headPos(),2);SND.boop();say(FM.on?['안녕!','헤헤','왜 불렀어요?'][Math.random()*3|0]:'안녕!')}}
+  if(Math.random()<shy){T.flinch=1.1;T.busy=Math.max(T.busy,.9);S.mood=cl(S.mood-1);say('깜짝!');SND.hide();hush(`${jo(S.name,'이','가')} 놀라서 등껍질 속에 숨었어요. 등을 문질러 달래 주세요.`)}
+  else{T.nod=.9;T.joy=1;S.mood=cl(S.mood+2);S.bond=cl(S.bond+.3);puff('h',headPos(),2);SND.boop();say(FM.on?['안녕!','헤헤','왜 불렀어요?'][Math.random()*3|0]:'안녕!')}}
 
 /* ---------- call: the turtle walks up to the screen ---------- */
 function camOK(x,z){if(x<-2.3||x>2.3||z<-2.3||z>1.9)return false;if(x>.45&&x<2.15&&z<-1.9)return false;if(Math.hypot(x+1.95,z+2.05)<.36)return false;if(Math.hypot(x+1.78,z+1.5)<.15)return false;if(x>1.75&&z>-2.05&&z<-1.35)return false;return true}
@@ -764,7 +764,9 @@ const toyNear=()=>Math.hypot(TY.p.x-PL.x,TY.p.z-PL.z)<=REACH;
 const canGrab=()=>TY.g&&((TY.st==='free'&&toyNear())||(TY.st==='mouth'&&Math.hypot(T.x-PL.x,T.z-PL.z)<=REACH+.15));
 function dropPt(){return{x:Math.max(-1.7,Math.min(1.8,PL.x)),z:Math.min(.8,PL.z-.62)}}
 function mouthPos(){const z=size();W.turtle.position.set(T.x,T.y,T.z);W.turtle.rotation.y=T.a;W.turtle.scale.setScalar(z);// sync the model first: the simulation can step ahead of the last draw
-  const p=headPos(),d=TOYS[TY.k],f=.062*z+d.co*z;p.x+=Math.cos(T.a)*f;p.z-=Math.sin(T.a)*f;p.y-=.012*z;return p}
+  const p=V(),d=TOYS[TY.k],f=d.co*z*.5;W.dog.mouth.getWorldPosition(p);p.x+=Math.cos(T.a)*f;p.z-=Math.sin(T.a)*f;p.y-=.004*z;return p}
+// where the mouth comes down when the dog reaches for the floor
+function mouthFloor(){const z=size(),p=V();return p.set(T.x+Math.cos(T.a)*MR*z,T.y,T.z-Math.sin(T.a)*MR*z)}
 function heldTarget(){const r=cv.getBoundingClientRect();ndc.set((HT.x-r.left)/r.width*2-1,-(HT.y-r.top)/r.height*2+1);W.ray.setFromCamera(ndc,cam);return W.ray.ray.origin.clone().addScaledVector(W.ray.ray.direction,.55*Math.sqrt(38/cam.fov))}
 function spawnToy(k){if(TY.g){scene.remove(TY.g)}const t=makeToy(k);Object.assign(TY,{k,g:t.g,pick:t.pick,st:'free',wet:false,rest:0});scene.add(t.g);
   const D=dropPt();TY.p.set(D.x+(Math.random()-.5)*.2,gB(D.x,D.z)+.3,D.z+.12);TY.v.set(0,0,0);TY.w.set(2,5,1);t.g.position.copy(TY.p);t.g.rotation.y=Math.random()*6;FT.st='';
@@ -790,9 +792,9 @@ function releaseToy(e){const t1=e.timeStamp||performance.now();HT.hist.push({x:e
     else if(S.hunger<15){if(T.sayT<=0)say('배고파요…')}
     else{FT.st='go';FT.t=0;FT.delay=.3;FT.ap=null;if(Math.random()<.5)say(['잡으러 갈게요!','저기다!','기다려!'][Math.random()*3|0])}}
   else{TY.v.set(0,0,0)}}
-function fetched(){reqHit('fetch');if(TY.k==='ball')reqHit('fetch_ball');FT.n++;S.plays++;S.mood=cl(S.mood+3);S.bond=cl(S.bond+.6*(1-S.bond/115));S.hunger=cl(S.hunger-.6);puff('h',headPos(),2);SND.happy();T.nod=.5;
+function fetched(){T.joy=1;reqHit('fetch');if(TY.k==='ball')reqHit('fetch_ball');FT.n++;S.plays++;S.mood=cl(S.mood+3);S.bond=cl(S.bond+.6*(1-S.bond/115));S.hunger=cl(S.hunger-.6);puff('h',headPos(),2);SND.happy();T.nod=.5;
   say(['가져왔어요!','또 던져 주세요!','찾았다!','헤헤, 여기요'][Math.random()*4|0]);save();
-  if(FT.n>=6+Math.random()*4){FT.n=0;FT.st='';T.tired=18;T.tx=S.lamp?STONE.x:POOL.x;T.tz=S.lamp?STONE.z:POOL.z;T.idle=4;
+  if(FT.n>=6+Math.random()*4){FT.n=0;FT.st='';T.tired=18;T.tx=BED.x;T.tz=BED.z;T.idle=4;
     setTimeout(()=>{say('헥헥, 좀 쉴래요')},1200)}}
 function stepToy(dt){nearRing.material.opacity=0;W.bblob.visible=false;if(!TY.g){aimShow(null);return}
   TY.g.visible=mode==='play';if(mode!=='play'){aimShow(null);return}   // the toy is put away outside play time
@@ -918,7 +920,7 @@ function fetchStep(dt,z,sp){const run=sp*1.35,p=TY.p,d=TOYS[TY.k],far=!toyNear()
     case 'line':{if(TY.st!=='free'){FT.st='';return false}
       FT.t2+=dt;const L=mouthL(),dd=Math.hypot(p.x-T.x,p.z-T.z);
       if(dd>L+.25||Math.hypot(TY.v.x,TY.v.z)>.6){FT.st='go';return true}
-      const df=turnTo(Math.atan2(-(p.z-T.z),p.x-T.x),dt*.8),m=mouthPos(),ex=p.x-m.x,ez=p.z-m.z,c=Math.cos(T.a),sn=Math.sin(T.a),along=ex*c-ez*sn,side=Math.abs(ex*sn+ez*c);
+      const df=turnTo(Math.atan2(-(p.z-T.z),p.x-T.x),dt*.8),m=mouthFloor(),ex=p.x-m.x,ez=p.z-m.z,c=Math.cos(T.a),sn=Math.sin(T.a),along=ex*c-ez*sn,side=Math.abs(ex*sn+ez*c);
       if(df<.1){if(along>.006){T.want=Math.min(.2,along*4+.04);const st=Math.min(along,T.v*dt);T.x+=c*st;T.z-=sn*st}
         else if(along<-.012){const st=Math.min(-along,.12*dt);T.x-=c*st;T.z+=sn*st;T.bk=.12}   // a little step back
         else if(side<.02&&(TY.wet||p.y-d.h<topAt(p.x,p.z,p.y-d.h)+.012)){FT.st='pick';FT.t=.3}}   // floating, or lying still on the ground
@@ -973,12 +975,11 @@ function stepBrush(dt){const on=mode==='brush'&&!!drag&&SB.have;SB.vis+=((on?1:0
 // lamp pole, cushion, plant pot, flower pot (when out), the sideboard's legs: the turtle walks round them
 const TOBS=[[-1.78,-1.5,.22],[2.1,-1.7,.38],[-1.95,-2.04,.36],[.33,-1.98,.24,'flower'],[.62,-2.08,.15],[1.98,-2.08,.15],[.62,-2.42,.15],[1.98,-2.42,.15]];
 function wander(){const r=Math.random();
-  if(S.lamp&&r<.27){T.tx=STONE.x+(Math.random()-.5)*.08;T.tz=STONE.z+(Math.random()-.5)*.08}
-  else if(r<.47){const a=Math.random()*6.28,d=Math.random()*.38;T.tx=POOL.x+Math.cos(a)*d;T.tz=POOL.z+Math.sin(a)*d}
+  if(r<.24){T.tx=BED.x+(Math.random()-.5)*.06;T.tz=BED.z+(Math.random()-.5)*.05;T.bedT=9+Math.random()*14}
   else if(r<.8){const a=T.a+(Math.random()-.5)*3,d=.15+Math.random()*.55;T.tx=Math.max(-1.6,Math.min(1.5,T.x+Math.cos(a)*d));T.tz=Math.max(-1.5,Math.min(.8,T.z-Math.sin(a)*d))} // a little potter close by
   else{T.tx=-1.6+Math.random()*3.1;T.tz=-1.5+Math.random()*2.3}
   FREE.wa=.18+Math.random()*.42;FREE.w1=Math.random()*6.3;FREE.w2=Math.random()*6.3;
-  T.idle=Math.random()<.3?2+Math.random()*4:.4+Math.random()*1.6}
+  T.idle=r<.24?T.bedT:Math.random()<.3?2+Math.random()*4:.4+Math.random()*1.6}
 // walking-dog pace: speed eases in and out (T.v follows T.want), turns are quick; free>0 lets the line wobble and the pace drift
 // a pot, the pouf or a sideboard leg standing in the way: head for a point beside it instead of pushing into it
 function detour(tx,tz){const vx=tx-T.x,vz=tz-T.z,L=Math.hypot(vx,vz);if(L<.05)return null;const ux=vx/L,uz=vz/L;let b=null;
@@ -1014,7 +1015,7 @@ function approachPt(L){const p=TY.p,d=TOYS[TY.k],tg=TY.wet?null:topAt(p.x,p.z,p.
     // the nearest such spot, a little in favour of the way the turtle is already facing
     const cost=Math.hypot(x-T.x,z-T.z)+.08*(1-Math.cos(th-T.a));if(cost<bc){bc=cost;best={ok:true,x,z,tx:p.x,tz:p.z}}}
   return best}
-function mouthL(){const m=mouthPos();return Math.hypot(m.x-T.x,m.z-T.z)}
+function mouthL(){return MR*size()}
 function dropFromMouth(){if(TY.st!=='mouth')return;TY.st='free';TY.p.copy(mouthPos());TY.v.set(0,.1,0);FT.st=''}
 function sampleSun(){
   const ray=W.ray;ray.set(new THREE.Vector3(T.x,1,T.z),new THREE.Vector3(0,-1,0));
@@ -1030,7 +1031,7 @@ function step(dt){
   for(let i=P.length-1;i>=0;i--)if(P[i].l<=0){P[i].s.parent.remove(P[i].s);P[i].s.material.dispose();P.splice(i,1)}
   for(let i=RP.length-1;i>=0;i--){const r=RP[i];r.t+=dt;const k=r.t/1.3;r.m.scale.setScalar((.04+k*.34)*r.s);r.m.material.opacity=.6*(1-k);if(k>=1){scene.remove(r.m);r.m.material.dispose();RP.splice(i,1)}}
   T.busy=Math.max(0,T.busy-dt);T.hideT-=dt;T.nod=Math.max(0,T.nod-dt);T.chomp=Math.max(0,T.chomp-dt);T.lunge=Math.max(0,T.lunge-dt);T.scr=Math.max(0,T.scr-dt*.8);
-  T.kick-=dt;T.tired-=dt;T.sayT-=dt;T.cool-=dt;T.blink-=dt;if(T.blink<-.14)T.blink=2+Math.random()*3.5;
+  T.kick-=dt;T.tired-=dt;T.joy=Math.max(0,(T.joy||0)-dt*.45);T.flinch=Math.max(0,(T.flinch||0)-dt);T.eatT=Math.max(0,(T.eatT||0)-dt);T.sayT-=dt;T.cool-=dt;T.blink-=dt;if(T.blink<-.14)T.blink=2+Math.random()*3.5;
   T.hide+=((T.hideT>0?1:0)-T.hide)*Math.min(1,dt*10);
   const wet=inPool(T.x,T.z);if(wet!==T.wasWet){if(wet){SND.plunge(1);ring(T.x,T.z,1.3)}else SND.paddle(0);T.wasWet=wet}
   trickStep(dt);
@@ -1046,8 +1047,8 @@ function step(dt){
     else if(F.length&&T.cool<=0){say('배불러요');T.cool=6}
     const fetch=mode==='play'&&TY.g&&T.tired<=0&&S.hunger>=15&&!(tgt&&S.hunger<70);
     if(can){
-      if(tgt&&!(fetch&&FT.st)){const r=steer(tgt.x,tgt.z,.2*z,dt,sp,true);if(r.arr&&tgt.land&&Math.abs(r.df)<.35)bite(tgt)}
-      else if(mode==='brush'){const r=steer(POOL.x-.04,POOL.z+.1,.05,dt,sp*1.15,false);if(r.arr)turnTo(Math.atan2(-(cam.position.z-T.z),cam.position.x-T.x)+.9,dt)}   // bath time: into the pool, side on to the viewer
+      if(tgt&&!(fetch&&FT.st)){const r=steer(tgt.x,tgt.z,MR*z,dt,sp,true);if(r.arr&&tgt.land&&Math.abs(r.df)<.35){T.eatT=.5;if((T.eatW=(T.eatW||0)+dt)>.32){T.eatW=0;bite(tgt)}}else T.eatW=0}
+      else if(mode==='brush'){turnTo(Math.atan2(-(cam.position.z-T.z),cam.position.x-T.x)+1.1,dt)}   // bath time: into the pool, side on to the viewer
       else if(fetch&&fetchStep(dt,z,sp)){}
       else if(T.face>0){T.face-=dt;turnTo(Math.atan2(-(cam.position.z-T.z),cam.position.x-T.x),dt)}
       else if(FREE.halt>0){FREE.halt-=dt;if(FREE.micro==='turn')turnTo(FREE.ta,dt);if(FREE.halt<=0)FREE.micro=''}
@@ -1072,7 +1073,8 @@ function step(dt){
     const sp=Math.max(-.6,Math.min(.6,(hF-hB)/(f+b))),sr=Math.max(-.6,Math.min(.6,(hL-hR)/(2*w)));
     const gy=Math.max(H(0,0),hF-sp*f,H(f*.5,0)-sp*f*.5,H(-b*.5,0)+sp*b*.5,hL-sr*w,hR+sr*w,H(f*.5,w*.8)-sp*f*.5-sr*w*.8,H(f*.5,-w*.8)-sp*f*.5+sr*w*.8,H(-b*.5,w*.8)+sp*b*.5-sr*w*.8,H(-b*.5,-w*.8)+sp*b*.5+sr*w*.8),k=Math.min(1,dt*9);
     T.y+=(gy-T.y)*Math.min(1,dt*10);T.pit+=(Math.atan(sp)-T.pit)*k;T.rol+=(-Math.atan(sr)-T.rol)*k}
-  if(S.lamp&&Math.hypot(T.x-STONE.x,T.z-STONE.z)<.16&&!mv){S.mood=cl(S.mood+dt*.9);T.bask+=dt;if(T.bask>7){T.bask=0;say('따뜻해요~');puff('s',headPos(),3)}}
+  {const onBed=Math.hypot(T.x-BED.x,T.z-BED.z)<.16&&!mv&&!FM.on&&!T.pose&&!T.trick&&!F.length&&!(mode==='play'&&FT.st)&&T.busy<=0;T.nap=onBed?(T.nap||0)+dt:0;
+    if(onBed){S.mood=cl(S.mood+dt*.9);T.bask+=dt;if(T.bask>9){T.bask=0;if(T.nap<8){say('포근해요~');puff('s',headPos(),3)}}}}
   if(wet)S.clean=cl(S.clean+dt*.06);
   T.needT-=dt;if(T.needT<=0){T.needT=14;const w=needWord();if(w&&T.sayT<=0&&T.hideT<=0&&!FM.on)say(w)}
 }
@@ -1116,28 +1118,39 @@ function floorFit(z){if(!FL.ok)return;W.turtle.updateMatrixWorld(true);
     if(d>0){d=Math.min(d,.07*z);FL.inv.copy(o.parent.matrixWorld).invert();const v=FL.v.set(0,d,0).applyMatrix4(FL.inv).sub(FL.o.set(0,0,0).applyMatrix4(FL.inv));o.position.add(v);P.u[0]=v.x*P.undo[0];P.u[1]=v.y*P.undo[1];P.u[2]=v.z*P.undo[2]}}}
 const camPos=V(),camLook=V(),tmp=V();
 function draw(dt){
-  const z=size(),h=T.hide,wet=inPool(T.x,T.z);floorUndo();
+  const z=size(),D=W.dog.P,K=x=>Math.min(1,dt*x);
   W.turtle.position.set(T.x,T.y,T.z);W.turtle.rotation.y=T.a;W.turtle.scale.setScalar(z);
   const C2=T.cyc*Math.PI*2,stp=T.gk*Math.min(1,T.v/.25+(T.turn?.5:0));
-  W.body.position.y=W.bodyY+(wet?Math.sin(tm*2)*.004:Math.abs(Math.sin(C2))*.0035*stp);W.body.rotation.z=wet?.05+Math.sin(tm*1.6)*.02:0;W.body.rotation.x=T.scr*Math.sin(tm*8)*.03+(wet?0:Math.sin(C2)*.045*stp);
-  const amp=T.mv?(wet?.75:.5):(wet?.3:0);
-  if(wet)W.legs.forEach((l,i)=>{const ph=(i===0||i===3)?0:Math.PI;l.rotation.set(0,Math.sin(T.ph+ph)*.35*(1-h),Math.sin(T.ph+ph)*amp*(1-h))});
-  else{gaitLegs(W.legs,T.cyc,T.v>.04?gaitAmp(T.v):T.bk>0?gaitAmp(T.bk):.2,.4,T.gk*(1-h),.14,gaitDuty(T.v));
-    if(FREE.micro==='scratch'&&W.legs[2]){W.legs[2].rotation.y=-.5+Math.sin(tm*26)*.45;W.legs[2].rotation.x=.35}}
-  W.legs.forEach((l,i)=>{l.scale.setScalar(1-h*.55);l.position.y=W.legY[i]+h*.012});
-  {const m=FREE.micro;FREE.hz+=((m==='sniff'?-.3+Math.sin(tm*19)*.06:m==='look'?.16:0)-FREE.hz)*Math.min(1,dt*8);
+  W.body.position.y=W.bodyY+Math.abs(Math.sin(C2))*.0035*stp;W.body.rotation.x=Math.sin(C2)*.045*stp;
+  gaitLegs(W.legs,T.cyc,T.v>.04?gaitAmp(T.v):T.bk>0?gaitAmp(T.bk):.2,.4,T.gk,.14,gaitDuty(T.v));
+  const nap=sm01(((T.nap||0)-1.2)/1.5),slp=sm01(((T.nap||0)-6)/3),sniff=FREE.micro==='sniff'?1:0;
+  D.scratch+=((FREE.micro==='scratch'?1:0)-D.scratch)*K(9);
+
+
+  {const m=FREE.micro;FREE.hz+=((m==='sniff'?Math.sin(tm*19)*.05:m==='look'?.16:0)-FREE.hz)*Math.min(1,dt*8);
    FREE.hy+=((m==='look'?Math.sin(tm*2.2)*.55:!T.mv&&!FM.on&&FT.st!=='line'&&FT.st!=='pick'?FREE.gl:0)-FREE.hy)*Math.min(1,dt*4)}
   const lg=T.lunge>0?Math.sin((1-T.lunge/.3)*Math.PI)*.028:0;
-  W.head.position.x=W.headX-h*.1+lg+T.scr*.014;W.head.position.y=W.headY;W.head.scale.setScalar(1-h*.3);
+  W.head.position.x=W.headX+lg+T.scr*.006;W.head.position.y=W.headY;
   T.dip+=((FT.st==='pick'||(FT.st==='drop'&&FT.t<.35)?1:FT.st==='line'?.4:0)-T.dip)*Math.min(1,dt*12);const waitUp=mode==='play'&&FT.st==='wait'&&!FM.on?.18:0;
   const look=FM.on&&FM.arr&&!T.handFood;FM.lx+=((look?FM.tlx:0)-FM.lx)*Math.min(1,dt*5);FM.ly+=((look?FM.tly:0)-FM.ly)*Math.min(1,dt*5);
-  W.head.rotation.z=FREE.hz+(T.mv?Math.sin(C2*2)*.035:Math.sin(tm*1.7)*.06*(look?.3:1))+(T.nod>0?Math.sin(T.nod*16)*.22:0)+(T.chomp>0?-Math.abs(Math.sin(T.chomp*20))*.12:0)+FM.ly*.35+T.scr*.2+(look?.2:0)-T.dip*.42+waitUp+(TY.st==='mouth'?.06:0);
-  W.head.rotation.y=(T.mv||look||FM.on||FREE.micro||FT.st==='line'||FT.st==='pick'?0:Math.sin(tm*.6)*.25)+FM.lx*.6+FREE.hy;
-  if(W.tail)W.tail.scale.setScalar(1-h*.7);
-  W.eyes.forEach(e=>{if(e)e.scale.y=T.blink<0?.12:1-.62*T.scr});
-  if(W.mouth)W.mouth.scale.y=TY.st==='mouth'?1.9:T.chomp>0&&Math.sin(T.chomp*22)>0?2.2:1;
-  trickPose(z);floorFit(z);
-  W.blob.position.set(T.x,hAt(T.x,T.z)+.003,T.z);W.blob.rotation.z=T.a;W.blob.scale.setScalar(z);W.blob.material.opacity=wet?.25:1;
+  W.head.rotation.z=FREE.hz+(T.mv?Math.sin(C2*2)*.035:Math.sin(tm*1.7)*.06*(look?.3:1))+(T.nod>0?Math.sin(T.nod*16)*.22:0)+(T.chomp>0?-Math.abs(Math.sin(T.chomp*20))*.12:0)+FM.ly*.35+T.scr*.2+(look?.2:0)+waitUp+(TY.st==='mouth'?.06:0)-(T.flinch>0?.25*Math.min(1,T.flinch*3):0);
+  W.head.rotation.y=(T.mv||look||FM.on||FREE.micro||FT.st==='line'||FT.st==='pick'||nap>0?0:Math.sin(tm*.6)*.25)+FM.lx*.6+FREE.hy*(1-nap);W.head.rotation.x=T.scr*.28*Math.sin(tm*1.3)+(look&&!T.trick?.32*sm01((Math.sin(tm*.7+1)-.72)/.2):0);
+
+  W.eyes.forEach(e=>{if(e)e.scale.y=T.blink<0?0:1-.7*T.scr});
+  if(W.mouth)W.mouth.scale.y=TY.st==='mouth'?1+1.1*Math.min(1,TOYS[TY.k].r*14):T.chomp>0?1+1.1*Math.abs(Math.sin(T.chomp*22))*.8:T.handFood?1.25:1;
+  trickPose(z);
+  { // what a dog does of its own accord, on top of the game's poses
+    const hot=T.tired>0?1:mode==='play'&&FT.st&&FT.st!=='wait'?.55:T.v>.5?.3:0,happy=Math.max(T.joy||0,FM.on&&FM.arr?.55:0,mode==='play'&&(FT.st==='wait'||FT.st==='back'||FT.st==='drop')?.75:0,T.handFood?.8:0,T.eatT>0?.5:0);
+    D.pant+=(hot-D.pant)*K(hot>D.pant?1.2:.5);
+    D.wag+=((slp>0?0:Math.max(happy,S.mood>55&&!T.mv?.12:0))*(S.mood<25?.4:1)-D.wag)*K(5);
+    D.tailUp+=((slp>0?.15:nap>0?.45:S.mood<30||T.flinch>0?.45:1)-D.tailUp)*K(4);
+    D.ear+=((T.flinch>0||T.scr>.2?-.8:FM.on&&!FM.arr?.7:FREE.micro==='look'||(FT.st==='wait'&&mode==='play')?.5:look?.25:0)-D.ear)*K(7);
+    D.reach+=(Math.max(T.dip,T.eatT>0?1:0,sniff*.92)-D.reach)*K(T.eatT>0||T.dip>D.reach?11:7);
+    D.sleep+=(slp-D.sleep)*K(2);D.dirt=Math.pow(Math.max(0,1-S.clean/70),1.3);
+    T.sitW=(T.sitW||0)+(((mode==='play'&&FT.st==='wait'&&!FM.on&&!T.mv&&TY.st!=='mouth'&&!T.trick)?1:0)-(T.sitW||0))*K(5);
+    if(!T.trick){D.sit=Math.max(D.sit,T.sitW*(1-nap));D.down=Math.max(D.down,nap)}
+    D.tongue=T.handFood&&T.handFood.t>.3?1:0}
+  W.blob.position.set(T.x,hAt(T.x,T.z)+.003,T.z);W.blob.rotation.z=T.a;W.blob.scale.set(z*1.05,z*.62,1);W.blob.material.opacity=.8;
   for(const k in DECO)if(W.deco[k])W.deco[k].visible=S.deco[k];
   greenDraw();
   ripple.offset.set(tm*.012,tm*.008);roomLiveDraw();
@@ -1146,11 +1159,11 @@ function draw(dt){
   W.bulbM.color.setHex(on?0xfff0c8:0x6e6a62);
   sunK+=(Math.PI*sampleSun()/SUN_COS-sunK)*Math.min(1,dt*4);sun.intensity=sunK;
   if(FM.on){const k=(cam.aspect<1?1.3:1)*z;
-    if(!FM.arr){camLook.lerp(tmp.set(T.x,T.y+.06,T.z),Math.min(1,dt*3));camPos.set(FM.tx+FM.dx*.85*k,T.y+.3*k,FM.tz+FM.dz*.85*k)}
-    else{const st=sm01(T.tall||0);camLook.lerp(tmp.set(T.x+FM.dx*.07*z,T.y+(.05+.15*st)*z,T.z+FM.dz*.07*z),Math.min(1,dt*3));camPos.set(FM.tx+FM.dx*.7*k*(1+.36*st),T.y+(.22+.09*st)*k,FM.tz+FM.dz*.7*k*(1+.36*st))}}
+    if(!FM.arr){camLook.lerp(tmp.set(T.x,T.y+.15*z,T.z),Math.min(1,dt*3));camPos.set(FM.tx+FM.dx*.95*k,T.y+.34*k,FM.tz+FM.dz*.95*k)}
+    else{const st=sm01(T.tall||0);camLook.lerp(tmp.set(T.x+FM.dx*.05*z,T.y+(.17+.1*st)*z,T.z+FM.dz*.05*z),Math.min(1,dt*3));camPos.set(FM.tx+FM.dx*.86*k*(1+.25*st),T.y+(.3+.07*st)*k,FM.tz+FM.dz*.86*k*(1+.25*st))}}
   else if(mode==='play'&&camMode==='close'&&TY.g){const por=cam.aspect<1;camPos.set(PL.x,por?.78:.6,PL.z+(por?.5:.3));
     // frame what matters, most important first: the loose toy, the turtle, then the player's reach (where a returned toy lands)
-    const D=dropPt(),pts=[];if(TY.st==='free')pts.push([TY.p.x,TY.p.y,TY.p.z]);pts.push([T.x,T.y+.05,T.z]);pts.push([D.x,.02,D.z]);
+    const D=dropPt(),pts=[];if(TY.st==='free')pts.push([TY.p.x,TY.p.y,TY.p.z]);pts.push([T.x,T.y+.16,T.z]);pts.push([D.x,.02,D.z]);
     const vf=cam.fov/2*Math.PI/180,hf=Math.atan(Math.tan(vf)*cam.aspect),mb=.17,mt=.08,mh=.07;let y0,y1,p0,p1;
     for(const [x,y,z] of pts){const dx=x-camPos.x,dz=z-camPos.z,ya=Math.atan2(dx,-dz),pa=Math.atan2(y-camPos.y,Math.hypot(dx,dz));
       if(y0===undefined){y0=y1=ya;p0=p1=pa;continue}
@@ -1159,14 +1172,14 @@ function draw(dt){
     const ya=(y0+y1)/2,pa=(p0+p1)/2+(mb-mt)/2;
     camLook.lerp(tmp.set(camPos.x+Math.sin(ya)*Math.cos(pa),camPos.y+Math.sin(pa),camPos.z-Math.cos(ya)*Math.cos(pa)),Math.min(1,dt*3))}
   else if(camMode==='close'){const k=Math.max(1,Math.pow(.8/cam.aspect,cam.aspect<1.2?.35:1))*(.75+.25*z);
-    tmp.set(T.x,T.y+.06,T.z);camLook.lerp(tmp,Math.min(1,dt*4.5));
-    camPos.set(Math.max(-2.2,Math.min(2.2,camLook.x+.28*k)),camLook.y+.26*k,Math.min(1.95,camLook.z+.95*k))}
+    tmp.set(T.x,T.y+.15*z,T.z);camLook.lerp(tmp,Math.min(1,dt*4.5));
+    camPos.set(Math.max(-2.2,Math.min(2.2,camLook.x+.3*k)),camLook.y+.2*k,Math.min(1.95,camLook.z+1.0*k))}
   else if(cam.aspect<1){camLook.lerp(tmp.set(T.x*.4,0,-.6),Math.min(1,dt*2));camPos.set(camLook.x*.5,2.1,1.9)}
   else{const k=Math.max(1,1.1/cam.aspect);camLook.lerp(tmp.set(T.x*.25+.22,.25,-.55),Math.min(1,dt*2));camPos.set(camLook.x*.5,.25+1.05*k,-.55+2.75*k)}
   if(ZM!==1){tmp.subVectors(camPos,camLook).divideScalar(ZM);camPos.copy(camLook).add(tmp);camPos.x=Math.max(-2.25,Math.min(2.25,camPos.x));camPos.y=Math.max(.06,Math.min(2.4,camPos.y));camPos.z=Math.max(-1.9,Math.min(2.02,camPos.z))}
   panStep(dt);cam.position.lerp(tmp.set(camPos.x+PAN.x,camPos.y,camPos.z+PAN.z),Math.min(1,dt*(look?9:3.5)));cam.lookAt(tmp.set(camLook.x+PAN.x,camLook.y,camLook.z+PAN.z));
   stepBrush(dt);ren.render(scene,cam);
-  const b=$('bub');if(T.sayT>0){const p=headPos();p.y+=.11*z;p.project(cam);let bx=(p.x+1)/2*stage.clientWidth,by=(1-p.y)/2*stage.clientHeight;if(by<64){const sw=stage.clientWidth,o=Math.min(sw*.26,150);bx+=bx+o<sw-70?o:-o;by+=34}b.style.left=bx.toFixed(0)+'px';b.style.top=Math.max(64,by).toFixed(0)+'px';b.classList.add('on')}else b.classList.remove('on');
+  const b=$('bub');if(T.sayT>0){const p=headPos();p.y+=.1*z;p.project(cam);let bx=(p.x+1)/2*stage.clientWidth,by=(1-p.y)/2*stage.clientHeight;if(by<64){const sw=stage.clientWidth,o=Math.min(sw*.26,150);bx+=bx+o<sw-70?o:-o;by+=34}b.style.left=bx.toFixed(0)+'px';b.style.top=Math.max(64,by).toFixed(0)+'px';b.classList.add('on')}else b.classList.remove('on');
   const hd=$('hand');if(T.handFood){const p=T.handFood.m.position.clone().project(cam);hd.style.left=((p.x+1)/2*stage.clientWidth).toFixed(0)+'px';hd.style.top=((1-p.y)/2*stage.clientHeight+6).toFixed(0)+'px';hd.removeAttribute('hidden')}else if(!drag)hd.setAttribute('hidden','');
 }
 
@@ -1358,15 +1371,12 @@ function nameTag(text,col){const c=document.createElement('canvas');c.width=256;
     x.fillStyle='rgba(255,251,239,.96)';x.strokeStyle=col;x.lineWidth=6;x.beginPath();x.moveTo((256-w)/2+26,6);x.arcTo((256+w)/2,6,(256+w)/2,58,26);x.arcTo((256+w)/2,58,(256-w)/2,58,26);x.arcTo((256-w)/2,58,(256-w)/2,6,26);x.arcTo((256-w)/2,6,(256+w)/2,6,26);x.closePath();x.fill();x.stroke();
     x.fillStyle='#173a33';x.textAlign='center';x.textBaseline='middle';x.fillText(text,128,34);t.needsUpdate=true});
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,transparent:true,fog:false}));sp.scale.set(.3,.075,1);return sp}
-function makeRacer(i,target){const me=i===0,rv=me?null:RIV[i-1],col=me?'#3f9a45':rv.c,o=W.turtle.clone(true);
-  o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(rv&&m.material&&/shell/i.test(m.material.name)){m.material=m.material.clone();m.material.color.copy(lc(rv.sh))}}});
-  const head=o.getObjectByName('t_head'),body=o.getObjectByName('t_body'),legs=['t_legFL','t_legFR','t_legBL','t_legBR'].map(n=>o.getObjectByName(n));
-  head.position.x=W.headX;head.scale.setScalar(1);head.rotation.set(0,0,0);body.position.y=W.bodyY;body.rotation.set(0,0,0);legs.forEach((l,j)=>{l.scale.setScalar(1);l.position.y=W.legY[j]});
-  for(const n of ['t_eyeL','t_eyeR','t_mouth','t_tail']){const e=o.getObjectByName(n);if(e)e.scale.setScalar(1)}
-  o.scale.setScalar(me?size():rv.s);o.position.set(0,-.03,LANES[i]);o.rotation.set(0,0,0);const lab=nameTag(me?S.name:rv.n,col);RS.scene.add(o,lab);
+function makeRacer(i,target){const me=i===0,rv=me?null:RIV[i-1],col=me?'#3f9a45':rv.c,t=cloneTurtle(me?null:rv.sh,true),o=t.o,head=t.head,body=t.body,legs=t.legs;
+  t.dog.P.wet=.75;t.dog.P.tailUp=.55;t.dog.P.pant=.4;
+  o.scale.setScalar(me?size():rv.s);o.position.set(0,SWIMY,LANES[i]);o.rotation.set(0,0,0);const lab=nameTag(me?S.name:rv.n,col);RS.scene.add(o,lab);
   let sh=null;if(RS.venue){sh=new THREE.Mesh(RS.shG,RS.shM);sh.rotation.x=-Math.PI/2;sh.position.set(-.107,-.155,LANES[i]-.092);RS.scene.add(sh)}
   const c=RC.cup,B_=c.beat*(.93+Math.random()*.14);
-  return{i,me,name:me?S.name:rv.n,col,o,head,body,legs,lab,sh,wk:Math.random()*.2,x:0,v:0,ph:Math.random()*6,kick:0,fin:0,ai:me?null:{B:B_,I:target*B_*1.15,next:.12+Math.random()*.35,style:['steady','fader','sprinter'][Math.random()*3|0]}}}
+  return{i,me,name:me?S.name:rv.n,col,o,dog:t.dog,head,body,legs,lab,sh,wk:Math.random()*.2,x:0,v:0,ph:Math.random()*6,kick:0,fin:0,ai:me?null:{B:B_,I:target*B_*1.15,next:.12+Math.random()*.35,style:['steady','fader','sprinter'][Math.random()*3|0]}}}
 const aiMult=(st,p)=>st==='fader'?1.12-.28*p:st==='sprinter'?(p<.65?.93:1.25):1;
 function openRace(){if(RC.on)return;endFace(false);const hungry=S.hunger<20;
   $('cups').innerHTML=CUPS.map((c,i)=>{const lock=i>S.cup;const best=S.best[i]?`최고 기록 ${S.best[i].toFixed(1)}초`:'아직 기록 없음';
@@ -1424,9 +1434,9 @@ function results(){RC.phase='res';const c=RC.cup,est=r=>r.fin||RC.tr+(c.len-r.x)
   $('rhud').hidden=true;show('res');ui();save();if(rank===1)SND.coin();else SND.coin()}
 const rpos=V(),rlook=V();
 function drawRace(dt){const c=RC.cup,me=RC.rs[0];
-  for(const r of RC.rs){r.ph+=dt*(2.5+r.v*15+(r.kick>0?7:0));r.kick=Math.max(0,r.kick-dt);r.o.position.x=r.x;r.o.position.y=-.03+Math.sin(tm*2.3+r.i)*.004;
+  for(const r of RC.rs){r.ph+=dt*(2.5+r.v*15+(r.kick>0?7:0));r.kick=Math.max(0,r.kick-dt);r.o.position.x=r.x;r.o.position.y=SWIMY+Math.sin(tm*2.3+r.i)*.004;
     r.legs.forEach((l,j)=>{const ph=r.ph+((j===0||j===3)?0:Math.PI);l.rotation.y=Math.sin(ph)*.6;l.rotation.z=Math.cos(ph)*.22});
-    r.head.rotation.z=.1+Math.sin(r.ph*.5)*.04;r.body.rotation.x=Math.sin(r.ph)*.035;r.lab.position.set(r.x+.02,.27,LANES[r.i]);
+    r.head.rotation.z=.42+Math.sin(r.ph*.5)*.04;r.body.rotation.x=Math.sin(r.ph)*.035;r.lab.position.set(r.x+.02,.27,LANES[r.i]);
     if(r.v>.12&&Math.random()<dt*r.v*14)rsplash(r.x-.12*r.o.scale.x,LANES[r.i],1,false);
     if(r.sh)r.sh.position.x=r.x-.107;
     if(RS.venue&&(r.wk-=dt)<0&&r.v>.05){r.wk=.3-Math.min(.15,r.v*.3);RS.wake(r.x-.04,LANES[r.i],r.o.scale.x)}}
@@ -1852,11 +1862,8 @@ function animPeng(r,cyc,v,turn,dt,an,t){t=t||0;const mv=v>.04||turn,z=Math.min(1
   r.feet.forEach((f,i)=>{const ph=C+i*Math.PI,st=k*Math.min(1,v/.2+(turn?.5:0));f.position.x=.005+Math.sin(ph)*.02*st;f.position.y=.008+Math.max(0,Math.cos(ph))*.013*st;f.rotation.z=Math.max(0,Math.cos(ph))*.35*st});
   const bl=an==='nap'||Math.sin(tm*.9+1)>.985?.12:1;r.eyes.forEach(e=>{e.scale.y=bl});
   return 0}
-function cloneTurtle(shell){const o=W.turtle.clone(true);
-  o.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=false;if(shell&&m.material&&/shell/i.test(m.material.name)){m.material=m.material.clone();m.material.color.copy(lc(shell))}}});
-  const g=n=>o.getObjectByName(n),r={o,head:g('t_head'),body:g('t_body'),skull:g('t_skull'),mouth:g('t_mouth'),eyes:['t_eyeL','t_eyeR'].map(g).filter(Boolean),legs:['t_legFL','t_legFR','t_legBL','t_legBR'].map(g)};
-  r.head.position.x=W.headX;r.head.scale.setScalar(1);r.head.rotation.set(0,0,0);r.body.position.y=W.bodyY;r.body.rotation.set(0,0,0);r.legs.forEach((l,j)=>{l.scale.setScalar(1);l.position.y=W.legY[j];l.rotation.set(0,0,0)});
-  for(const n of ['t_eyeL','t_eyeR','t_mouth','t_tail']){const e=g(n);if(e)e.scale.setScalar(1)}return r}
+function cloneTurtle(tint,shadow){const d=DOG.clone(W.dog,{tint:tint||null,shadow:!!shadow}),h=d.h;d.P.wag=.2;
+  return{o:d.root,dog:d,head:h.head,body:h.body,skull:d.skull,mouth:h.mouth,eyes:h.eyes,legs:h.legs}}
 /* --- roadside life, drawn live over the baked village: grass tufts, wild flowers, butterflies, birds, drifting fluff --- */
 function buildVLife(s,splat,lmPix){
   const G=VG.ground,r=rng(77),lv=QS.lv,sp=(()=>{try{return readPixels(splat.image)}catch(e){return null}})();
@@ -2368,12 +2375,14 @@ function animTurtle(r,cyc,v,turn,dt,an,t,gl){const mv=v>.04||turn,z=r.o.scale.x;
   r.head.rotation.z=r.hz+(mv?Math.sin(C2*2)*.035:Math.sin(tm*1.7)*.05);r.head.rotation.y=r.hy;
   if(r.mouth)r.mouth.scale.y=an==='eat'&&Math.sin((t||0)*22)>0?2:an==='blow'?1.6:1;
   if(an==='dig'){const a=Math.sin((t||0)*24)*.6;if(r.legs[0])r.legs[0].rotation.set(.25,a,0);if(r.legs[1])r.legs[1].rotation.set(-.25,-a,0)}
-  if(an==='scratch'&&r.legs[2]){r.legs[2].rotation.set(.35,-.5+Math.sin(tm*26)*.45,0)}
+  if(r.dog){const D=r.dog.P,k=Math.min(1,dt*7),to=(n,v)=>{D[n]+=(v-D[n])*k};
+    to('scratch',an==='scratch'?1:0);to('down',an==='nap'?1:0);to('sleep',an==='nap'?1:0);to('reach',an==='sniff'||an==='eat'||an==='dig'||an==='lookdown'?1:0);to('sit',an==='listen'||an==='still'||an==='lookup'||an==='blow'?1:0);
+    to('wag',an==='nap'?0:mv?.25:an?.6:.2);to('ear',an==='listen'||an==='look'?.6:0);to('pant',v>.5?.5:0)}
   return P.y}
 function drawWalk(dt){if(!VW)return;const t=VW.t,z=size(),o=WK.act&&WK.act.ph==='do'?WK.act:null;
   t.o.scale.setScalar(z);const yo=animTurtle(t,WK.cyc,WK.v,WK.turn,dt,o?o.a.an:WK.micro,o?o.t:tm,!o&&!WK.micro&&WK.v<.12&&WK.phase!=='go'&&WK.phase!=='leave'?WK.gl:0);
   t.o.position.set(WK.x,WK.y+yo,WK.z);t.o.rotation.y=WK.a;
-  t.eyes.forEach(e=>{e.scale.y=T.blink<0||(o&&o.a.an==='nap')||(o&&o.a.an==='sneeze'&&o.t>.85&&o.t<1.15)?.12:1});
+  t.eyes.forEach(e=>{e.scale.y=T.blink<0||(o&&o.a.an==='nap')||(o&&o.a.an==='sneeze'&&o.t>.85&&o.t<1.15)?0:1});
   VW.blob.position.set(WK.x,WK.y+.004,WK.z);VW.blob.rotation.z=WK.a;VW.blob.scale.setScalar(z*(1-yo*3));
   const fr=VW.fr,fo=fr.st==='nod'?'nod':fr.st==='eat'?'eat':'';animPeng(fr,fr.cyc,fr.v,fr.turn,dt,fo,fr.t);fr.o.position.set(fr.x,groundY(fr.x,fr.z),fr.z);fr.o.rotation.y=fr.a;VW.frTag.position.set(fr.x,groundY(fr.x,fr.z)+.47,fr.z);
   const k=shadeAt(WK.x,WK.z);VW.sun.intensity+=(3*k-VW.sun.intensity)*Math.min(1,dt*4);
@@ -2433,7 +2442,7 @@ const gestOK=()=>FM.on&&FM.arr&&mode==='pet'&&!T.handFood;
 const gMin=()=>Math.max(44,Math.min(stage.clientWidth,stage.clientHeight)*.085);
 const GBOX=new THREE.Box3(),GV=new THREE.Vector3();
 function pawAt(x,y){if(T.pose==='hide'||T.pose==='flip'||T.trick)return -1;const r=cv.getBoundingClientRect(),R=Math.max(26,Math.min(r.width,r.height)*.055);let best=-1,bd=R;
-  for(const j of [0,1]){const l=W.legs[j];if(!l)continue;GBOX.setFromObject(l).getCenter(GV).project(cam);const d=Math.hypot(r.left+(GV.x+1)/2*r.width-x,r.top+(1-GV.y)/2*r.height-y);if(d<bd){bd=d;best=j}}return best}
+  for(const j of [0,1]){const l=W.dog.hitPaw[j];if(!l)continue;l.getWorldPosition(GV).project(cam);const d=Math.hypot(r.left+(GV.x+1)/2*r.width-x,r.top+(1-GV.y)/2*r.height-y);if(d<bd){bd=d;best=j}}return best}
 // the shape of the stroke so far: a full circle, or a shake back and forth along one line
 function gShape(g){const P=g.pts,n=P.length;if(n<6)return null;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of P){if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}
   const w=x1-x0,h=y1-y0,min=gMin();

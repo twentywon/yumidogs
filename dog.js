@@ -160,7 +160,7 @@ function make(root,o,src){
     let jw=P.jaw;{const f=1.6+P.pant*9,b=Math.sin(tm*f)*(.006+P.pant*.004)*P.breath;B.chest.scale.set(1,1+b,1+b*1.4);jw=Math.max(jw,P.pant*(.5+.2*Math.sin(tm*f)))}
     // reaching down to the floor: to sniff, to eat, to pick something up (the front end dips, the neck stretches)
     const rc=sm(P.reach)*(1-w.flip)*(1-w.stand),lowered=w.down+w.sit*.25;
-    if(rc>0){const a=rc*(1-lowered*.75);add('chest',0,0,-.2*a*up);add('neck',0,0,-.78*a);add('head',0,0,-.5*a);add('legFL',0,0,-.25*a*up);add('legFR',0,0,-.25*a*up);add('legFL2',0,0,.42*a*up);add('legFR2',0,0,.42*a*up);add('legFL3',0,0,-.17*a*up);add('legFR3',0,0,-.17*a*up);B.chest.position.y-=.012*a*up}
+    if(rc>0){const a=rc*(1-lowered*.75),u=a*up;add('body',0,0,-.16*u);add('chest',0,0,-.3*u);add('neck',0,0,-.95*a);add('head',0,0,-.42*a);for(const s of 'LR'){add('legF'+s,0,0,-.2*u);add('legF'+s+'2',0,0,.95*u);add('legF'+s+'3',0,0,-.3*u);add('legB'+s,0,0,.16*u)}B.body.position.y-=.012*u;B.neck.position.x+=.012*a}
     // the head: where it looks (hy turn, hz nod, hx tilt), shared with the neck
     add('neck',P.hx*.3,P.hy*.45,P.hz*.45);add('head',P.hx*.7,P.hy*.55,P.hz*.55);
     B.head.position.x+=P.lunge*.7;B.neck.position.x+=P.lunge*.3;
