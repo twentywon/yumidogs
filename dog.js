@@ -185,7 +185,8 @@ function make(root,o,src){
     if(P.q)trick(P.q,w,up,tm,T2);
     // jaw, tongue, lids
     jw=Math.max(0,Math.min(1,jw));B.jaw.rotation.z-=jw*.55;
-    const tg=Math.max(P.tongue,P.pant*.8,P.smile*.5);tongue.visible=jw>.04||tg>.02;tongue.position.x=tg*.013+jw*.005;tongue.rotation.z=-tg*.45-jw*.12;tongue.scale.set(1+tg*.25,1,1+tg*.1);
+    const tg=Math.max(P.tongue,P.pant*.8,P.smile*.5);tongue.visible=jw>.04||tg>.02;tongue.position.x=tg*.02+jw*.0075;tongue.position.y=jw*.0146;tongue.rotation.z=-tg*.2-jw*.06;   // lifted with the open jaw so it shows in the mouth, right under the lip line, and not as a pink tag below the chin fur
+    tongue.scale.set(1+tg*.25,1,1+tg*.1);
     for(let i=0;i<2;i++){const l=lids[i],c=Math.max(.15,Math.min(1,Math.max(P.blink,P.sleep)));l.rotation.set(0,0,.95-1.95*c);l.visible=true;eyes[i].scale.y=1-.16*P.smile}
     // ears: lifted when it listens, laid back when shy; they swing a beat behind the head
     if(dt>0){spring(S.earL,dt,-1);spring(S.earR,dt,1)}
