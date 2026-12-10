@@ -91,6 +91,10 @@ function grow(list,o){o=o||{};const g=new THREE.Group(),by={},cell=o.cell||0;if(
       const tn=t.tint||[1,1,1];c.setRGB(tn[0],tn[1],tn[2]);im.setColorAt(i,c)});
     im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.frustumCulled=!!cell;im.userData.noCut=true;
     if(o.lit){im.castShadow=o.cast!==false;im.receiveShadow=part==='bark'}
+    // for the game's own sight lines (is the camera's view blocked?) a crown counts as a ball; trunks are not in the way
+    if(o.ray){const inf=P.info[k]||{h:5,r:2},S=new THREE.Sphere(),v=new THREE.Vector3();im.userData.soft=1;
+      im.raycast=part!=='leaf'?()=>{}:function(rc,hits){for(const t of L){const s=t.s||1;S.center.set(t.x,(t.y||0)+inf.h*s*(inf.h>2?.64:.55),t.z);S.radius=inf.r*s*.8;
+        if(rc.ray.intersectSphere(S,v)){const d=rc.ray.origin.distanceTo(v);if(d>=rc.near&&d<=rc.far)hits.push({distance:d,point:v.clone(),object:this})}}}}
     g.add(im)}
   return g}
 return{load,ready,grow,mat,U,get info(){return P&&P.info},get P(){return P}}})();

@@ -54,7 +54,8 @@ function cutSlot(c,bx,bz,fw,rt,rad){const a=PX.a,fx=Math.cos(a),fz=-Math.sin(a),
     for(let i=0;i<9&&ok;i++){const t=i/8*6.283,px=x+(i<8?Math.cos(t)*rad:0),pz=z+(i<8?Math.sin(t)*rad:0);if(cutAny(env,px,gy+.03,pz,0)||cutAny(env,px,gy+.09,pz,0))ok=false}
     for(const k in c.slot){const o=c.slot[k];if(Math.hypot(o[0]-x,o[1]-z)<rad*2.1)ok=false}
     if(ok)return[x,z]}return first}
-const CUTRAY=[null,[.16,.1],[-.08,.1],[.17,.04],[.16,.17],[0,.15]];
+const CUTRAY=[null,[.16,.22],[-.08,.14],[.17,.08],[.16,.3],[0,.24]];
+const DFEET=[[.085,0,.04],[.085,0,-.04],[-.095,0,.045],[-.095,0,-.045]].map(p=>new THREE.Vector3(p[0],p[1],p[2])),DLOW=[.215];   // the dog's feet; how far ahead of it its mouth comes down to the ground
 function cutStart(def,a){const P=PX.P,z=size();CUT.on=true;CUT.c={def,t:0,d:def.d||a.d,arg:a.csArg||null,once:{},acc:{},hid:[],undo:[],slot:{},off:0,w0:0};document.body.classList.add('cutting');
   noteOff();cutSolve(P);
   // the side to film from: the one the camera is already on, unless something stands in the way
@@ -69,7 +70,7 @@ function cutStart(def,a){const P=PX.P,z=size();CUT.on=true;CUT.c={def,t:0,d:def.
   let pick=null,pv=0;for(const [da,de] of [[0,0],[.6,0],[0,.35],[.6,.35],[1.2,.2],[-.4,.3]]){for(const s of [side,-side]){const v=clear(s,da,de);if(v>pv){pv=v;pick=[s,da,de]}if(v>=1)break}if(pv>=1)break}
   CUT.side=pick[0];CUT.daz=pick[1];CUT.del=pick[2];CUT.dk=pv>=1?1:Math.max(.55,pv*.92)}
 function cutEnd(){const c=CUT.c;CUT.on=false;document.body.classList.remove('cutting');if(!c||c.done)return;const P=PX.P;
-  if(P){const r=P.t;r.o.rotation.x=0;r.o.rotation.z=0;r.head.rotation.x=0;for(const k in (P.cprops||{}))P.cprops[k].visible=false}
+  if(P){const r=P.t,D=r.dog.P;r.o.rotation.x=0;r.o.rotation.z=0;r.head.rotation.x=0;D.stand=0;D.rf[0]=D.rf[1]=D.rb[0]=D.rb[1]=0;D.tongue=0;D.tailUp=1;for(const k in (P.cprops||{}))P.cprops[k].visible=false}
   for(const o of c.hid)o.visible=true;for(const f of c.undo)f();c.done=true}
 function cutSkip(){const b=PX.busy;if(!b||!b.cs)return;b.t=Math.max(b.t,b.d-.42)}
 function cutCam(z,u){const c=CUT.c,m=c.def.cam||{},asp=stage.clientWidth/Math.max(1,stage.clientHeight),tall=asp<1;
@@ -83,24 +84,27 @@ function cutCam(z,u){const c=CUT.c,m=c.def.cam||{},asp=stage.clientWidth/Math.ma
 function cutPose(P,dt){const c=CUT.c,b=PX.busy;if(!c||c.done||!b||!b.cs)return;const r=P.t,z=r.o.scale.x,L=r.legs,H=r.head,B=r.body,t=b.t,d=b.d;c.t=t;c.d=d;
   if(!CUT.u0){CUT.u0=[];L.forEach((l,j)=>{let v=new THREE.Vector3(0,-.3,j%2?1:-1).multiplyScalar(.06);l&&l.traverse(m=>{if(m.isMesh&&m.geometry){m.geometry.computeBoundingBox();const bb=m.geometry.boundingBox,zf=Math.abs(bb.min.z)>Math.abs(bb.max.z)?bb.min.z:bb.max.z;v=new THREE.Vector3((bb.min.x+bb.max.x)/2,(bb.min.y+bb.max.y)/2,zf*.9)}});CUT.u0[j]={d:v.clone().normalize(),l:v.length()}})}
   for(const k in (P.cprops||{}))P.cprops[k].visible=false;
-  const sd=j=>LSIDE[j],sm=(a,e,x)=>sm01((x-a)/(e-a)),after=[],fx=Math.cos(PX.a),fz=-Math.sin(PX.a);
+  const sd=j=>LSIDE[j],sm=(a,e,x)=>sm01((x-a)/(e-a)),after=[],held=[],fx=Math.cos(PX.a),fz=-Math.sin(PX.a),D=r.dog.P,ps={sit:0,down:0,low:0,stand:0,rf:[0,0],rb:[0,0],wag:null,ear:null,tail:null,sleep:0,tongue:0};
   const C={P,r,z,t,d,u:t/d,dt,arg:c.arg||{},pit:0,roll:0,yaw:0,y:0,fwd:0,w:sm(0,.45,t)*(1-sm(d-.45,d-.04,t)),sm,side:CUT.side,hand:CUT.side>0?0:1,hot:PX.hot,
     e:(a,e)=>sm(a,e,t),win:(a,e,f)=>sm(a,a+(f||.3),t)*(1-sm(e-(f||.3),e,t)),
     leg(j,lift,swing,w){const l=L[j];if(!l)return;w=w==null?1:w;l.rotation.x+=(-sd(j)*lift-l.rotation.x)*w;l.rotation.y+=(sd(j)*swing-l.rotation.y)*w;l.rotation.z*=1-w},
     aim(j,x,y,zz,w){const l=L[j];if(!l)return;CUT.v.set(x-l.position.x,y-l.position.y,zz-l.position.z).normalize();CUT.q.setFromUnitVectors(CUT.u0[j].d,CUT.v);l.quaternion.slerp(CUT.q,w==null?1:w)},
     // point a paw in a direction given in the world's terms (forward, up, out to its side), whatever way the body leans
     reach(j,fw,up,out,w){const l=L[j];if(!l)return null;const p=C.pit,cp=Math.cos(p),sp=Math.sin(p),sg=j%2?1:-1,dx=cp*fw+sp*up,dy=-sp*fw+cp*up,dz=sg*out,n=Math.hypot(dx,dy,dz)||1,len=CUT.u0[j].l;
-      const q=[l.position.x+dx/n*len,l.position.y+dy/n*len,l.position.z+dz/n*len];C.aim(j,q[0],q[1],q[2],w);return q},
+      const q=[l.position.x+dx/n*len,l.position.y+dy/n*len,l.position.z+dz/n*len];if(j<2)C.paw(j,Math.max(-.4,Math.min(1.3,Math.atan2(fw,-up)-p)),w==null?1:w,.3);else C.aim(j,q[0],q[1],q[2],w);return q},
     head(hz,hy,w){w=w==null?1:w;H.rotation.z+=(hz-H.rotation.z)*w;H.rotation.y+=((hy||0)-H.rotation.y)*w},
     eyes(k){r.eyes.forEach(e=>{e.scale.y=Math.min(e.scale.y,k)})},mouth(k){if(r.mouth)r.mouth.scale.y=k},
-    // sit up on the back of the shell: k = how far, p = how upright
-    rear(k,p){p=p||1.08;C.pit+=p*k;C.leg(2,.1,-1.1,k);C.leg(3,.1,-1.1,k);C.leg(0,-.35,-.2,k);C.leg(1,-.35,-.2,k);C.head(-.8*p,0,k)},
-    // a thing carried in one paw, out to the side where it touches nothing else; it hangs or tilts about the point the paw grips
-    hold(name,j,w,o){o=o||{};const g=cutProp(P,name,o.arg||c.arg,o.key);if(g.parent!==B)B.add(g);g.visible=w>.02;const dr=o.dir||[.55,.05,.83],tp=C.reach(j,dr[0],dr[1],dr[2],w),sg=j%2?1:-1;
-      CUT.q.setFromAxisAngle(ZAX,-C.pit);CUT.q2.setFromAxisAngle(YUP,sg*(o.yaw||0));CUT.q.multiply(CUT.q2);CUT.q2.setFromAxisAngle(ZAX,o.tilt||0);CUT.q.multiply(CUT.q2);g.quaternion.copy(CUT.q);
-      const gp=o.grip||g.userData.grip||[0,0,0],k=Math.min(1,w*1.6);g.scale.setScalar(k);CUT.v.set(gp[0],gp[1],gp[2]).multiplyScalar(k).applyQuaternion(CUT.q);g.position.set(tp[0]-CUT.v.x,tp[1]-CUT.v.y,tp[2]-CUT.v.z);return g},
-    // a thing held in the mouth, hanging straight down from it
-    bite(name,w,o){o=o||{};const g=cutProp(P,name,o.arg||c.arg,o.key);if(g.parent!==H)H.add(g);g.visible=w>.02;g.position.set(.116+(o.out||.02),-.03,0);g.rotation.set(0,0,-C.pit-H.rotation.z+(o.rz||0));g.scale.setScalar(Math.min(1,w*1.6));return g},
+    /* the dog's own acting: postures (each 0..1; the strongest of what a scene asks wins), a front paw lifted, the head tipped sideways */
+    ps,sit(k){ps.sit=Math.max(ps.sit,k)},down(k){ps.down=Math.max(ps.down,k)},low(k){ps.low=Math.max(ps.low,k)},up(k){ps.stand=Math.max(ps.stand,k)},
+    paw(j,a,w,bend){w=w==null?1:w;ps.rf[j]+=a*w;ps.rb[j]+=(bend||0)*w},tilt(hx,w){H.rotation.x+=(hx-H.rotation.x)*(w==null?1:w)},
+    // a thing carried in the mouth, gripped at its handle; it points the way the head faces, tipped nose-down by -tilt (placed once the dog is posed)
+    carry(name,w,o){o=o||{};const g=cutProp(P,name,o.arg||c.arg,o.key);if(g.parent!==P.scene)P.scene.add(g);g.userData.solve=false;g.visible=w>.02;held.push([g,w,o]);return g},
+    hold(name,j,w,o){return C.carry(name,w,o)},bite(name,w,o){return C.carry(name,w,{arg:o&&o.arg,key:o&&o.key,off:[.012,-.004,0]})},rear(k){C.sit(k)},
+    // points on the dog, in the world: ahead of its mouth (forward, up, to its side), over its head, where its front paws are
+    mouthAt(fw,up,sdw){const q=r.dog.mouth.getWorldPosition(new THREE.Vector3()),a=C.hya();q.x+=(Math.cos(a)*(fw||0)-Math.sin(a)*(sdw||0))*z;q.y+=(up||0)*z;q.z+=(-Math.sin(a)*(fw||0)-Math.cos(a)*(sdw||0))*z;return q},
+    headAt(){const q=r.dog.skull.getWorldPosition(new THREE.Vector3());q.y+=.07*z;return q},
+    pawsAt(){const a=r.dog.B.legFL3.getWorldPosition(new THREE.Vector3()),e=r.dog.B.legFR3.getWorldPosition(CUT.v3);a.add(e).multiplyScalar(.5);a.x+=fx*.03*z;a.z+=fz*.03*z;a.y=pgroundY(a.x,a.z)+.02*z;return a},
+    hya(){CUT.v3.set(1,0,0).applyQuaternion(r.dog.B.head.getWorldQuaternion(CUT.q2));return Math.atan2(-CUT.v3.z,CUT.v3.x)},
     // a thing set on the ground: ahead of the turtle (solve: counted when making room), or beside it on a free spot
     put(name,fw,rt,y,o){o=o||{};const key=o.key||name,g=cutProp(P,name,o.arg||c.arg,key);if(g.parent!==P.scene)P.scene.add(g);g.userData.solve=!!o.solve;g.visible=true;const bx=PX.x-fx*c.off,bz=PX.z-fz*c.off;let x,zz;
       if(o.solve){x=bx+fx*fw*z;zz=bz+fz*fw*z}else if(c.dry){x=bx;zz=bz}else{const sk=o.on||key,sl=c.slot[sk]||(c.slot[sk]=cutSlot(c,bx,bz,fw*z,rt*z,(o.rad||.085)*z));x=sl[0];zz=sl[1]}
@@ -115,7 +119,7 @@ function cutPose(P,dt){const c=CUT.c,b=PX.busy;if(!c||c.done||!b||!b.cs)return;c
   if(Math.abs(c.off)>.03){const mv=C.w*(1-C.w)*4;if(mv>.05)gaitLegs(L,t*2.6,.5,.4,mv,.1,.55)}   // shuffles to its mark
   if(c.def.f)c.def.f(C);
   const R=r.o.rotation;if(R.order!=='YXZ')R.order='YXZ';R.x=C.roll;R.y=PX.a+C.yaw;R.z=C.pit;
-  CUT.q.setFromEuler(CUT.e.set(C.roll,0,C.pit,'YXZ'));let m=1e9;if(c.def.free)m=0;else for(const p of HULL){CUT.v.copy(p).applyQuaternion(CUT.q);if(CUT.v.y<m)m=CUT.v.y}
+  CUT.q.setFromEuler(CUT.e.set(C.roll,0,C.pit,'YXZ'));let m=1e9;if(c.def.free)m=0;else for(const p of DFEET){CUT.v.copy(p).applyQuaternion(CUT.q);if(CUT.v.y<m)m=CUT.v.y}
   r.o.position.y+=(C.y+Math.max(0,-m))*z;r.o.position.x+=fx*C.fwd*z;r.o.position.z+=fz*C.fwd*z;r.o.updateMatrixWorld(true);
   // never through the ground: whatever part is lowest rests on it
   if(c.def.free){
@@ -125,6 +129,12 @@ function cutPose(P,dt){const c=CUT.c,b=PX.busy;if(!c||c.done||!b||!b.cs)return;c
     const hit=u=>{for(let i=0;i<pts.length;i+=4)if(cutAny(env,pts[i],pts[i+1]+u,pts[i+2],.001))return true;return false};
     if(hit(up)){let u=up;while(u<up+.5&&hit(u))u+=.012;let a=Math.max(up,u-.012),e=u;for(let i=0;i<4;i++){const h=(a+e)/2;if(hit(h))a=h;else e=h}up=e}
     if(up){r.o.position.y+=up;r.o.updateMatrixWorld(true)}c.ly=(c.ly||0)+((b.y?b.y(b):0)-(c.ly||0))*Math.min(1,(dt||.05)*5)}
-  else if(PX.swim<.3){const fl=pgroundY(PX.x,PX.z)+(b.y?b.y(b):0)+C.y*z*0+.001,lo=cutScan(r.o,null,0);if(lo<fl){r.o.position.y+=fl-lo;r.o.updateMatrixWorld(true)}}
+  // the dog takes its posture now, so that what it carries can be put in its mouth this same frame
+  D.sit=ps.sit;D.down=ps.down;D.reach=ps.low;D.stand=ps.stand;D.rf[0]=ps.rf[0];D.rf[1]=ps.rf[1];D.rb[0]=ps.rb[0];D.rb[1]=ps.rb[1];D.sleep=ps.sleep;D.tongue=ps.tongue;D.tailUp=ps.tail==null?1:ps.tail;if(ps.wag!=null)D.wag=ps.wag;if(ps.ear!=null)D.ear=ps.ear;
+  r.o.updateMatrixWorld(true);r.dog.update(dt,tm);r.dog.S.last=tm;
+  if(held.length){const mp=r.dog.mouth.getWorldPosition(CUT.v2),ya=C.hya();
+    for(const [g,w,o] of held){const k=Math.min(1,w*1.6)*(o.s||.66),gp=o.grip||g.userData.grip||[0,0,0],of=o.off||[.012,0,0];
+      CUT.q.setFromAxisAngle(YUP,ya+(o.yaw||0));CUT.q2.setFromAxisAngle(ZAX,o.tilt||0);CUT.q.multiply(CUT.q2);g.quaternion.copy(CUT.q);g.scale.setScalar(z*k);
+      CUT.v.set(of[0]-gp[0]*k,of[1]-gp[1]*k,of[2]-gp[2]*k).multiplyScalar(z).applyQuaternion(CUT.q);g.position.copy(mp).add(CUT.v);g.updateMatrixWorld(true)}}
   if(dt>0)for(const f of after)f()}
 const CUTS={};

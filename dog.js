@@ -124,7 +124,7 @@ function make(root,o,src){
   const hitTail=[hit('tail3',[-.135,.275,0],.06)];
   const dog={root,B,rest,skin,coat,eyes,lids,nose,tongue,skull,mouth,hitBody,hitHead,hitPaw,hitTail,layers,U,nLay:0,h:handles(),direct:false,
     // the dog's own controls, set by the game on top of what the stand-ins carry
-    P:{cyc:0,amp:0,k:0,duty:.55,sit:0,down:0,flip:0,fdir:1,stand:0,hx:0,hy:0,hz:0,lunge:0,reach:0,jaw:0,tongue:0,blink:0,ear:0,wag:0,tailUp:1,breath:1,pant:0,scratch:0,q:null,sleep:0,wet:0,dirt:0,bob:0,sway:0,sw:[0,0,0,0],lf:[0,0,0,0]},
+    P:{cyc:0,amp:0,k:0,duty:.55,sit:0,down:0,flip:0,fdir:1,stand:0,hx:0,hy:0,hz:0,lunge:0,reach:0,jaw:0,tongue:0,blink:0,ear:0,wag:0,tailUp:1,breath:1,pant:0,scratch:0,q:null,sleep:0,wet:0,dirt:0,bob:0,sway:0,sw:[0,0,0,0],lf:[0,0,0,0],rf:[0,0],rb:[0,0]},
     S:{t:0,earL:[0,0,0,0],earR:[0,0,0,0],hp:new THREE.Vector3(),hv:new THREE.Vector3(),ok:false,wagPh:0,last:-1},
     update};
   ALL.push(dog);layers(o.layers||LAY);
@@ -155,6 +155,8 @@ function make(root,o,src){
     for(let j=0;j<4;j++){const n='leg'+LEGS[j],f=j<2,k=f?fr:bk,sw=P.sw[j]*k,lf=P.lf[j]*k;
       if(f){add(n,0,0,sw-lf*.12);add(n+'2',0,0,lf*.75);add(n+'3',0,0,-lf*.95+Math.max(0,-sw)*.45)}
       else{add(n,0,0,sw+lf*.2);add(n+'2',0,0,-lf*.7);add(n+'3',0,0,lf*.75-Math.max(0,sw)*.3)}}
+    // a front paw lifted on purpose (rf: the whole leg swung forward and up, rb: the elbow bent), on top of any posture
+    for(let i=0;i<2;i++){const a=P.rf[i],e=P.rb[i];if(!a&&!e)continue;const n='legF'+'LR'[i],sd=i?1:-1;add(n,sd*.1*Math.min(1,Math.abs(a)),0,a);add(n+'2',0,0,e);add(n+'3',0,0,-e*.85)}
     {const st=P.sway*up;add('body',st,st*.7,0);add('chest',0,-st*1.1,0);add('tail',st*2.5,0,0);ry+=P.bob*up-.002*Math.min(1,Math.abs(P.sway)*30)*up}
     // breathing, and panting when warm from play
     let jw=P.jaw;{const f=1.6+P.pant*9,b=Math.sin(tm*f)*(.006+P.pant*.004)*P.breath;B.chest.scale.set(1,1+b,1+b*1.4);jw=Math.max(jw,P.pant*(.5+.2*Math.sin(tm*f)))}
