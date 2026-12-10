@@ -17,7 +17,7 @@ BONES=[ # name, parent, rest position
  ('head','neck',(.134,.240,0)),
  ('jaw','head',(.160,.2365,0)),
  ('earL','head',(.142,.289,-.040)),('earR','head',(.142,.289,.040)),
- ('earL2','earL',(.138,.306,-.068)),('earR2','earR',(.138,.306,.068)),
+ ('earL2','earL',(.138,.304,-.060)),('earR2','earR',(.138,.304,.060)),
  ('legFL','chest',(.078,.13,-.038)),('legFL2','legFL',(.074,.078,-.038)),('legFL3','legFL2',(.078,.026,-.038)),
  ('legFR','chest',(.078,.13,.038)),('legFR2','legFR',(.074,.078,.038)),('legFR3','legFR2',(.078,.026,.038)),
  ('legBL','body',(-.085,.135,-.042)),('legBL2','legBL',(-.06,.078,-.042)),('legBL3','legBL2',(-.1,.044,-.042)),
@@ -65,8 +65,8 @@ both(ell,(.183,.2405,-.017),(.018,.0145,.0145),{'head':1},fur=.018,k=.008,name='
 cap((.170,.2325,0),(.1935,.2295,0),.0155,.012,{'jaw':1},fur=(.016,.01),k=.004,sq=(.8,1.15),name='jaw')
 ell((.165,.232,0),(.02,.014,.024),{'head':.6,'jaw':.4},fur=.018,k=.01,name='throat')
 # ears: a leather flap, the long silky hair is grown from it
-both(ell,(.139,.298,-.054),(.0075,.021,.0125),{'earL':1},fur=.024,k=.008,rx=-1.0,name='ear1')
-both(ell,(.137,.301,-.080),(.007,.019,.0115),{'earL2':1},fur=.036,k=.008,rx=-2.15,name='ear2')
+both(ell,(.139,.297,-.049),(.0075,.015,.012),{'earL':1},fur=.02,k=.008,rx=-1.0,name='ear1')
+both(ell,(.137,.289,-.068),(.007,.021,.0115),{'earL2':1},fur=.034,k=.008,rx=-2.72,name='ear2')
 # front legs: short and slim under the coat
 both(cap,(.078,.132,-.038),(.074,.08,-.038),.024,.017,{'legFL':1},{'legFL':.5,'legFL2':.5},fur=(.018,.016),k=.014,name='fl1')
 both(cap,(.074,.08,-.038),(.078,.027,-.038),.0155,.012,{'legFL2':1},{'legFL2':.4,'legFL3':.6},fur=(.014,.011),k=.008,name='fl2')
@@ -160,7 +160,7 @@ FUR=np.where(vs[:,1]<.006,np.minimum(FUR,.002),FUR)
 # belly a touch shorter; inside of the ear flaps pink and nearly bare
 bel=(nr[:,1]<-.5)&(W[:,BI['body']]+W[:,BI['chest']]>.6);FUR[bel]*=.7
 ear=(W[:,BI['earL']]+W[:,BI['earL2']]+W[:,BI['earR']]+W[:,BI['earR2']])>.5
-inner=ear&(nr[:,0]>.45)&(nr[:,1]<.5)&(az<.068)      # the hollow by the head: a little pink skin shows through shorter hair
+inner=ear&(nr[:,0]>.45)&(nr[:,1]<.5)&(az<.058)      # the hollow by the head: a little pink skin shows through shorter hair
 COL[inner]=COL[inner]*.68+np.array((.90,.62,.60))*.32;FUR[inner]=np.minimum(FUR[inner],.011)
 FUR[ear&(nr[:,1]>.6)]*=.5                           # the top edge stays neat; the feathering hangs from below
 # comb: the way the coat lies (unit, in the surface), and how much it droops (0 stands up .. 1 hangs)

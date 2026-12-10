@@ -173,7 +173,7 @@ function make(root,o,src){
     // ears: lifted when it listens, laid back when shy; they swing a beat behind the head
     if(dt>0){spring(S.earL,dt,-1);spring(S.earR,dt,1)}
     {const e=P.ear,lift=Math.max(0,e)*.6,back=Math.max(0,-e)*.45;
-      const up=lift*.7-back*.9-.16;                                   // the ears stand out from the head: + raises the tips, - lets them fall
+      const up=lift*.7-back*.7-.06;                                   // the ears stand out from the head: + raises the tips, - lets them fall
       add('earL',up+S.earL[0],back*.3,S.earL[2]);add('earR',-up+S.earR[0],-back*.3,S.earR[2]);
       add('earL2',up*.7+S.earL[0]*1.4,0,S.earL[2]*1.3);add('earR2',-up*.7+S.earR[0]*1.4,0,S.earR[2]*1.3)}
     // tail: carried over the back, lower when sad or asleep; the wag runs down it like a whip
