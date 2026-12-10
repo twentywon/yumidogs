@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>유미독스</title>
-<meta name="claude:search" content="하얀 강아지 호두를 키우는 3D 강아지 육성 게임 유미독스입니다. 실사풍 거실에서 쓰다듬고, 먹이를 주고, 빗질하고, 장난감을 던져 물어오게 하며, 말하기 버튼으로 이름과 앉아·엎드려·손·발라당 같은 훈련을 가르칩니다. 마을 산책과 수영 대회에도 나갈 수 있습니다.">
+<meta name="claude:search" content="하얀 강아지 호두를 키우는 3D 강아지 육성 게임 유미독스입니다. 실사풍 거실에서 쓰다듬고, 먹이를 주고, 빗질하고, 욕조에서 목욕시키고, 장난감을 던져 물어오게 하며, 말하기 버튼으로 이름과 앉아·엎드려·손·발라당 같은 훈련을 가르칩니다. 마을 산책과 수영 대회에도 나갈 수 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -296,6 +296,12 @@ button.hcard:hover{background:var(--glass2)}
 .mini{border:1px solid var(--edge);box-shadow:var(--lift)}
 .wfast,.wquit,.rquit,.pquit{border-radius:16px}
 .wfast[aria-pressed=true]{background:var(--leaf);border-color:transparent}
+.wfast.no{opacity:.55}
+.bsteps{list-style:none;margin:0;padding:0;display:flex;gap:5px;flex-wrap:wrap}
+.bsteps li{background:rgba(255,251,239,.9);border:2px solid var(--line);border-radius:999px;padding:1px 10px;font-size:15px;white-space:nowrap;opacity:.6}
+.bsteps li.on{opacity:1;background:var(--coral);color:#fff}.bsteps li.ok{opacity:.9}.bsteps li.ok::before{content:"✓ "}
+#bhint{background:rgba(17,42,37,.62);padding:5px 16px;border-radius:999px;text-shadow:none}
+body.bathing .toast{top:calc(max(12px,env(safe-area-inset-top,0px)) + 104px)}
 .pact{background:var(--glass2)}
 .pah b{color:#ffe27a}
 .pah span{color:var(--dim)}
@@ -330,6 +336,7 @@ body.cutting .cskip{opacity:.9;pointer-events:auto}
 <symbol id="i-lamp" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></g></symbol>
 <symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></g></symbol>
 <symbol id="i-race" viewBox="0 0 24 24"><path d="M6 21V4h11l-2 4 2 4H6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-bath" viewBox="0 0 24 24"><path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM6 12V6.5A2.5 2.5 0 0 1 8.5 4a2.3 2.3 0 0 1 2.3 2M7 19l-1 2M17 19l1 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="14.5" cy="8" r="1" fill="currentColor"/><circle cx="17.5" cy="5.5" r="1" fill="currentColor"/></symbol>
 <symbol id="i-shop" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
 <symbol id="i-stat" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
 <symbol id="i-snd" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></g></symbol>
@@ -389,6 +396,7 @@ body.cutting .cskip{opacity:.9;pointer-events:auto}
         <button class="fb" data-mode="pet"><span class="ico"><svg aria-hidden="true"><use href="#i-pet"/></svg></span>쓰다듬기</button>
         <button class="fb" data-mode="feed"><span class="ico"><svg aria-hidden="true"><use href="#i-feed"/></svg></span>먹이</button>
         <button class="fb" data-mode="brush"><span class="ico"><svg aria-hidden="true"><use href="#i-brush"/></svg></span>빗질</button>
+        <button class="fb" id="bathb"><span class="ico"><svg aria-hidden="true"><use href="#i-bath"/></svg></span>목욕</button>
         <button class="fb" data-mode="play"><span class="ico"><svg aria-hidden="true"><use href="#i-play"/></svg></span>장난감</button>
         <button class="fb" id="raceb"><span class="ico"><svg aria-hidden="true"><use href="#i-race"/></svg></span>경주</button>
         <button class="fb" id="walkb"><span class="ico"><svg aria-hidden="true"><use href="#i-walk"/></svg></span>산책</button>
@@ -408,9 +416,14 @@ body.cutting .cskip{opacity:.9;pointer-events:auto}
   <div class="whud" id="whud" hidden>
     <div class="wtop"><div class="wnext" id="wnext"></div><div class="wbar" title="산책한 거리"><i id="wprog"></i></div><div class="wcoin"><svg width="22" height="22" aria-hidden="true"><use href="#i-coin"/></svg><span id="wcoins">+0</span></div></div>
     <div class="mini" aria-hidden="true"><svg id="minisvg" viewBox="0 0 38 38"></svg></div>
-    <button class="x wfast" id="wfast" aria-pressed="false">빠르게 걷기</button>
+    <button class="x wfast" id="wfast" aria-pressed="false">뛰기</button>
     <button class="x wquit" id="wquit">집으로 가기</button>
     <div class="wact" id="wact" role="group" aria-label="여기서 할 일" hidden><div class="wab" id="wab"></div></div>
+  </div>
+  <div class="whud bhud" id="bhud" hidden>
+    <div class="wtop"><div class="wnext">목욕</div><ol class="bsteps" id="bsteps" aria-label="목욕 순서"><li>적시기</li><li>샴푸 솔질</li><li>헹구기</li></ol><div class="wbar" title="이 단계를 얼마나 했는지"><i id="bprog"></i></div></div>
+    <p class="phint" id="bhint"></p>
+    <button class="x pquit" id="bquit">그만하기</button>
   </div>
   <div class="wload" id="wload" hidden></div>
   <div class="phud" id="phud" hidden>

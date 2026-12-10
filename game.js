@@ -6,13 +6,15 @@ const POOL={x:99,z:99,r:.58},STONE={x:-1.25,z:-1.05},BED=STONE,MR=.16,LAMP=new T
 const SUN_DIR=new THREE.Vector3(.7827,-.582,.2208).normalize(),SUN_COS=.582;
 const SHELL='#d4f0b2',lc=h=>new THREE.Color(h).convertSRGBToLinear();
 const FOODS={
-  pellet:{n:'사료',unit:'줌',fill:4,mood:1,price:5,pack:5,count:4,bites:1,crumb:'#8a5a2c',say:'오독오독',d:'고소한 강아지 사료 · 한 줌에 네 알'},
-  lettuce:{n:'당근',unit:'개',fill:6,mood:1,price:6,pack:3,count:1,bites:3,crumb:'#f08a2e',say:'아삭아삭',d:'아삭한 당근 스틱 · 세 입에 나눠 먹어요'},
-  shrimp:{n:'육포',unit:'장',fill:14,mood:4,price:8,pack:2,count:1,bites:2,crumb:'#8a3a22',say:'쫄깃쫄깃!',d:'단백질이 많은 닭가슴살 육포'},
-  berry:{n:'딸기',unit:'개',fill:6,mood:8,price:7,pack:1,count:1,bites:2,crumb:'#e0344a',say:'달콤해!',d:'가끔 주는 달콤한 별식'}};
+  pellet:{n:'사료',unit:'줌',fill:2,mood:1,price:5,pack:5,count:4,bites:1,crumb:'#8a5a2c',say:'오독오독',d:'고소한 강아지 사료 · 한 줌에 네 알'},
+  lettuce:{n:'당근',unit:'개',fill:3,mood:1,price:6,pack:3,count:1,bites:3,crumb:'#f08a2e',say:'아삭아삭',d:'아삭한 당근 스틱 · 세 입에 나눠 먹어요'},
+  shrimp:{n:'육포',unit:'장',fill:7,mood:4,price:8,pack:2,count:1,bites:2,crumb:'#8a3a22',say:'쫄깃쫄깃!',d:'단백질이 많은 닭가슴살 육포'},
+  berry:{n:'딸기',unit:'개',fill:3,mood:8,price:7,pack:1,count:1,bites:2,crumb:'#e0344a',say:'달콤해!',d:'가끔 주는 달콤한 별식'}};
+// brushing tidies the coat no further than BRUSHMAX; only a bath (one shampoo each) makes it spotless
+const BRUSHMAX=50,CARE={shampoo:{n:'샴푸',unit:'개',price:12,pack:1,c:'#6fc3dc',d:'목욕 한 번에 한 개를 써요'}};
 const DECO={plant:{n:'큰 화분',price:25,d:'거실 구석에 두는 시원한 잎사귀 화분',c:'#3f8c3c'},flower:{n:'꽃 화분',price:45,d:'튤립 세 송이 화분',c:'#f04e6a'}};
 const ST=[['hunger','배부름','#f29a3a'],['mood','기분','#ff5d7d'],['clean','청결','#2aa3c6'],['bond','친밀도','#3f9a45']];
-const HINT0={pet:'등을 쓰다듬거나 머리를 살살 긁어 주세요. 이름을 부르면 다가와요.',feed:'먹이를 골라 바닥을 누르면 떨어뜨려요. 불러서 손으로 줘도 돼요.',brush:'빗으로 털을 빗겨 주세요. 몸 위를 문지르면 털이 깨끗해져요.',play:'장난감을 집어 아래로 당겼다 놓으면 날아가요. 멀면 바닥을 눌러 가져오게 해요.'};const HINT=HINT0;
+const HINT0={pet:'등을 쓰다듬거나 머리를 살살 긁어 주세요. 이름을 부르면 다가와요.',feed:'먹이를 골라 바닥을 누르면 떨어뜨려요. 불러서 손으로 줘도 돼요.',brush:'빗으로 털을 빗겨 주세요. 빗질로는 청결이 절반까지 차고, 그 위로는 목욕을 시켜야 해요.',play:'장난감을 집어 아래로 당겼다 놓으면 날아가요. 멀면 바닥을 눌러 가져오게 해요.'};const HINT=HINT0;
 const CUPS=[{n:'새싹컵',d:'처음 나가는 강아지들의 짧은 물길',len:5,beat:.62,riv:[.24,.27,.29],prize:[15,8,4,2]},
   {n:'물결컵',d:'제법 빠른 강아지들이 모여요',len:6,beat:.58,riv:[.3,.33,.36],prize:[30,15,8,3]},
   {n:'파도컵',d:'박자를 거의 완벽하게 맞춰야 이겨요',len:7,beat:.54,riv:[.36,.39,.42],prize:[60,30,15,5]}];
@@ -21,7 +23,7 @@ const now=()=>Date.now(),cl=v=>Math.max(0,Math.min(100,+v||0)),V=()=>new THREE.V
 const bat=w=>{const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28>0};
 const jo=(w,a,b)=>w+(bat(w)?a:b);
 const callName=n=>{if(n.length>1&&n.endsWith('이')&&bat(n.slice(0,-1)))return n.slice(0,-1)+'아';return n+(bat(n)?'아':'야')};
-const fresh=()=>({name:'호두',hunger:58,mood:72,clean:46,bond:22,coins:30,food:{pellet:5,lettuce:4,shrimp:3,berry:1},deco:{plant:true,flower:false},req:{day:'',list:[]},place:{},voice:{name:{n:0,w:[]},tr:{},sk:{}},tip:{},lamp:true,snd:true,wins:0,races:0,plays:0,walks:0,walkM:0,cup:0,best:[0,0,0],born:now()-2*864e5,last:now()});
+const fresh=()=>({name:'호두',hunger:58,mood:72,clean:46,bond:22,coins:30,shampoo:0,food:{pellet:5,lettuce:4,shrimp:3,berry:1},deco:{plant:true,flower:false},req:{day:'',list:[]},place:{},voice:{name:{n:0,w:[]},tr:{},sk:{}},tip:{},lamp:true,snd:true,wins:0,races:0,plays:0,walks:0,walkM:0,cup:0,best:[0,0,0],born:now()-2*864e5,last:now()});
 const rugH=(x,z)=>Math.hypot(x+.45,z+.75)<.95?.01:0;
 const stoneH=(x,z)=>{const dx=Math.abs(x-BED.x)/.37,dz=Math.abs(z-BED.z)/.3,r=Math.pow(dx*dx*dx*dx+dz*dz*dz*dz,.25);return r<.7?.04:r<1?.04+.045*Math.sin(Math.PI*(r-.7)/.3):-1};   // the dog bed: a cushion inside a low padded rim
 const poolH=(x,z)=>{const r=Math.hypot(x-POOL.x,z-POOL.z);return r<.58?.008:r<.7?.008+.08*Math.sin(Math.PI*(r-.58)/.12):-1};
@@ -41,7 +43,9 @@ const gaitAmp=v=>.3+.5*Math.min(1,v/.9);
 const gaitDuty=v=>.6-.14*Math.min(1,v/.9);
 // steps a second that keep a planted foot still on the ground: while a foot is down the body moves as far as the foot sweeps back
 const gaitHz=(v,z)=>v<.02?0:Math.min(7,v*gaitDuty(v)/(2*Math.sin(gaitAmp(v)*.6)*.125*z));
-function gaitLegs(legs,cyc,amp,lift,k,jit,D){D=D||.58;for(let j=0;j<4;j++){const l=legs[j];if(!l)continue;let u=(cyc+LOFF[j])%1;if(u<0)u+=1;let sw,lf=0;
+// a gallop: the two front feet land one after the other, then the two hind feet, with the dog in the air between (GOFF), where a walk and a trot move the legs in diagonal pairs (LOFF)
+const GOFF=[0,.1,.5,.6],RUNMIN=100/3,RUNX=2.5,runHz=(v,z)=>v/(.47*z);
+function gaitLegs(legs,cyc,amp,lift,k,jit,D,run){D=D||.58;run=run||0;for(let j=0;j<4;j++){const l=legs[j];if(!l)continue;let u=(cyc+(run>=.5?GOFF[j]:LOFF[j]))%1;if(u<0)u+=1;let sw,lf=0;
     if(u<D)sw=1-2*u/D;else{const w=(u-D)/(1-D),e=w*w*(3-2*w);sw=2*e-1;lf=Math.sin(Math.PI*w)}
     const sd=LSIDE[j],a=amp*(1+(jit||0)*Math.sin(cyc*2.3+j*1.7));l.rotation.set(-sd*lf*lift*k,sd*sw*a*k,0)}}
 const F=[],P=[],RP=[];
@@ -304,10 +308,10 @@ function noteSeq(a,i=0){if(i>=a.length)return;note(a[i]);setTimeout(()=>{if($('m
 function needWord(){if(S.hunger<30)return '배고파요…';if(S.clean<30)return '몸이 간지러워요…';if(S.mood<35)return '심심해요…';if(!S.lamp)return '어두워요…';return ''}
 function need(){const n=jo(S.name,'이','가');
   if(S.hunger<30)return `${n} 배고파 보여요. 먹이를 주세요.`;
-  if(S.clean<30)return '털이 엉키고 지저분해요. 빗질을 해 주세요.';
+  if(S.clean<30)return '털이 엉키고 지저분해요. 빗질을 하거나 목욕을 시켜 주세요.';
   if(S.mood<35)return `${n} 심심해 보여요. 놀아 주거나 쓰다듬어 주세요.`;
   if(!S.lamp)return '조명이 꺼져 있어요. 방이 어두우면 기분이 처져요.';
-  if(S.clean<60)return `${n} 잘 지내요. 털이 조금 엉켰네요.`;
+  if(S.clean<60)return `${n} 잘 지내요. 털이 조금 꾀죄죄해요. 목욕할 때가 됐어요.`;
   return `${n} 기분 좋은 하루를 보내고 있어요.`}
 function say(t){$('bub').textContent=t;T.sayT=2.2}
 function headPos(){const v=V();W.skull.getWorldPosition(v);return v}
@@ -476,8 +480,9 @@ function handFeedStep(dt){const h=T.handFood,z=size(),d=FOODS[h.k];h.t+=dt;
 /* ---------- petting ---------- */
 function rub(p){FM.idle=0;
   if(mode==='brush'){T.joy=Math.max(T.joy||0,.6);
-    const b=S.clean;S.clean=cl(S.clean+2.6);S.mood=cl(S.mood+.25);puff('b',p,2);if(Math.random()<.22)SND.paddle(Math.random()*2|0);
-    if(b<100&&S.clean>=100){reqHit('shine');say('반짝반짝!');puff('s',headPos(),5);SND.happy();hush('털이 반짝반짝해졌어요!')}}
+    const b=S.clean;if(b<BRUSHMAX)S.clean=Math.min(BRUSHMAX,b+2.6);S.mood=cl(S.mood+.25);puff('b',p,2);if(Math.random()<.22)SND.paddle(Math.random()*2|0);
+    if(b<BRUSHMAX&&S.clean>=BRUSHMAX){say('말끔해요!');puff('s',headPos(),3);SND.happy();note('엉킨 털을 다 빗었어요. 빗질로는 청결이 절반까지만 차요. 더 깨끗하게 하려면 목욕을 시켜 주세요.')}
+    else if(b>=BRUSHMAX&&!T.brTip){T.brTip=1;note(S.clean>=99?'털이 이미 깨끗해요.':'빗질로는 청결이 절반까지만 차요. 메뉴의 목욕으로 씻겨 주세요.')}}
   else{reqHit('pet');S.mood=cl(S.mood+1.4);S.bond=cl(S.bond+.35*(1-S.bond/115));puff('h',p,1);T.joy=1;if(T.sayT<=0&&Math.random()<.18)say(['좋아요','헤헤','더 해줘요','기분 최고'][Math.random()*4|0])}}
 function scratch(p){FM.idle=0;reqHit('scratch');T.scr=Math.min(1,T.scr+.35);S.mood=cl(S.mood+1.2);S.bond=cl(S.bond+.45*(1-S.bond/115));puff('h',p,1);T.joy=1;
   if(T.sayT<=0&&Math.random()<.22)say(['시원해요','거기거기!','헤헤','좋아요~'][Math.random()*4|0]);if(Math.random()<.2)SND.happy()}
@@ -504,8 +509,8 @@ const VN=5,VNB=3,VNA=8;
 // hold: the turtle stays in that pose for a while; pre: the pose the trick starts from
 const TRK={
   down:{n:'엎드려',lv:0,hold:'down',dur:.9,sayit:'엎드려~',go:'등을 아래로 밀고',pl:'등을 아래로 밀어',how:'등을 아래로 한 번 밀기',act:'납작 엎드려요'},
-  paw:{n:'손',lv:0,dur:2,sayit:'손!',go:'앞발을 잡아 위로 올리고',pl:'앞발을 잡아 위로 올려',how:'앞발을 잡고 위로 올리기',act:'한 손을 번쩍 들어요'},
-  flip:{n:'발라당',lv:0,hold:'flip',dur:1,sayit:'발라당!',go:'몸을 옆으로 밀고',pl:'몸을 옆으로 밀어',how:'몸을 옆으로 밀기',act:'발라당 누워 배를 보여 줘요'},
+  paw:{n:'손',lv:0,dur:2.4,sayit:'손!',go:'앞발을 잡아 위로 올리고',pl:'앞발을 잡아 위로 올려',how:'앞발을 잡고 위로 올리기',act:'한 손을 번쩍 들어요'},
+  flip:{n:'발라당',lv:0,hold:'flip',dur:1.2,sayit:'발라당!',go:'몸을 옆으로 밀고',pl:'몸을 옆으로 밀어',how:'몸을 옆으로 밀기',act:'발라당 누워 배를 보여 줘요'},
   hide:{n:'앉아',lv:0,hold:'hide',dur:.8,sayit:'앉아!',go:'등을 두 번 톡톡 치고',pl:'등을 두 번 톡톡 쳐',how:'등을 두 번 톡톡 치기',act:'얌전히 앉아요'},
   spin:{n:'돌아',lv:0,dur:1.7,sayit:'빙글!',go:'몸을 누른 채 원을 그리고',pl:'몸을 누른 채 원을 그려',how:'몸을 누른 채 원 그리기',act:'한 바퀴 돌아요'},
   stand:{n:'일어서',lv:0,hold:'stand',dur:1,sayit:'영차!',go:'몸을 위로 밀고',pl:'몸을 위로 밀어',how:'몸을 위로 밀기',act:'두 발로 일어서요'},
@@ -580,7 +585,7 @@ function poseOff(){if(!T.pose||T.trick)return;poseSet(null);T.chain=null;T.busy=
 function doTrick(k,o){o=o||{};const D=TRK[k];if(!D||T.trick||T.handFood||(T.hideT>0&&T.pose!=='hide'))return false;if(D.pre&&T.pose!==D.pre)return false;
   const q=T.trick={k,t:0,dur:D.dur,dir:o.dir||1,side:o.side?1:0,voice:!!o.voice};
   if(D.hold){if(k==='flip'&&T.pose!=='flip')T.fdir=o.dir||1;poseSet(D.hold)}
-  else if(D.pre||((k==='paw'||k==='shake')&&(T.pose==='down'||T.pose==='stand'||(k==='shake'&&T.pose==='flip')))){if(T.pose)T.poseT=Math.max(T.poseT,D.dur+12)}
+  else if(D.pre||((k==='paw'||k==='shake')&&(T.pose==='down'||T.pose==='stand'||T.pose==='hide'||(k==='shake'&&T.pose==='flip')))){if(T.pose)T.poseT=Math.max(T.poseT,D.dur+12)}
   else poseSet(null);
   if(k==='roll')rollStart(q,o);
   T.busy=Math.max(T.busy,D.dur+.15);FM.idle=0;FREE.halt=0;FREE.micro='';
@@ -614,7 +619,7 @@ function trickStep(dt){const q=T.trick;
     if(!T.trick&&!T.chain){T.poseT-=dt;if(T.poseT<=0||T.handFood||mode!=='pet'){poseSet(null);T.busy=Math.max(T.busy,.6)}}}
   else if(FM.on&&FM.arr&&!T.trick&&Math.hypot(T.x-FM.tx,T.z-FM.tz)>.12){FM.arr=false;FM.idle=-25;trst()}   // it rolled away: it walks back to where it was called
   {const tl=T.pose==='stand'||(q&&(q.k==='hstand'&&q.t<q.dur*.8||q.k==='dance'))?1:0;T.tall=(T.tall||0)+Math.max(-dt*1.6,Math.min(dt*2.4,tl-(T.tall||0)))}
-  for(const k in T.pw){const d=(T.pose===k?1:0)-T.pw[k],sp=dt*(k==='flip'?1.25:1.9);T.pw[k]+=Math.max(-sp,Math.min(sp,d))}
+  for(const k in T.pw){const d=(T.pose===k?1:0)-T.pw[k],sp=dt*(k==='flip'?1:1.9);T.pw[k]+=Math.max(-sp,Math.min(sp,d))}
   if(T.chain&&!T.trick){const k=T.chain,pp=TRK[k].pre;if(T.pose!==pp)T.chain=null;else if(pp==='hide'?T.hide>.9:T.pw[pp]>=.999){T.chain=null;doTrick(k,{voice:true})}}}
 // a trick led by hand while the turtle is called
 function gestTrick(k,o){if(!FM.on||!FM.arr||mode!=='pet')return;const D=TRK[k];
@@ -1176,7 +1181,7 @@ function ui(){
 function trayFit(){}
 addEventListener('resize',trayFit);
 function closeFan(){$('fan').hidden=true;$('menu').setAttribute('aria-expanded','false');$('menu').setAttribute('aria-label','메뉴 열기')}
-function setMode(m,quiet){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));document.body.className='mode-'+m;$('tray').hidden=m!=='feed';$('ttray').hidden=m!=='play';$('micon').setAttribute('href','#i-'+m);closeFan();trayFit();if(m==='brush')endFace(false);
+function setMode(m,quiet){mode=m;T.brTip=0;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));document.body.className='mode-'+m;$('tray').hidden=m!=='feed';$('ttray').hidden=m!=='play';$('micon').setAttribute('href','#i-'+m);closeFan();trayFit();if(m==='brush')endFace(false);
   if(m!=='play'){if(TY.st==='held'){TY.st='free';TY.v.set(0,0,0);handAt(0,0,false)}dropFromMouth();FT.st=''}
   if(m==='play'&&ready){endFace(false);PL.x=Math.max(-1.2,Math.min(1.2,T.x));FT.st='';FT.cool=0;if(!TY.g)spawnToy('ball')}if(!quiet){const tk=FM.on&&m==='feed'?'hand':m;if(!S.tip[tk]){S.tip[tk]=1;note(tk==='hand'?'화면을 누르면 손에 든 먹이를 입 앞에 내밀어요.':HINT[m])}}}
 function clock(){const d=new Date(),h=d.getHours();$('ampm').textContent=h<12?'오전':'오후';$('time').textContent=`${(h%12)||12}:${String(d.getMinutes()).padStart(2,'0')}`;$('tod').setAttribute('href',h>=6&&h<18?'#i-sun':'#i-moon');$('date').textContent=$('date2').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}`}
@@ -1481,10 +1486,12 @@ $('home').addEventListener('click',()=>quitRace());
 function shop(){
   const row=(id,ic,n,d,p,own)=>`<div class="it">${ic}<div><b>${n}</b><small>${d}</small></div><button class="buy" data-buy="${id}" ${own||S.coins<p?'disabled':''}>${own?'설치됨':p+' 코인'}</button></div>`;
   $('shopl').innerHTML='<h3>먹이</h3>'+Object.entries(FOODS).map(([k,f])=>row('food:'+k,fimg(k),`${f.n} ${f.pack}${f.unit}`,`${f.d} · 지금 ${S.food[k]}${f.unit}`,f.price,false)).join('')
+    +'<h3>목욕</h3>'+Object.entries(CARE).map(([k,c])=>row('care:'+k,`<span class="sw" style="background:${c.c}"></span>`,`${c.n} ${c.pack}${c.unit}`,`${c.d} · 지금 ${S[k]||0}${c.unit}`,c.price,false)).join('')
     +'<h3>장식</h3>'+Object.entries(DECO).map(([k,d])=>row('deco:'+k,`<span class="sw" style="background:${d.c}"></span>`,d.n,d.d,d.price,S.deco[k])).join('');
   $('scoin').textContent=S.coins}
 $('shopl').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b||b.disabled)return;const[t,k]=b.dataset.buy.split(':');
   if(t==='food'){const f=FOODS[k];if(S.coins<f.price)return;S.coins-=f.price;S.food[k]+=f.pack;hush(`${f.n} ${f.pack}${jo(f.unit,'을','를')} 샀어요.`)}
+  else if(t==='care'){const c=CARE[k];if(S.coins<c.price)return;S.coins-=c.price;S[k]=(S[k]||0)+c.pack;hush(`${c.n} ${c.pack}${jo(c.unit,'을','를')} 샀어요. 메뉴의 목욕에서 써요.`)}
   else{const d=DECO[k];if(S.coins<d.price||S.deco[k])return;S.coins-=d.price;S.deco[k]=true;hush(`${jo(d.n,'을','를')} 방에 놓았어요.`)}
   SND.coin();shop();ui();save()});
 
@@ -1537,7 +1544,7 @@ const REQD={
   fetch_ball:{c:'play',t:'공 두 번 물어올래요',how:'장난감에서 공을 골라 던져 주세요.',goal:2,coins:15},
   pet:{c:'care',t:'등 많이 쓰다듬어 주세요',how:'쓰다듬기에서 등을 문질러 주세요.',goal:30,coins:10},
   scratch:{c:'care',t:'머리 살살 긁어 주세요',how:'쓰다듬기에서 머리를 문질러 주세요.',goal:12,coins:10},
-  shine:{c:'care',t:'털을 반짝반짝 빗겨 주세요',how:'빗질에서 청결을 100까지 채워요.',goal:1,coins:15},
+  shine:{c:'care',t:'목욕으로 반짝반짝 씻겨 주세요',how:'메뉴의 목욕에서 헹구기까지 마쳐요. 샴푸가 한 개 필요해요.',goal:1,coins:15},
   race:{c:'out',t:'경주 한 번 나가 볼래요',how:'메뉴의 경주에서 끝까지 헤엄쳐요.',goal:1,coins:15}};
 for(const st of VILLAGE.stops)if(st.id!=='home')   // VSTOP is set up further down, so read the village data itself
   REQD['walk_'+st.id]={c:'out',t:`${st.n}까지 산책 가요`,how:`산책 길에 ${jo(st.n,'을','를')} 넣어 주세요.`,goal:1,coins:20};
@@ -2116,7 +2123,7 @@ function beginWalk(){const R=planPts();say(['산책이다!','가 보자~','신�
   const fr=VW.fr;Object.assign(fr,{x:FRH[0],z:FRH[1],a:Math.PI/2,cyc:0,v:0,turn:false,st:'home',t:0,hz:0,hy:0});fr.o.position.set(fr.x,0,fr.z);fr.o.rotation.y=fr.a;
   VW.t.o.scale.setScalar(size());WK.yaw=0;
   const [x1,z1]=ptAt(1.4);WK.a=Math.atan2(-(z1-WK.z),x1-WK.x);WK.cyaw=WK.a;
-  closeAct();camAim(1,true);document.body.classList.add('walking');$('whud').hidden=false;$('wquit').disabled=false;$('wload').hidden=true;$('wfast').setAttribute('aria-pressed',WK.fast);
+  closeAct();camAim(1,true);document.body.classList.add('walking');$('whud').hidden=false;$('wquit').disabled=false;$('wload').hidden=true;WK.fast=false;WK.run=0;runBtn();
   $('minisvg').innerHTML=mapBase()+`<g id="mnr"></g><g id="mnt"><path d="M-1.6 -1.3L1.9 0L-1.6 1.3Z" fill="#f2553f" stroke="#fffbef" stroke-width=".5" stroke-linejoin="round"/></g>`;
   $('mnr').innerHTML=routeSvg(.28,WK.pts,WK.marks);hudWalk();SND.happy();hush(`${jo(S.name,'와','과')} 산책을 나가요! 화면을 끌면 주위를 둘러볼 수 있어요.`)}
 const FRH=[-4.3,18.9];
@@ -2220,8 +2227,8 @@ function actStep(dt){const o=WK.act;if(!o)return false;const a=o.a,z=size();
 // "go home": wherever the turtle is, it walks the shortest way back to the house; the walk always ends there
 function goHome(){WK.enterT=0;if(!WK.on||WK.homing||!['go','leave','visit','meet','approach'].includes(WK.phase))return;
   const lastLeg=WK.mi>=WK.marks.length-2&&WK.marks[WK.marks.length-1].id==='home';
-  WK.fast=true;$('wfast').setAttribute('aria-pressed',true);
-  if(lastLeg&&(WK.phase==='go'||WK.phase==='leave')){WK.homing=true;$('wquit').disabled=true;hudWalk();hush('집으로 돌아가는 길이에요. 빨리 걸어요.');return}
+  WK.fast=S.hunger>RUNMIN;runBtn();
+  if(lastLeg&&(WK.phase==='go'||WK.phase==='leave')){WK.homing=true;$('wquit').disabled=true;hudWalk();hush(WK.fast?'집으로 돌아가는 길이에요. 뛰어서 가요.':'집으로 돌아가는 길이에요.');return}
   if(WK.act){if(WK.act.a.ec&&WK.enc)WK.enc.E.act('',WK);WK.act=null}
   if(WK.enc){WK.enc.done=true;WK.enc.E.act('bye',WK);WK.enc=null}
   {const fr=VW.fr;if(fr.st!=='home')fr.st='back'}
@@ -2339,7 +2346,8 @@ function placeEnc(){for(const k in VW.ec)VW.ec[k].g.visible=false;WK.encs=[];WK.
   WK.encs.sort((a,b)=>a.s-b.s)}
 
 function stepWalk(dt){if(document.querySelector('.ov.on'))return;WK.t+=dt;VSH.time.value+=dt;if(T.sayT>0)T.sayT-=dt;T.blink-=dt;if(T.blink<-.12)T.blink=2+Math.random()*3;
-  const nx=WK.marks[WK.mi+1],sp0=WSPEED*(WK.fast?1.9:1)*(S.hunger<15?.8:1),z=size();
+  if(WK.fast&&S.hunger<=RUNMIN){WK.fast=false;runBtn();say('배고파요…');note(`${jo(S.name,'이','가')} 배가 고파서 더는 못 뛰어요. 걸어서 가요.`)}   // too hungry to run: it drops back to a walk
+  const nx=WK.marks[WK.mi+1],sp0=WSPEED*(WK.fast?RUNX:1)*(S.hunger<15?.8:1),z=size();
   freePace(WK,dt);WK.turn=false;WK.want=0;
   WK.glT-=dt;if(WK.glT<=0){WK.glT=1.5+Math.random()*3;WK.gl=Math.random()<.5?(Math.random()-.5)*1.1:0}
   if(WK.phase==='go'&&nx){const sEnd=WK.cum[nx.i];
@@ -2352,7 +2360,7 @@ function stepWalk(dt){if(document.querySelector('.ov.on'))return;WK.t+=dt;VSH.ti
     const c=ptAt(tgt),n=nrmAt(tgt),tx=c[0]+n[0]*WK.lat,tz=c[1]+n[1]*WK.lat,dx=tx-WK.x,dz=tz-WK.z,d=Math.hypot(dx,dz),near=sEnd-WK.s<1.5;
     if(WK.halt>0){WK.halt-=dt;if(WK.micro==='turn')turnW(WK.ta,dt,3);if(WK.halt<=0)WK.micro=''}
     else if(d>.02){const wob=near?0:freeWob(WK,WK.t)*(WK.fast?.4:1),df=turnW(Math.atan2(-dz,dx)+wob,dt,5.5);
-      WK.want=(tgt>=sEnd?Math.min(sp0,d*3):sp0*(WK.fast?Math.max(.85,WK.pace):WK.pace))*Math.max(0,Math.cos(df));
+      WK.want=(tgt>=sEnd?Math.min(sp0,d*3):sp0*(WK.fast?Math.max(.9,Math.min(1,WK.pace)):WK.pace))*Math.max(0,Math.cos(df));
       const st=Math.min(d,WK.v*dt);WK.x+=Math.cos(WK.a)*st;WK.z-=Math.sin(WK.a)*st;WK.walked+=st;
       // now and then a stop to sniff the ground, look about, turn round or have a scratch
       if(!WK.fast&&!near&&WK.t>5&&WK.v>.3&&!WK.encs.some(e=>!e.done&&Math.abs(e.s-WK.s)<5)&&Math.random()<dt*.06){WK.halt=.7+Math.random()*1.6;WK.micro=['sniff','sniff','look','look','scratch','turn'][Math.random()*6|0];WK.ta=WK.a+(Math.random()<.5?-1:1)*(.6+Math.random()*.9);
@@ -2369,7 +2377,9 @@ function stepWalk(dt){if(document.querySelector('.ov.on'))return;WK.t+=dt;VSH.ti
   else if(WK.phase==='visit'||WK.phase==='meet'){WK.vt+=dt;if(WK.phase==='visit'&&WK.enterT>0){WK.enterT-=dt;if(WK.enterT<=0){WK.enterT=0;enterPlace(WK.marks[WK.mi].id,true)}}if(!actStep(dt)){const L=lookPt();turnW(Math.atan2(-(L[1]-WK.z),L[0]-WK.x),dt,3.5)}}
   else if(WK.phase==='end'){WK.vt+=dt;if(WK.vt>1.6){WK.phase='done';finishWalk(true)}}
   WK.v+=(WK.want-WK.v)*Math.min(1,dt*(WK.want>WK.v?4:8));if(WK.v<.003)WK.v=0;
-  WK.y=groundY(WK.x,WK.z);WK.cyc+=dt*(WK.v>.04?gaitHz(WK.v,z):WK.turn?2.4:0);
+  // it breaks into a gallop once it is really moving, and running makes it hungry sooner
+  {const g=WK.fast&&WK.phase==='go'&&WK.v>WSPEED*1.25?1:0;WK.run=(WK.run||0)+Math.max(-dt*3.5,Math.min(dt*3.5,g-(WK.run||0)));if(WK.run>.5)S.hunger=cl(S.hunger-dt*.1)}
+  WK.y=groundY(WK.x,WK.z);WK.cyc+=dt*(WK.v>.04?(WK.run>=.5?runHz(WK.v,z):gaitHz(WK.v,z)):WK.turn?2.4:0);
   for(const c of WK.coins)if(!c.got&&Math.hypot(c.x-WK.x,c.z-WK.z)<.5){c.got=true;VW.scene.remove(c.m);gainAdd({coins:1});SND.coin();wfx('spark',c.x,c.m.position.y,c.z,5)}
   for(const e of WK.encs)if(e.E.g.visible)e.E.tick(dt,WK);
   stepFriend(dt);
@@ -2377,7 +2387,7 @@ function stepWalk(dt){if(document.querySelector('.ov.on'))return;WK.t+=dt;VSH.ti
   for(let i=WK.rings.length-1;i>=0;i--){const r=WK.rings[i];r.t+=dt;const k=r.t/1.2;r.m.scale.setScalar((.05+k*.45)*r.s);r.m.material.opacity=.6*(1-k);if(k>=1){VW.scene.remove(r.m);r.m.material.dispose();WK.rings.splice(i,1)}}
   for(let i=WK.sfx.length-1;i>=0;i--){const o=WK.sfx[i];o.u+=dt/o.dur;if(o.u>=1){WK.sfx.splice(i,1);o.end&&o.end()}else o.upd(o.u,dt)}
   if(Math.random()<dt*.08)SND.chirp();
-  if(WK.t-WK.hudT>.25||!(WK.hudT>=0)){WK.hudT=WK.t;hudWalk()}}
+  if(WK.t-WK.hudT>.25||!(WK.hudT>=0)){WK.hudT=WK.t;hudWalk();runBtn()}}
 // the friend at 페더스의 집 (a penguin): comes out to meet the turtle, plays along, goes back in when the turtle leaves
 function stepFriend(dt){const fr=VW.fr,z=size();fr.turn=false;let want=0;fr.t+=dt;
   const go=(tx,tz,stop)=>{const dx=tx-fr.x,dz=tz-fr.z,d=Math.hypot(dx,dz);if(d<=stop+.006)return true;const ta=Math.atan2(-dz,dx),df=angD(ta,fr.a);fr.a+=Math.sign(df)*Math.min(Math.abs(df),dt*5);if(Math.abs(df)>.05)fr.turn=true;
@@ -2426,7 +2436,8 @@ function poseOf(an,t,z){let hz=0,hy=0,y=0;
   return{hz,hy,y}}
 function animTurtle(r,cyc,v,turn,dt,an,t,gl){const mv=v>.04||turn,z=r.o.scale.x;r.gk=(r.gk||0)+((mv?1:0)-(r.gk||0))*Math.min(1,dt*(mv?10:6));
   const P=poseOf(an||'',t||0,z);r.hz=(r.hz||0)+(P.hz-(r.hz||0))*Math.min(1,dt*10);r.hy=(r.hy||0)+(P.hy+(gl||0)-(r.hy||0))*Math.min(1,dt*(an?6:3));
-  gaitLegs(r.legs,cyc,v>.04?gaitAmp(v):.2,.4,r.gk,.14,gaitDuty(v));const C2=cyc*Math.PI*2,stp=r.gk*Math.min(1,v/.25+(turn?.5:0));
+  const run=r.run||0,rk=run>=.5?(run-.5)*2:0;
+  gaitLegs(r.legs,cyc,(v>.04?gaitAmp(v):.2)*(1-rk)+1.3*rk,.4+.2*rk,r.gk,.14*(1-rk),gaitDuty(v)*(1-rk)+.36*rk,run);const C2=cyc*Math.PI*2,stp=r.gk*Math.min(1,v/.25+(turn?.5:0))*(1-rk);
   r.body.position.y=W.bodyY+Math.abs(Math.sin(C2))*.0035*stp;r.body.rotation.set(Math.sin(C2)*.045*stp,0,an==='dig'?-.07:0);
   r.head.position.x=W.headX+(an==='nap'?-.045:an==='blow'?Math.max(0,Math.sin((t||0)*3))*.015:0);
   r.head.rotation.z=r.hz+(mv?Math.sin(C2*2)*.035:Math.sin(tm*1.7)*.05);r.head.rotation.y=r.hy;
@@ -2434,10 +2445,10 @@ function animTurtle(r,cyc,v,turn,dt,an,t,gl){const mv=v>.04||turn,z=r.o.scale.x;
   if(an==='dig'){const a=Math.sin((t||0)*24)*.6;if(r.legs[0])r.legs[0].rotation.set(.25,a,0);if(r.legs[1])r.legs[1].rotation.set(-.25,-a,0)}
   if(r.dog){const D=r.dog.P,k=Math.min(1,dt*7),to=(n,v)=>{D[n]+=(v-D[n])*k};
     to('scratch',an==='scratch'?1:0);to('down',an==='nap'?1:0);to('sleep',an==='nap'?1:0);to('reach',an==='sniff'||an==='eat'||an==='dig'||an==='lookdown'?1:0);to('sit',an==='listen'||an==='still'||an==='lookup'||an==='blow'?1:0);
-    to('wag',an==='nap'?0:an==='nod'||an==='hop'||an==='spin'?1:mv?.25:an?.6:.2);to('ear',an==='listen'||an==='look'?.6:an==='nod'?.45:an==='creep'?-.5:0);to('pant',an==='nod'?.45:v>.5?.5:0)}
+    to('wag',an==='nap'?0:an==='nod'||an==='hop'||an==='spin'?1:mv?.25:an?.6:.2);to('ear',rk>0?-.9:an==='listen'||an==='look'?.6:an==='nod'?.45:an==='creep'?-.5:0);to('pant',rk>0?.9:an==='nod'?.45:v>.5?.5:0);D.run=rk;D.rc=cyc}
   return P.y}
 function drawWalk(dt){if(!VW)return;const t=VW.t,z=size(),o=WK.act&&WK.act.ph==='do'?WK.act:null;
-  t.o.scale.setScalar(z);const yo=animTurtle(t,WK.cyc,WK.v,WK.turn,dt,o?o.a.an:WK.micro,o?o.t:tm,!o&&!WK.micro&&WK.v<.12&&WK.phase!=='go'&&WK.phase!=='leave'?WK.gl:0);
+  t.o.scale.setScalar(z);t.run=WK.run||0;const yo=animTurtle(t,WK.cyc,WK.v,WK.turn,dt,o?o.a.an:WK.micro,o?o.t:tm,!o&&!WK.micro&&WK.v<.12&&WK.phase!=='go'&&WK.phase!=='leave'?WK.gl:0);
   t.o.position.set(WK.x,WK.y+yo,WK.z);t.o.rotation.y=WK.a;
   t.eyes.forEach(e=>{e.scale.y=T.blink<0||(o&&o.a.an==='nap')||(o&&o.a.an==='sneeze'&&o.t>.85&&o.t<1.15)?0:1});
   VW.blob.position.set(WK.x,WK.y+.004,WK.z);VW.blob.rotation.z=WK.a;VW.blob.scale.setScalar(z*(1-yo*3));
@@ -2471,7 +2482,9 @@ cv.addEventListener('pointercancel',e=>{if(WK.on||pxOn()){e.stopImmediatePropaga
 // place maps: see the 'places' section further down
 const pxOn=()=>PX.on,pxHas=id=>!!PLD[id];
 $('walkb').addEventListener('click',openWalk);
-$('wfast').addEventListener('click',()=>{WK.fast=!WK.fast;$('wfast').setAttribute('aria-pressed',WK.fast);hush(WK.fast?'두 배로 빨리 걸어요.':'원래 걸음으로 걸어요.')});
+function runBtn(){const b=$('wfast'),can=S.hunger>RUNMIN;b.setAttribute('aria-pressed',WK.fast);b.classList.toggle('no',!can&&!WK.fast);b.title=can?'':'배고픔이 3분의 1보다 많이 차 있어야 뛸 수 있어요'}
+$('wfast').addEventListener('click',()=>{if(!WK.fast&&S.hunger<=RUNMIN){SND.boop();say('배고파요…');note(`${jo(S.name,'이','가')} 배가 고파서 뛸 수 없어요. 배고픔을 3분의 1보다 많이 채워 주세요.`);runBtn();return}
+  WK.fast=!WK.fast;runBtn();hush(WK.fast?`${jo(S.name,'이','가')} 신나게 뛰어요!`:'다시 걸어서 가요.')});
 $('wquit').addEventListener('click',goHome);
 $('wroom').addEventListener('click',endWalk);
 $('wagain').addEventListener('click',()=>{endWalk();openWalk()});
@@ -2587,8 +2600,156 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if($('ov-res').classList.contains('on'))quitRace();else if($('ov-wres').classList.contains('on'))endWalk();else{closeAll();closeFan()}}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(S){awayDecay();reqEnsure();save();ui()}});
 
+/* ============ bath: a tub in the bathroom. Wet the coat with the shower, work the shampoo in with the brush, rinse it out. One shampoo each time. ============ */
+const BV=(x,y,z)=>new THREE.Vector3(x,y,z);
+const BT={on:false,S:null,st:0,z:[0,0,0],t:0,hold:0,dn:false,id:-1,px:0,py:0,mv:0,acc:0,zi:-1,tp:V(),sd:BV(0,-1,0),bn:BV(0,1,0),foam:[],drops:[],fx:[],camSave:null,em:0,used:false,snd:0,ear:0,shut:0,wag:.3,wet:0,dirt:0,q:null,hk:'',quitT:0,sayT:0};
+const BSTEP=[{n:'적시기',h:'샤워기를 끌어서 온몸을 골고루 적셔 주세요.',lag:'쪽이 아직 덜 젖었어요.'},{n:'샴푸 솔질',h:'솔로 문질러서 온몸에 거품을 내 주세요.',lag:'쪽에도 거품을 내 주세요.'},{n:'헹구기',h:'샤워기로 거품을 말끔히 헹궈 주세요.',lag:'쪽에 거품이 남아 있어요.'}],BZN=['머리','가슴','등'];
+const BWY=.088,BTL=1.45,BDOG=[-.02,.03,0],BREST={sh:BV(-.6,.53,-.3),sd:BV(.5,-.72,.48).normalize(),br:BV(.14,.4715,-.385)};
+function tileTex(n,base,grout,vary,seed){const r=rng(seed),t=canvasTex(256,256,(x,W,H)=>{x.fillStyle=grout;x.fillRect(0,0,W,H);const c=W/n,g=3;
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=(r()-.5)*vary;x.fillStyle=base;x.fillRect(i*c+g/2,j*c+g/2,c-g,c-g);x.fillStyle=v>0?`rgba(255,255,255,${v*2})`:`rgba(0,0,0,${-v*2})`;x.fillRect(i*c+g/2,j*c+g/2,c-g,c-g)}});
+  t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
+function foamGeo(seed){const r=rng(seed),P=[],N=[],I=[];let base=0;
+  for(let k=0;k<5;k++){const sg=new THREE.SphereGeometry(k?.34+r()*.3:.6,9,7);if(k)sg.translate((r()-.5)*1.15,(r()-.25)*.45,(r()-.5)*1.15);
+    const p=sg.attributes.position.array,n=sg.attributes.normal.array,ix=sg.index.array;for(let i=0;i<p.length;i++){P.push(p[i]);N.push(n[i])}for(let i=0;i<ix.length;i++)I.push(ix[i]+base);base+=p.length/3;sg.dispose()}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setIndex(I);return G}
+function buildBath(){if(BT.S)return BT.S;const s=new THREE.Scene(),g=new THREE.Group();s.add(g);
+  s.background=lc('#e4efec');s.environment=scene.environment;s.add(new THREE.HemisphereLight(lc('#f4fbff'),lc('#b9a98f'),1));
+  const sun=new THREE.DirectionalLight(0xfff4e2,2.1);sun.position.set(-1.3,3.2,2.6);sun.target.position.set(0,.1,0);sun.castShadow=true;
+  Object.assign(sun.shadow.camera,{left:-1.3,right:1.3,top:1.3,bottom:-1.3,near:.5,far:9});sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;qLight(sun,'sun');s.add(sun,sun.target);
+  // the room: tiled floor, walls tiled to chest height and painted above
+  const ft=tileTex(2,'#b4c1c4','#8a9699',.07,5);ft.repeat.set(12,12);
+  pmk(g,new THREE.PlaneGeometry(10,10),new THREE.MeshStandardMaterial({map:ft,bumpMap:ft,bumpScale:.002,roughness:.34}),1,0,3.5,{rx:-Math.PI/2,ns:1});
+  const WZ=-.46,WX=-1.5,wt=tileTex(4,'#f3f6f4','#c3cecb',.05,9);wt.repeat.set(20,2.5);const wt2=wt.clone();wt2.needsUpdate=true;wt2.repeat.set(16,2.5);
+  const wm=t=>new THREE.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:.002,roughness:.2}),paint=pm('#e6efe6',.92),trim=pm('#86c2b8',.3);
+  pmk(g,new THREE.PlaneGeometry(10,1.25),wm(wt),1,.625,WZ,{ns:1});pmk(g,new THREE.PlaneGeometry(10,2.6),paint,1,2.55,WZ,{ns:1});pmk(g,new THREE.BoxGeometry(10,.035,.024),trim,1,1.262,WZ+.012,{ns:1});
+  pmk(g,new THREE.PlaneGeometry(8,1.25),wm(wt2),WX,.625,WZ+4,{ry:Math.PI/2,ns:1});pmk(g,new THREE.PlaneGeometry(8,2.6),paint,WX,2.55,WZ+4,{ry:Math.PI/2,ns:1});pmk(g,new THREE.BoxGeometry(.024,.035,8),trim,WX+.012,1.262,WZ+4,{ns:1});
+  pmk(g,new THREE.BoxGeometry(10,.07,.016),pm('#f6f7f3',.5),1,.035,WZ+.008,{ns:1});
+  // the tub: a low enamel basin, long enough for the dog to stand in
+  const prof=[[0,0],[.19,0],[.225,.02],[.245,.07],[.252,.15],[.262,.162],[.264,.172],[.252,.18],[.238,.172],[.228,.09],[.212,.045],[.17,.03],[0,.03]].map(p=>new THREE.Vector2(p[0],p[1]));
+  pmk(g,new THREE.LatheGeometry(prof,56),new THREE.MeshPhysicalMaterial({color:0xfbfbf8,roughness:.16,clearcoat:.7,clearcoatRoughness:.15,side:THREE.DoubleSide}),0,0,0,{s:[BTL,1,1]});
+  const water=new THREE.Mesh(new THREE.CircleGeometry(1,48),pwaterMat('#5aa6c2','#c4e9f1'));water.rotation.x=-Math.PI/2;water.scale.set(.227*BTL,.227,1);water.position.y=BWY;water.renderOrder=2;g.add(water);
+  // bath mat
+  const mt=canvasTex(128,128,(x,W,H)=>{x.fillStyle='#7fc3b7';x.fillRect(0,0,W,H);for(let i=0;i<W;i+=8){x.fillStyle=i%16?'rgba(255,255,255,.13)':'rgba(0,0,0,.07)';x.fillRect(i,0,4,H)}});mt.encoding=THREE.sRGBEncoding;
+  pmk(g,new THREE.BoxGeometry(.56,.014,.3),new THREE.MeshStandardMaterial({map:mt,roughness:.95}),.05,.007,.5,{ns:1});
+  // taps on the wall, a spout over the tub, the shower on its hose
+  const chrome=pm('#d5dadc',.16,{metalness:.92}),white=pm('#f7f7f4',.3),MX=-.36,MY=.42;
+  pmk(g,new THREE.CylinderGeometry(.024,.024,.2,20),chrome,MX,MY,WZ+.05,{rz:Math.PI/2});for(const dx of [-.12,.12]){pmk(g,new THREE.CylinderGeometry(.012,.012,.05,12),chrome,MX+dx,MY,WZ+.025,{rx:Math.PI/2});pmk(g,new THREE.CylinderGeometry(.03,.026,.03,20),white,MX+dx,MY,WZ+.065,{rx:Math.PI/2})}
+  pmk(g,new THREE.CylinderGeometry(.013,.013,.2,14),chrome,MX,MY-.012,WZ+.15,{rx:Math.PI/2});pmk(g,new THREE.CylinderGeometry(.013,.015,.045,14),chrome,MX,MY-.03,WZ+.25);
+  pmk(g,new THREE.CylinderGeometry(.009,.009,.05,10),chrome,BREST.sh.x+.06,BREST.sh.y-.02,WZ+.025,{rx:Math.PI/2});pmk(g,new THREE.TorusGeometry(.016,.005,8,18),chrome,BREST.sh.x+.06,BREST.sh.y-.02,WZ+.055,{rx:Math.PI/2});
+  const sh=new THREE.Group();pmk(sh,new THREE.CylinderGeometry(.037,.031,.014,28),chrome,0,.007,0);pmk(sh,new THREE.SphereGeometry(.035,24,12,0,7,0,Math.PI/2),white,0,.013,0,{s:[1,.62,1]});
+  {const hg=new THREE.CylinderGeometry(.0105,.0125,.14,14);hg.translate(0,.07,0);pmk(sh,hg,white,.018,.02,0,{rz:-1.25})}
+  const spray=new THREE.Mesh(new THREE.CylinderGeometry(.42,1,1,18,1,true).translate(0,-.5,0),new THREE.MeshBasicMaterial({color:0x9fd2ee,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide}));spray.visible=false;spray.renderOrder=3;sh.add(spray);
+  sh.position.copy(BREST.sh);s.add(sh);
+  const hose=new THREE.Mesh(new THREE.BufferGeometry(),pm('#c9cfd1',.3,{metalness:.7}));hose.castShadow=true;s.add(hose);
+  // a shelf with the shampoo and the brush; a towel on its rail; a duck in the water
+  const wood=pfin('#b98a58');pmk(g,new THREE.BoxGeometry(.44,.018,.12),wood,.2,.45,WZ+.062);for(const dx of [-.17,.17])pmk(g,new THREE.BoxGeometry(.016,.07,.1),wood,.2+dx,.408,WZ+.052);
+  const bot=new THREE.Group();pmk(bot,new THREE.CylinderGeometry(.027,.03,.095,20),pm(CARE.shampoo.c,.3),0,.0475,0);pmk(bot,new THREE.CylinderGeometry(.012,.02,.02,14),white,0,.105,0);pmk(bot,new THREE.CylinderGeometry(.005,.005,.03,8),white,0,.128,0);pmk(bot,new THREE.BoxGeometry(.034,.008,.012),white,.012,.143,0);
+  pmk(bot,new THREE.CylinderGeometry(.0305,.0305,.04,20,1,true),pm('#fdfbf2',.6),0,.05,0);bot.position.set(.35,.459,WZ+.062);g.add(bot);
+  const br=new THREE.Group(),bh=SB.head.clone(true);bh.traverse(m=>{if(m.isMesh)m.castShadow=true});br.add(bh);br.position.copy(BREST.br);s.add(br);
+  pmk(g,new THREE.CylinderGeometry(.007,.007,.4,10),chrome,.98,.66,WZ+.05,{rz:Math.PI/2});for(const dx of [-.2,.2])pmk(g,new THREE.CylinderGeometry(.007,.007,.05,8),chrome,.98+dx,.66,WZ+.025,{rx:Math.PI/2});
+  {const tw=pm('#f2c7a6',.95);pmk(g,new THREE.BoxGeometry(.3,.34,.012),tw,.98,.5,WZ+.062);pmk(g,new THREE.BoxGeometry(.3,.22,.012),tw,.98,.56,WZ+.04);pmk(g,new THREE.CylinderGeometry(.013,.013,.3,12,1,false,0,Math.PI),tw,.98,.668,WZ+.05,{rz:Math.PI/2,rx:0})}
+  const duck=new THREE.Group(),yl=pm('#ffd23f',.35);pmk(duck,new THREE.SphereGeometry(.03,18,12),yl,0,.012,0,{s:[1.25,.8,1]});pmk(duck,new THREE.SphereGeometry(.019,16,12),yl,.022,.042,0);pmk(duck,new THREE.ConeGeometry(.008,.018,10),pm('#f08a2c',.4),.044,.04,0,{rz:-Math.PI/2});
+  pmk(duck,new THREE.ConeGeometry(.014,.03,10),yl,-.036,.024,0,{rz:.9});for(const dz of [-.011,.011])pmk(duck,new THREE.SphereGeometry(.0032,8,6),pm('#1d1d1d',.3),.034,.048,dz);duck.position.set(-.23,BWY,.1);duck.rotation.y=.5;g.add(duck);
+  // the dog, standing in the tub
+  const t=cloneTurtle(null);t.o.traverse(m=>{if(m.isMesh)m.castShadow=true});s.add(t.o);
+  // foam: clumps of suds that stick where the brush has been, and float on the water
+  const fgs=[foamGeo(3),foamGeo(8),foamGeo(21)],fm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6,emissive:0xaebfca,emissiveIntensity:.28});
+  const suds=[];{const r=rng(77);for(let i=0;i<9;i++){const a=i/9*6.283+r()*.5,rr=.55+r()*.33,m=new THREE.Mesh(fgs[i%3],fm);m.position.set(Math.cos(a)*rr*.227*BTL,BWY+.004,Math.sin(a)*rr*.227);m.rotation.y=r()*6;m.userData.k=.02+r()*.014;m.userData.ph=r()*6;m.scale.setScalar(0);g.add(m);suds.push(m)}}
+  // the spray: a pool of drops
+  const dm=new THREE.SpriteMaterial({map:TEX.w,color:0x86c8ee,transparent:true,opacity:.95,depthWrite:false});
+  for(let i=0;i<64;i++){const sp=new THREE.Sprite(dm);sp.scale.set(.017,.017,1);sp.visible=false;sp.renderOrder=4;s.add(sp);BT.drops.push({s:sp,l:0,v:V()})}
+  return BT.S={scene:s,t,sh,spray,hose,hoseA:BV(MX+.04,MY-.02,WZ+.05),hoseP:BV(9,9,9),br,bh,bot,duck,water,suds,fgs,fm,hits:t.dog.hitHead.concat(t.dog.hitBody)}}
+function bathHud(){const B=BT;document.querySelectorAll('#bsteps li').forEach((li,i)=>{li.className=i<B.st?'ok':i===B.st?'on':''});
+  const k=B.st>2?1:(Math.min(1,B.z[0])+Math.min(1,B.z[1])+Math.min(1,B.z[2]))/3;$('bprog').style.width=(k*100).toFixed(0)+'%';
+  let h,key;if(B.st>2){h='목욕 끝! 털이 반짝반짝 깨끗해졌어요.';key='d'}else{const lo=B.z.indexOf(Math.min(...B.z));if(k>.45&&B.z[lo]<k*.55){h=BZN[lo]+' '+BSTEP[B.st].lag;key=B.st+'l'+lo}else{h=BSTEP[B.st].h;key=B.st+'h'}}
+  if(key!==B.hk){B.hk=key;$('bhint').textContent=h}$('bquit').textContent=B.st>2?'집으로 돌아가기':'그만하기'}
+function openBath(){if(!ready||RC.on||WK.on||pxOn()||BT.on||BT.busy)return;closeFan();endFace(false);
+  if(S.clean>=95){note(`${jo(S.name,'은','는')} 아직 깨끗해요. 털이 좀 더 지저분해지면 씻겨 주세요.`);return}
+  if((S.shampoo||0)<1){note('샴푸가 없어요. 상점에서 샴푸를 사면 목욕을 시킬 수 있어요.');shop();show('shop');return}
+  BT.busy=true;closeAll();noteOff();SND.wake();SND.whoosh&&SND.whoosh();if(TY.st==='held'){TY.st='free';handAt(0,0,false)}dropFromMouth();
+  const fd=$('pfade');fd.classList.add('on');
+  setTimeout(()=>{const B=BT,b=buildBath();Object.assign(B,{on:true,busy:false,st:0,z:[0,0,0],t:0,hold:0,dn:false,mv:0,acc:0,zi:-1,em:0,used:false,snd:0,ear:0,shut:0,wag:.3,wet:0,dirt:Math.pow(Math.max(0,1-S.clean/70),1.3),q:null,hk:'',quitT:0,sayT:1.5});
+    for(const f of B.foam)f.m.parent.remove(f.m);B.foam=[];for(const m of b.suds)m.scale.setScalar(0);b.sh.position.copy(BREST.sh);B.sd.copy(BREST.sd);b.br.position.copy(BREST.br);b.br.quaternion.identity();b.bot.rotation.set(0,0,0);b.bot.position.y=.459;b.t.dog.P.q=null;
+    B.camSave={near:cam.near,far:cam.far,zm:ZM};cam.near=.05;cam.far=40;cam.updateProjectionMatrix();
+    document.body.classList.add('walking','bathing');$('bhud').hidden=false;T.sayT=0;bathHud();drawBath(0);setTimeout(()=>fd.classList.remove('on'),60)},320)}
+function endBath(){const B=BT;if(!B.on||B.busy)return;B.busy=true;const fd=$('pfade');fd.classList.add('on');save();
+  setTimeout(()=>{B.on=false;B.busy=false;B.dn=false;for(const f of B.fx){f.s.parent.remove(f.s);f.s.material.dispose()}B.fx=[];for(const d of B.drops){d.l=0;d.s.visible=false}
+    cam.near=B.camSave.near;cam.far=B.camSave.far;cam.updateProjectionMatrix();ZM=B.camSave.zm;document.body.classList.remove('walking','bathing');$('bhud').hidden=true;$('bub').classList.remove('on');T.sayT=0;ui();
+    setTimeout(()=>fd.classList.remove('on'),60)},320)}
+function bathFx(tex,p,vx,vy,vz,sc,l,g,col){const B=BT;if(B.fx.length>110)return;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:col||0xffffff,transparent:true,depthWrite:false}));s.scale.set(sc,sc,1);s.position.copy(p);s.renderOrder=5;B.S.scene.add(s);B.fx.push({s,vx,vy,vz,g,l,l0:l,sc})}
+const _bv=V(),_bw=V(),_bq=new THREE.Quaternion(),_bm=new THREE.Matrix4(),_bx=V(),_bz=V(),_bdn=BV(0,-1,0);
+function bathNext(){const B=BT,b=B.S;B.st++;B.z=[0,0,0];B.hold=0;B.acc=0;B.hk='';
+  if(B.st===1){S.shampoo=Math.max(0,(S.shampoo||0)-1);B.used=true;save();B.botT=.9;SND.plop();say('뽀글뽀글?')}
+  else if(B.st===2){SND.happy();say('거품투성이!')}
+  else{B.t=0;S.clean=100;S.mood=cl(S.mood+10);S.bond=cl(S.bond+1.5);reqHit('shine');save();b.t.dog.P.q=B.q={k:'shake',t:0,dur:1.5};SND.splash(1);B.sp=false}
+  bathHud()}
+function stepBath(dt){const B=BT,b=B.S,t=b.t,D=t.dog.P;if(B.busy)return;B.t+=dt;if(T.sayT>0)T.sayT-=dt;T.blink-=dt;if(T.blink<-.12)T.blink=2+Math.random()*3;B.snd-=dt;B.sayT-=dt;if(B.quitT>0)B.quitT-=dt;
+  const st=B.st,shower=st===0||st===2,use=B.dn&&st<3&&B.hold<=0;let ht=null;
+  if(use){ht=castXY(B.px,B.py,b.hits)||null;
+    if(ht){B.tp.copy(ht.point);_bv.copy(ht.face.normal).transformDirection(ht.object.matrixWorld);if(_bv.dot(W.ray.ray.direction)>0)_bv.negate();B.bn.lerp(_bv,Math.min(1,dt*12)).normalize()}
+    else{const o=W.ray.ray.origin,d=W.ray.ray.direction,k=Math.abs(d.z)>1e-4?(.03-o.z)/d.z:1;B.tp.set(Math.max(-.75,Math.min(.75,o.x+d.x*k)),Math.max(.1,Math.min(.8,o.y+d.y*k)),.03)}}
+  const zi=ht?(ht.object.userData.bone==='head'?0:ht.object.userData.bone==='chest'?1:2):-1;B.zi=zi;
+  // the shower follows the finger, held above it and pointed down at it
+  const spr=use&&shower;if(spr){_bv.set(B.tp.x+.03,B.tp.y+.2,B.tp.z+.1);b.sh.position.lerp(_bv,Math.min(1,dt*12));_bw.copy(B.tp).sub(b.sh.position).normalize();B.sd.lerp(_bw,Math.min(1,dt*14)).normalize()}
+  else{b.sh.position.lerp(BREST.sh,Math.min(1,dt*6));B.sd.lerp(BREST.sd,Math.min(1,dt*6)).normalize()}
+  b.sh.quaternion.setFromUnitVectors(_bdn,B.sd);B.sp=spr;
+  if(spr){B.em+=dt*120;const len=ht?b.sh.position.distanceTo(B.tp):0;
+    while(B.em>=1){B.em-=1;const d=B.drops.find(q=>q.l<=0);if(!d)break;const a=Math.random()*6.283,r=Math.sqrt(Math.random())*.028;_bv.set(Math.cos(a)*r,0,Math.sin(a)*r).applyQuaternion(b.sh.quaternion);d.s.position.copy(b.sh.position).add(_bv);
+      d.v.copy(B.sd).multiplyScalar(1.7).add(_bv.multiplyScalar(5));d.l=ht?len/1.7*(.9+Math.random()*.2):2;d.hit=!!ht;d.s.visible=true}
+    if(B.snd<=0){B.snd=.3;SND.splash(.32)}
+    if(ht){const g=dt*(st===0?.5:.46),n=dt*.11;B.z[zi]+=g;if(zi>0)B.z[zi-1]+=n;if(zi<2)B.z[zi+1]+=n;if(Math.random()<dt*9)bathFx(TEX.w,B.tp,(Math.random()-.5)*.5,.25+Math.random()*.3,(Math.random()-.2)*.5,.02,.4,2.4,0xa6d8f2);
+      if(st===2&&Math.random()<dt*7)bathFx(TEX.b,B.tp,(Math.random()-.5)*.12,-.05,.08+Math.random()*.1,.022,.7,.7)}}
+  // the brush: bristles on the coat, suds wherever it has rubbed
+  if(st===1&&use){if(ht){_bv.copy(B.tp).addScaledVector(B.bn,.004);b.br.position.lerp(_bv,Math.min(1,dt*24));const mv=Math.min(60,B.mv);
+      if(mv>0){B.z[zi]+=mv*.0026;B.acc+=mv;B.ph=(B.ph||0)+mv*.16;if(B.snd<=0){B.snd=.17;SND.stroke()}
+        if(B.acc>20){B.acc=0;if(B.foam.length<60){const m=new THREE.Mesh(b.fgs[B.foam.length%3],b.fm),par=ht.object.parent;m.position.copy(par.worldToLocal(_bw.copy(B.tp).addScaledVector(B.bn,-.004+Math.random()*.008)));m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);m.scale.setScalar(.001);m.castShadow=true;par.add(m);
+            B.foam.push({m,z:zi,k:.017+Math.random()*.014,a:0,th:.12+Math.random()*.8})}
+          else{const f=B.foam[Math.random()*B.foam.length|0];f.k=Math.min(.04,f.k*1.06)}
+          if(Math.random()<.6)bathFx(TEX.b,B.tp,(Math.random()-.5)*.1,.1+Math.random()*.12,(Math.random()-.5)*.1,.018+Math.random()*.016,1.3,-.05)}}}
+    else{_bv.copy(B.tp);b.br.position.lerp(_bv,Math.min(1,dt*18));B.bn.lerp(_bv.set(0,.25,1),Math.min(1,dt*8)).normalize()}
+    // bristles along the coat's normal, the handle toward the right of the screen
+    _bx.setFromMatrixColumn(cam.matrixWorld,0);_bx.addScaledVector(B.bn,-_bx.dot(B.bn)).normalize();_bz.crossVectors(_bx,B.bn);_bm.makeBasis(_bx,B.bn,_bz);_bq.setFromRotationMatrix(_bm);b.br.quaternion.slerp(_bq,Math.min(1,dt*16));
+    const w=Math.sin(B.ph||0);b.bh.rotation.y=w*.16;b.bh.position.x=w*.007}
+  else{b.br.position.lerp(BREST.br,Math.min(1,dt*6));b.br.quaternion.slerp(_bq.identity(),Math.min(1,dt*6));b.bh.rotation.y=0;b.bh.position.x=0}
+  B.mv=0;
+  // drops fall; other bits drift
+  for(const d of B.drops){if(d.l<=0)continue;d.l-=dt;d.v.y-=dt*2.2;d.s.position.addScaledVector(d.v,dt);if(d.l<=0||d.s.position.y<BWY){if(!d.hit&&d.s.position.y<BWY+.02&&Math.random()<.3){_bv.copy(d.s.position);_bv.y=BWY+.005;bathFx(TEX.w,_bv,(Math.random()-.5)*.3,.3+Math.random()*.3,(Math.random()-.5)*.3,.016,.3,2.6,0xa6d8f2)}d.l=0;d.s.visible=false}}
+  for(let i=B.fx.length-1;i>=0;i--){const f=B.fx[i];f.l-=dt;f.vy-=f.g*dt;f.s.position.x+=f.vx*dt;f.s.position.y+=f.vy*dt;f.s.position.z+=f.vz*dt;f.s.material.opacity=Math.min(1,f.l/f.l0*2.2);if(f.l<=0||f.s.position.y<BWY-.01){f.s.parent.remove(f.s);f.s.material.dispose();B.fx.splice(i,1)}}
+  // how the coat looks, and how the dog takes it
+  const lath=st===1?(Math.min(1,B.z[0])+Math.min(1,B.z[1])+Math.min(1,B.z[2]))/3:st>1?1:0,rin=st===2?(Math.min(1,B.z[0])+Math.min(1,B.z[1])+Math.min(1,B.z[2]))/3:st>2?1:0;
+  const wetT=st===0?(Math.min(1,B.z[0])+Math.min(1,B.z[1])+Math.min(1,B.z[2]))/3:st<3?1:Math.max(.12,1-B.t/2.4);B.wet+=(wetT-B.wet)*Math.min(1,dt*5);B.dirt=Math.min(B.dirt,Math.pow(Math.max(0,1-S.clean/70),1.3)*(1-rin));
+  for(const f of B.foam){const gone=st>2?1:st===2?Math.max(0,Math.min(1,(B.z[f.z]-f.th*.85)*5)):0;f.a+=((1-gone)-f.a)*Math.min(1,dt*(gone?5:7));f.m.scale.setScalar(Math.max(.0005,f.k*f.a));f.m.visible=f.a>.03}
+  for(const m of b.suds){const k=lath*(1-rin*.75);m.scale.set(m.userData.k*k*1.5,m.userData.k*k*.5,m.userData.k*k*1.5);m.visible=k>.02;m.position.y=BWY+.003+Math.sin(tm*1.7+m.userData.ph)*.0015}
+  const onHead=use&&zi===0,headFoam=st===1&&B.z[0]>.25||st===2&&B.z[0]<.8;
+  B.shut+=(((onHead&&shower)||(headFoam&&onHead)?1:0)-B.shut)*Math.min(1,dt*9);B.ear+=((onHead?-.8:spr&&ht?-.35:st===1&&use&&ht?.3:0)-B.ear)*Math.min(1,dt*6);B.wag+=((st===1&&use&&ht?.95:st>2?1:spr&&ht?.15:.35)-B.wag)*Math.min(1,dt*4);
+  if(use&&ht&&B.sayT<=0&&T.sayT<=0){B.sayT=4.5+Math.random()*3;const L=st===0?['시원해요!','앗, 차가워!','촉촉해요']:st===1?['간질간질~','뽀글뽀글!','거기 좋아요!']:['개운해요!','쏴아아~','깨끗해져요!'];say(L[Math.random()*L.length|0])}
+  if(B.botT>0){B.botT-=dt;const k=Math.max(0,B.botT)/.9;b.bot.position.y=.459+Math.sin((1-k)*Math.PI)*.05;b.bot.rotation.z=Math.sin((1-k)*Math.PI)*.5}
+  if(st<3){if(B.hold>0){B.hold-=dt;if(B.hold<=0)bathNext()}else if(B.z[0]>=1&&B.z[1]>=1&&B.z[2]>=1){B.hold=.55;SND.coin()}}
+  else{const q=B.q;if(q){q.t+=dt;if(q.t<1.25&&Math.random()<dt*42){t.skull.getWorldPosition(_bv);_bv.x-=Math.random()*.26;_bv.y-=Math.random()*.1;const a=Math.random()*6.283;bathFx(TEX.w,_bv,Math.cos(a)*.9,.5+Math.random()*.9,Math.sin(a)*.9,.016,.6,3,0xa6d8f2)}
+      if(q.t>=q.dur){B.q=D.q=null;SND.fanfare();say('뽀송뽀송!');for(let i=0;i<12;i++){t.skull.getWorldPosition(_bv);_bv.x+=-.3+Math.random()*.4;_bv.y+=-.12+Math.random()*.16;_bv.z+=(Math.random()-.3)*.2;bathFx(TEX.s,_bv,(Math.random()-.5)*.08,.05+Math.random()*.08,(Math.random()-.5)*.08,.045,1.5,-.02)}}}
+    if(B.t>5.2)endBath()}
+  D.wet=B.wet;D.dirt=B.dirt;if(Math.floor((B.t-dt)*4)!==Math.floor(B.t*4))bathHud()}
+function drawBath(dt){const B=BT,b=B.S,t=b.t,z=size(),D=t.dog.P;t.o.scale.setScalar(z);
+  const yo=animTurtle(t,0,0,false,dt||.016,'',tm,Math.sin(tm*.55)*.22);t.o.position.set(BDOG[0],BDOG[1]+yo,BDOG[2]);t.o.rotation.y=-.3;
+  D.ear=B.ear;D.wag=B.wag;D.wet=B.wet;D.dirt=B.dirt;D.tailUp=B.st>2?1:.75;D.pant=B.st>2?.4:0;t.eyes.forEach(e=>{e.scale.y=T.blink<0||B.shut>.5?.12:1});
+  b.water.material.uniforms.t.value=tm;b.duck.position.y=BWY-.004+Math.sin(tm*1.9)*.003;b.duck.rotation.z=Math.sin(tm*1.3)*.06;b.duck.rotation.y=.5+Math.sin(tm*.4)*.3;
+  // the spray and its hose
+  b.spray.visible=!!B.sp;if(B.sp){const len=Math.max(.08,Math.min(.5,B.zi>=0?b.sh.position.distanceTo(B.tp):(b.sh.position.y-BWY)/Math.max(.2,-B.sd.y)));b.spray.scale.set(.085,len,.085);b.spray.material.opacity=.26+.05*Math.sin(tm*40)}
+  b.sh.updateMatrixWorld();_bv.set(.018+.95*.14,.02+.315*.14,0);b.sh.localToWorld(_bv);if(_bv.distanceToSquared(b.hoseP)>1e-6){b.hoseP.copy(_bv);const a=b.hoseA,mid=_bw.copy(a).add(_bv).multiplyScalar(.5);mid.y=Math.max(.2,Math.min(a.y,_bv.y)-.12-.25*Math.max(0,.6-a.distanceTo(_bv)));mid.z+=.1;
+    b.hose.geometry.dispose();b.hose.geometry=new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a.clone(),mid.clone(),_bv.clone()),18,.0075,6,false)}
+  // camera: the whole tub, whatever the shape of the screen
+  const asp=stage.clientWidth/Math.max(1,stage.clientHeight),th=Math.tan(cam.fov*Math.PI/360),dist=Math.max(.33/th,.46/(th*asp))*1.04,yaw=.3,pit=.36;
+  cam.position.set(.02+Math.sin(yaw)*Math.cos(pit)*dist,.25+Math.sin(pit)*dist,Math.cos(yaw)*Math.cos(pit)*dist);cam.lookAt(.02,.25,0);
+  const bb=$('bub');if(T.sayT>0){const p=_bv;t.skull.getWorldPosition(p);p.y+=.12*z;p.project(cam);bb.style.left=((p.x+1)/2*stage.clientWidth).toFixed(0)+'px';bb.style.top=Math.max(70,(1-p.y)/2*stage.clientHeight).toFixed(0)+'px';bb.classList.add('on')}else bb.classList.remove('on');
+  ren.render(b.scene,cam)}
+cv.addEventListener('pointerdown',e=>{if(!BT.on)return;e.stopImmediatePropagation();e.preventDefault();SND.wake();if(PT.size>1||BT.busy){BT.dn=false;return}try{cv.setPointerCapture(e.pointerId)}catch(_){}BT.dn=true;BT.id=e.pointerId;BT.px=e.clientX;BT.py=e.clientY;BT.mv=0},true);
+cv.addEventListener('pointermove',e=>{if(!BT.on)return;e.stopImmediatePropagation();if(!BT.dn||e.pointerId!==BT.id)return;BT.mv+=Math.hypot(e.clientX-BT.px,e.clientY-BT.py);BT.px=e.clientX;BT.py=e.clientY},true);
+{const up=e=>{if(!BT.on)return;e.stopImmediatePropagation();if(e.pointerId===BT.id)BT.dn=false};cv.addEventListener('pointerup',up,true);cv.addEventListener('pointercancel',up,true)}
+$('bathb').addEventListener('click',openBath);
+$('bquit').addEventListener('click',()=>{const B=BT;if(!B.on)return;if(B.st<3&&B.used&&B.quitT<=0){B.quitT=5;note('지금 그만두면 샴푸만 쓰고 청결은 그대로예요. 그래도 그만하려면 한 번 더 눌러 주세요.');return}if(B.st<3&&B.used)note('목욕을 끝까지 하지 못해서 청결은 그대로예요.');endBath()});
+
 function frame(n){qTick(n-last);const dt=Math.min(.05,(n-last)/1000);last=n;FDT=dt;vTick();
-  if(RC.on){tm+=dt;decay(dt);stepRace(dt);drawRace(dt)}else if(pxOn()){tm+=dt;decay(dt);stepPlace(dt);drawPlace(dt)}else if(WK.on){tm+=dt;decay(dt);stepWalk(dt);drawWalk(dt)}else{step(dt);draw(dt)}
+  if(RC.on){tm+=dt;decay(dt);stepRace(dt);drawRace(dt)}else if(BT.on){tm+=dt;decay(dt);stepBath(dt);drawBath(dt)}else if(pxOn()){tm+=dt;decay(dt);stepPlace(dt);drawPlace(dt)}else if(WK.on){tm+=dt;decay(dt);stepWalk(dt);drawWalk(dt)}else{step(dt);draw(dt)}
   acc+=dt;if(acc>.4){acc=0;if(!RC.on&&!WK.on)ui()}requestAnimationFrame(frame)}
 /* ============ places: each stop on a walk opens into a little map of its own, with things to do inside ============ */
 

@@ -12,12 +12,12 @@ function furMat(shell,U){
   m.defines={FUR_SHELL:shell?1:0};
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
     sh.vertexShader=`attribute vec4 _fur;attribute float _droop;${shell?'attribute float lay;':''}
-uniform vec3 furG,furS;varying float vLay,vLen;varying vec3 vRest;
+uniform vec3 furG,furS;uniform float furWet;varying float vLay,vLen;varying vec3 vRest;
 `+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-float fH=${shell?'lay':'0.0'},fL=_fur.w;
+float fH=${shell?'lay':'0.0'},fL=_fur.w*(1.0-.4*furWet);
 transformed+=(normal*(1.0-_droop*fH*.8)+_fur.xyz*_droop*fH*1.15)*fL*fH;
 vLay=fH;vLen=fL;vRest=position;`).replace('#include <skinning_vertex>',`#include <skinning_vertex>
-transformed+=(furG*(.35+_droop)+furS)*fL*fH*fH;`);
+transformed+=(furG*(.35+_droop)*(1.0+1.5*furWet)+furS)*fL*fH*fH;`);
     sh.fragmentShader=`uniform float furDen,furWet,furDirt;uniform vec3 furTint;varying float vLay,vLen;varying vec3 vRest;float fBump=0.0;
 ${NOISE}
 `+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -31,7 +31,7 @@ float fA=1.0;
  float hh=vLay/(.62+.38*clump);
  if(hh>1.0)discard;
  float tip=1.0-smoothstep(.72,1.0,hh);
- float thr=mix(.30,.74,pow(hh,.9))+furWet*.1*hh;
+ float thr=mix(.30,.74,pow(hh,.9))+furWet*.15*hh;
  float w=max(fwidth(n)*.9,.03);fA=smoothstep(thr-w,thr+w,n)*tip;
  if(fA<.1)discard;
  #else
@@ -57,8 +57,10 @@ const POSE={
     legF:[0,0,-.70],legF2:[0,0,-.06],legF3:[0,0,0],legB:[0,0,.52],legB2:[0,0,-1.42],legB3:[0,0,1.52],tail:[0,0,-.75],tail2:[0,0,-.35]},
   down:{root:[-.108,0,0],body:[0,0,.02],chest:[0,0,0],neck:[0,0,.12],head:[0,0,-.1],
     legF:[0,0,-.62],legF2:[0,0,2.18],legF3:[0,0,-1.5],legB:[0,0,1.06],legB2:[0,0,-1.72],legB3:[0,0,2.02],tail:[0,0,-.9],tail2:[0,0,-.5]},
-  flip:{root:[-.085,0,0],body:[0,0,0],neck:[0,0,.25],head:[0,0,.3],
-    legF:[0,0,.75],legF2:[0,0,1.25],legF3:[0,0,-.95],legB:[0,0,.75],legB2:[0,0,-1.3],legB3:[0,0,1.05],tail:[0,0,-1.1],tail2:[0,0,-.6]},
+  // on its back, belly up: the back rests on the floor (lift: how much higher the spine is on the back than on the side), the head curls up off the floor to look at you,
+  // the front paws fold over the chest and the hind legs fall open
+  flip:{root:[-.095,0,0],lift:.02,body:[0,0,0],chest:[0,0,-.12],neck:[0,0,-.62],head:[0,0,-.48],
+    legF:[.22,0,.35],legF2:[0,0,1.45],legF3:[0,0,-1.45],legB:[.38,0,.5],legB2:[0,0,-1.15],legB3:[0,0,.95],tail:[0,0,-1.1],tail2:[0,0,-.6]},
   stand:{root:[.012,0,-.06],body:[0,0,1.22],chest:[0,0,.1],neck:[0,0,-.55],head:[0,0,-.62],
     legF:[0,0,.55],legF2:[0,0,1.45],legF3:[0,0,-1.25],legB:[0,0,-.62],legB2:[0,0,-.42],legB3:[0,0,-.12],tail:[0,0,-.3]}};
 const LEGS=['FL','FR','BL','BR'],LOFF=[0,.5,.5,0];
@@ -124,7 +126,7 @@ function make(root,o,src){
   const hitTail=[hit('tail3',[-.135,.275,0],.06)];
   const dog={root,B,rest,skin,coat,eyes,lids,nose,tongue,skull,mouth,hitBody,hitHead,hitPaw,hitTail,layers,U,nLay:0,h:handles(),direct:false,
     // the dog's own controls, set by the game on top of what the stand-ins carry
-    P:{cyc:0,amp:0,k:0,duty:.55,sit:0,down:0,flip:0,fdir:1,stand:0,hx:0,hy:0,hz:0,lunge:0,reach:0,jaw:0,tongue:0,blink:0,ear:0,wag:0,tailUp:1,breath:1,pant:0,scratch:0,q:null,sleep:0,wet:0,dirt:0,bob:0,sway:0,sw:[0,0,0,0],lf:[0,0,0,0],rf:[0,0],rb:[0,0]},
+    P:{cyc:0,amp:0,k:0,duty:.55,sit:0,down:0,flip:0,fdir:1,stand:0,hx:0,hy:0,hz:0,lunge:0,reach:0,jaw:0,tongue:0,blink:0,ear:0,wag:0,tailUp:1,breath:1,pant:0,scratch:0,q:null,sleep:0,wet:0,dirt:0,bob:0,sway:0,sw:[0,0,0,0],lf:[0,0,0,0],rf:[0,0],rb:[0,0],run:0,rc:0},
     S:{t:0,earL:[0,0,0,0],earR:[0,0,0,0],hp:new THREE.Vector3(),hv:new THREE.Vector3(),ok:false,wagPh:0,last:-1},
     update};
   ALL.push(dog);layers(o.layers||LAY);
@@ -143,10 +145,14 @@ function make(root,o,src){
       if(u<D){P.sw[j]=(1-2*u/D)*P.amp*P.k;P.lf[j]=0}else{const t=(u-D)/(1-D),e=t*t*(3-2*t);P.sw[j]=(2*e-1)*P.amp*P.k;P.lf[j]=Math.sin(Math.PI*t)*P.k}}
       const c2=C*Math.PI*2,st=P.k*Math.min(1,P.amp/.3);P.bob=Math.abs(Math.sin(c2))*.004*st;P.sway=Math.sin(c2)*.04*st}
     for(const k in B){B[k].rotation.set(0,0,0);B[k].position.copy(rest[k]);B[k].scale.set(1,1,1)}
-    const w={sit:sm(P.sit),down:sm(P.down),flip:sm(P.flip),stand:sm(P.stand)};
+    // rolling over is three things in a row: it drops to its elbows, tips onto its side, and only then turns belly up and lets its legs go
+    const kf=Math.max(0,Math.min(1,P.flip)),kd=sm(kf/.38)*(1-sm((kf-.42)/.4)),kr=sm((kf-.32)/.6);
+    const w={sit:sm(P.sit),down:Math.max(sm(P.down)*(1-sm((kf-.42)/.4)),kd),flip:sm((kf-.42)/.5),stand:sm(P.stand)};
+    // to give a paw it sits down first (unless it is lying down or up on its hind legs already)
+    if(P.q&&P.q.k==='paw'){const a=Math.min(1,P.q.t/P.q.dur);w.sit=Math.max(w.sit,sm(a/.2)*(1-sm((a-.84)/.16))*(1-Math.max(w.down,w.flip,w.stand)))}
     let ry=0,rx=0;
     for(const k in w){const a=w[k];if(a<=0)continue;const D=POSE[k];ry+=D.root[0]*a;rx+=D.root[2]*a;
-      for(const b in D){if(b==='root')continue;const r=D[b];
+      for(const b in D){if(b==='root'||b==='lift')continue;const r=D[b];
         if(b.startsWith('leg'))for(const s of 'LR')add(b.slice(0,4)+s+b.slice(4),r[0]*a*(s==='L'?1:-1),r[1]*a*(s==='L'?1:-1),r[2]*a);
         else add(b,r[0]*a,r[1]*a,r[2]*a)}}
     const up=1-Math.max(w.sit,w.down,w.flip,w.stand);          // how much it is on its four feet
@@ -167,6 +173,13 @@ function make(root,o,src){
     add('neck',P.hx*.3,P.hy*.45,P.hz*.45);add('head',P.hx*.7,P.hy*.55,P.hz*.55);
     B.head.position.x+=P.lunge*.7;B.neck.position.x+=P.lunge*.3;
     const T2=S.tr||(S.tr={ry:0,rp:0,rr:0,rx:0});T2.ry=T2.rp=T2.rr=T2.rx=0;
+    // at a run (run 0..1, rc: where it is in the stride) it gallops: the back arches as the hind feet come under and stretches out in the leap,
+    // the front end dips as the front feet land, the whole dog rises twice a stride, and the ears and tail stream behind
+    const run=sm(P.run)*up;
+    if(run>0){const c=P.rc*Math.PI*2,g=Math.cos(c-2.64),air=.5+.5*Math.cos(2*(c-2.64));
+      add('body',0,0,.1*g*run);add('chest',0,0,-.24*g*run);add('neck',0,0,(.16*g+.1)*run);add('head',0,0,(.05*g-.04)*run);
+      for(const s of 'LR'){add('legF'+s,0,0,(.2-.12*g)*run);add('legB'+s,0,0,(.08+.16*g)*run);add('ear'+s,0,0,-.25*run);add('ear'+s+'2',0,0,(-.3+.25*Math.sin(2*c))*run)}
+      T2.rp-=.085*Math.cos(c-1.07)*run;T2.ry+=(.006+.016*air)*run}
     if(P.q)trick(P.q,w,up,tm,T2);
     // jaw, tongue, lids
     jw=Math.max(0,Math.min(1,jw));B.jaw.rotation.z-=jw*.55;
@@ -179,13 +192,15 @@ function make(root,o,src){
       add('earL',up+S.earL[0],back*.3,S.earL[2]);add('earR',-up+S.earR[0],-back*.3,S.earR[2]);
       add('earL2',up*.7+S.earL[0]*1.4,0,S.earL[2]*1.3);add('earR2',-up*.7+S.earR[0]*1.4,0,S.earR[2]*1.3)}
     // tail: carried over the back, lower when sad or asleep; the wag runs down it like a whip
-    {S.wagPh+=dt*(6+P.wag*12);const a=P.wag*(.3+.45*P.wag),wv=i=>Math.sin(S.wagPh-i*.55)*a*(1+i*.3),lo=(1-P.tailUp);
+    {S.wagPh+=dt*(6+P.wag*12);const a=P.wag*(.3+.45*P.wag),wv=i=>Math.sin(S.wagPh-i*.55)*a*(1+i*.3),lo=Math.max(1-P.tailUp,.6*sm(P.run));
       add('tail',wv(0)*.6,wv(0)*.5,-lo*1.1);add('tail2',wv(1)*.5,wv(1)*.45,-lo*.7);add('tail3',wv(2)*.45,wv(2)*.4,-lo*.35);add('tail4',wv(3)*.4,wv(3)*.4,-lo*.2)}
     if(P.scratch>0){const a=P.scratch*up;add('legBR',-.25*a,0,1.0*a);add('legBR2',0,0,(-1.15+Math.sin(tm*30)*.4)*a);add('legBR3',0,0,.9*a);add('head',.4*a,0,-.15*a);add('neck',.25*a,0,-.2*a);add('body',.14*a,0,0)}
     // the body rides on the root bone: lift, slide, pitch and roll (the game turns and places the whole dog)
     B.body.position.y+=ry+T2.ry;B.body.position.x+=rx+T2.rx;B.body.rotation.z+=T2.rp;
-    const roll=T2.rr+Math.PI*w.flip*P.fdir;
-    if(roll){q1.setFromAxisAngle(v1.set(1,0,0),roll);B.body.quaternion.premultiply(q1);B.body.position.y+=(1-Math.cos(roll))*.5*.058}   // rolled over, it lies on its back
+    // on its back it is never quite still: it rocks a little from side to side
+    const rock=w.flip*(1-(P.q&&P.q.k==='wmill'?1:0))*Math.sin(tm*2.3)*.09;
+    const roll=T2.rr+(Math.PI*kr+rock)*P.fdir;
+    if(roll){q1.setFromAxisAngle(v1.set(1,0,0),roll);B.body.quaternion.premultiply(q1);B.body.position.y+=(1-Math.cos(roll))*.5*(T2.rr?.033:POSE.flip.lift)}   // rolled over, it lies on its back
     // the coat hangs down whatever way up the dog is, and lags a little when it moves
     root.updateMatrixWorld(true);B.body.getWorldQuaternion(q1).invert();
     U.furG.value.set(0,-1,0).applyQuaternion(q1).multiplyScalar(.5);
@@ -198,9 +213,10 @@ function make(root,o,src){
     s[0]=Math.max(-.7,Math.min(.7,s[0]));s[2]=Math.max(-.7,Math.min(.7,s[2]))}
   /* tricks: q={k,t,dur,dir,side,of}; they write on top of the postures. The turn of a spin is the game's (it turns the whole dog). */
   function trick(q,w,up,tm,T2){const S=dog.S,a=Math.min(1,q.t/q.dur),t=q.t,sg=(e0,e1,x)=>sm((x-e0)/(e1-e0)),env=(i,o)=>sg(0,i,a)*(1-sg(o,1,a));
-    if(q.k==='paw'){const e=env(.18,.82),s=q.side?'L':'R',sd=q.side?-1:1,hi=1-w.down*.6;
-      add('legF'+s,sd*.12*e,0,(1.05+Math.sin(t*9)*.07)*e*hi+w.down*.3*e);add('legF'+s+'2',0,0,(.55+Math.sin(t*9)*.1)*e);add('legF'+s+'3',0,0,-.5*e);
-      add('body',-sd*.05*e,0,0);add('head',sd*.12*e,-sd*.1*e,.08*e);T2.rp+=.03*e*up}
+    if(q.k==='paw'){const e=sg(.14,.36,a)*(1-sg(.7,.86,a)),s=q.side?'L':'R',o=q.side?'R':'L',sd=q.side?-1:1,hi=1-w.down*.6,si=w.sit,bob=Math.sin(t*8)*.09*sg(.36,.45,a);
+      // the paw comes up to hand height with the elbow bent and the wrist loose, and bobs there as if it were being shaken; the weight goes onto the other leg
+      add('legF'+s,sd*.14*e,0,(1.05+.5*si+bob)*e*hi+w.down*.3*e);add('legF'+s+'2',0,0,(.55+.3*si+bob*.8)*e);add('legF'+s+'3',0,0,-(.5+.45*si)*e);
+      add('legF'+o,-sd*.06*e,0,-.05*e*si);add('body',-sd*.06*e,0,0);add('chest',-sd*.05*e,0,0);add('head',sd*.14*e,-sd*.12*e,.1*e);T2.rp+=.03*e*up}
     else if(q.k==='spin'){const e=env(.08,.9);add('body',0,q.dir*.3*e,0);add('chest',0,q.dir*.35*e,0);add('neck',0,q.dir*.35*e,0);add('head',-q.dir*.15*e,q.dir*.3*e,0)}
     else if(q.k==='shake'){const e=env(.12,.88),s=Math.sin(t*15);add('head',s*.55*e,s*.18*e,0);add('neck',s*.25*e,0,0);add('chest',-s*.12*e,0,0);add('body',-s*.08*e*up,0,0);S.earL[1]+=s*e*1.2;S.earR[1]+=s*e*1.2}
     else if(q.k==='hstand'){const uA=sg(0,.22,a),uB=sg(.6,.86,a),on=uA*(1-uB),dn=1-w.down;
@@ -211,7 +227,8 @@ function make(root,o,src){
     else if(q.k==='dance'){const e=env(.1,.9),b=t*7.5,s=Math.sin(b);T2.ry+=Math.abs(s)*.012*e;add('body',s*.1*e,0,0);
       add('legFL',0,0,(.25+s*.45)*e);add('legFR',0,0,(.25-s*.45)*e);add('head',-s*.2*e,Math.sin(b*.5)*.25*e,0);add('legBL',0,0,Math.max(0,s)*.25*e);add('legBR',0,0,Math.max(0,-s)*.25*e)}
     else if(q.k==='fail'){const e=env(.2,.8);add('body',Math.sin(t*10)*.08*e,0,0);add('head',Math.sin(t*14)*.2*e,0,-.2*e);T2.ry+=Math.abs(Math.sin(t*9))*.006*e}
-    else if(q.k==='roll'){T2.rr+=q.ang||0;const c=Math.abs(Math.sin((q.ang||0)*.5));for(const s of 'LR'){add('legF'+s,0,0,.6*c);add('legF'+s+'2',0,0,1.0*c);add('legB'+s,0,0,.6*c);add('legB'+s+'2',0,0,-1.0*c)}}}
+    else if(q.k==='roll'){T2.rr+=q.ang||0;const c=Math.abs(Math.sin((q.ang||0)*.5));for(const s of 'LR'){add('legF'+s,0,0,.6*c);add('legF'+s+'2',0,0,1.0*c);add('legB'+s,0,0,.6*c);add('legB'+s+'2',0,0,-1.0*c)}
+      add('chest',0,0,-.1*c);add('neck',0,0,-.62*c);add('head',0,0,-.4*c)}}   // going over its back it tucks its chin, so the head rolls over the floor and not through it
   return dog}
 /* every dog standing in the scene about to be drawn is posed first */
 let LAY=20;
