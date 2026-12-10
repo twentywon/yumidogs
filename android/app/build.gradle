@@ -1,0 +1,55 @@
+plugins { id 'com.android.application' }
+
+// The game itself is the web page at the top of the repository. It is copied into the app as it is;
+// the libraries and the font the page asks other hosts for are bundled from android/vendor, and the
+// app hands them over in place of the network (see MainActivity), so the game runs with no connection.
+def web = layout.buildDirectory.dir('web')
+def syncWeb = tasks.register('syncWeb', Sync) {
+    into web
+    from(rootProject.file('..')) {
+        into 'www'
+        include 'index.html', 'game.js', 'dog.js', 'plants.js', 'village.js', 'assets/**'
+    }
+    from(rootProject.file('vendor')) { into 'www/vendor' }
+}
+
+// Signed with the key named by YUMI_KEYSTORE / YUMI_KEYSTORE_PASS (alias "yumidogs") when given, otherwise with the debug key.
+def ks = System.getenv('YUMI_KEYSTORE')
+
+android {
+    namespace 'io.github.twentywon.yumidogs'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.twentywon.yumidogs'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('YUMI_KEYSTORE_PASS')
+                keyAlias 'yumidogs'
+                keyPassword System.getenv('YUMI_KEYSTORE_PASS')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ks ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets { main { assets.srcDir web } }
+    androidResources { noCompress += ['webp', 'woff2'] }
+    lint { checkReleaseBuilds false }
+}
+
+tasks.named('preBuild') { dependsOn syncWeb }

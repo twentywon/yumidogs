@@ -2563,6 +2563,18 @@ $('trainb').addEventListener('click',()=>{const k=TR.offer;if(!k)return;trainSta
 $('byeb').addEventListener('click',()=>{endFace(false);hush(`${jo(S.name,'을','를')} 돌려보냈어요.`)});
 $('vlist').addEventListener('click',e=>{const b=e.target.closest('[data-forget]');if(!b)return;const k=b.dataset.forget,r=S.voice.tr[k];if(!r)return;if(TR.on&&TR.k===k)trainEnd();if(TR.offer===k){TR.offer=null;trst()}delete S.voice.tr[k];save();ui();hush(`${wq(TRK[k].n)}에 붙인 말을 잊었어요. 다시 가르칠 수 있어요.`)});
 vInit();
+/* --- as an app --- installed from the Claude desktop app the game runs in a window of its own, with the dog's face as its icon;
+   anywhere else the menu offers the install where it can be made. (The phone app is another thing: it is built from android/.) */
+function appInit(){try{const c=window.claude;if(!c||typeof c.use!=='function')return;c.use('desktop').then(d=>{if(!d)return;const b=$('appb'),own=!!(d.app&&d.app.dock);
+    if(own){fetch(A+'icon.png').then(r=>r.blob()).then(x=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(x)})).then(u=>d.app.dock.setIcon(u)).catch(()=>{});
+      // the same options on every load: different ones would rebuild the window and load the page again
+      if(d.window)d.window.setOptions({width:1180,height:820,minWidth:380,minHeight:600}).catch(()=>{})}
+    const ins=d.install;if(!ins)return;
+    const offer=st=>{const open=st==='installed'&&!own&&typeof ins.open==='function';if(st!=='available'&&!open){b.hidden=true;return}
+      b.hidden=false;$('appt').textContent=open?'앱 열기':'앱 설치';
+      b.onclick=()=>{closeFan();ins[open?'open':'request']().then(r=>{if(r==='installed'){hush('컴퓨터에 앱으로 설치하고 있어요.');offer('installed')}else if(r==='failed')hush('앱을 설치하지 못했어요. 잠시 뒤에 다시 해 주세요.');else if(r==='unavailable')offer(r)},()=>{})}};
+    ins.state().then(offer,()=>{})}).catch(()=>{})}catch(e){}}
+appInit();
 $('statb').addEventListener('click',()=>{ui();gfxLabel();show('stat')});
 $('bookb').addEventListener('click',()=>{vList();show('book')});$('bookb2').addEventListener('click',()=>{closeAll();vList();show('book')});
 $('reqb').addEventListener('click',()=>{reqEnsure();reqList();show('req')});
