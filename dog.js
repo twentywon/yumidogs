@@ -38,7 +38,7 @@ float fA=1.0;
  float hh=0.0;
  #endif
  float deep=clamp(vLen/.014,.2,1.0);
- float ao=mix(1.0-.42*deep,1.0,pow(hh,.7))*(.80+.20*smoothstep(.2,.8,clump));
+ float ao=mix(1.0-.30*deep,1.0,pow(hh,.6))*(.84+.16*smoothstep(.2,.8,clump));
  diffuseColor.rgb*=furTint*ao*(.96+.07*n);
  fBump=clump;
  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.80,.74,.66),furDirt*(.35+.65*clump));
