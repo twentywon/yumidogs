@@ -9,7 +9,7 @@ OUT=os.path.join(os.path.dirname(__file__),'..','assets','dog-glb.b64.txt')
 V=lambda *a:np.array(a,float)
 
 # ---------------- skeleton (rest rotations are identity, so game code can write plain Euler angles) ----------------
-EYE=V(.1905,.2685,.0245); EYE_R=.0112
+EYE=V(.1884,.2685,.0245); EYE_R=.0112
 BONES=[ # name, parent, rest position
  ('body',None,(0,.155,0)),
  ('chest','body',(.05,.16,0)),
@@ -196,7 +196,7 @@ for sgn,nm in((-1,'L'),(1,'R')):
     c=EYE*V(1,1,sgn);ps,ns,ix=uv_sphere(c,EYE_R,28,20)
     look=V(1,.05,sgn*.32);look/=np.linalg.norm(look);ca=ns@look
     col=np.zeros((len(ps),3));col[:]=(.55,.5,.47)                    # sclera (hardly ever seen)
-    col[ca>.2]=(.05,.03,.02);col[ca>.45]=(.085,.045,.022);col[ca>.74]=(.008,.007,.007)   # dark rim, deep brown iris, wide pupil
+    col[ca>.2]=(.03,.02,.015);col[ca>.45]=(.04,.022,.012);col[ca>.7]=(.006,.005,.005)   # dark rim, deep brown iris, wide pupil
     part('eye'+nm,'head',ps,ns,ix,col,'eye')
     # upper lid: a cap just proud of the globe, parked up and back inside the brow; rotation about z brings it down
     lp,ln,li=uv_sphere(c,EYE_R+.0013,24,12)

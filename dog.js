@@ -101,7 +101,7 @@ function make(root,o,src){
   const eyes=[part('eyeL'),part('eyeR')],lids=[part('lidL'),part('lidR')],nose=part('nose'),tongue=part('tongue'),mouthIn=part('mouth');
   const ud=(src?src.root.userData:root.userData)||{},ex=ud.eye||[.1905,.2685,.0245],sk=ud.skull||[.152,.262,0],mo=ud.mouth||[.2,.232,0];
   if(!src){
-    const eyeM=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.03,metalness:0,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.6});
+    const eyeM=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.16,metalness:0,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:.5});
     eyes.forEach(e=>{e.material=eyeM});
     const lidM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,side:THREE.DoubleSide});
     lids.forEach((l,i)=>{l.material=lidM;const c=new THREE.Vector3(ex[0],ex[1],ex[2]*(i?1:-1)).sub(abs.head);

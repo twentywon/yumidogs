@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>거북이 키우기</title>
-<meta name="claude:search" content="말랑한 봉제 인형 거북이를 키우는 3D 펫 육성 게임입니다. 아늑한 거실에서 말하기 버튼으로 이름을 여러 번 불러 가르치면 거북이가 다가오고, 밀고, 두 번 톡톡 치고, 원을 그리는 손짓으로 엎드려·손·뒤집어·쏙·돌아·일어서·도리도리(초급)와 물구나무·윈드밀·굴러·춤춰(고급) 동작을 시킨 뒤 말을 붙여 훈련하고, 훈련 수첩에서 배운 목록을 봅니다. 쓰다듬고, 손으로 먹이를 주고, 공·뼈다귀·리본 장난감을 던져 물어오게 합니다. 작은 마을 지도에서 빵집·꽃집·연못·놀이터·텃밭·친구 집을 골라 산책 코스를 짜 3D 마을을 함께 걷고, 들른 곳마다 놀이를 합니다. 봉제 동물 관중이 있는 야외 수영장에서 박자를 맞춰 헤엄치는 수영 경주와 상점도 있습니다. 가상 펫, 다마고치류 육성 게임과 같은 장르입니다.">
+<title>유미독스</title>
+<meta name="claude:search" content="하얀 강아지 호두를 키우는 3D 강아지 육성 게임 유미독스입니다. 실사풍 거실에서 쓰다듬고, 먹이를 주고, 빗질하고, 장난감을 던져 물어오게 하며, 말하기 버튼으로 이름과 앉아·엎드려·손·발라당 같은 훈련을 가르칩니다. 마을 산책과 수영 대회에도 나갈 수 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE a handheld pet game: the world fills the screen, the interface whispers
-   IDEA a sunny living room seen from the turtle's eye level, built and lit in Blender; a swimming meet on race day
+   IDEA a sunny living room seen from the dog's eye level, built and lit in Blender; a swimming meet on race day
    PICTURE the live 3D room edge to edge; HUD only in the four corners
    COLOUR fixed game palette: sand, pond teal, leaf green; HUD in cream with deep-green outline, coral for actions
    TYPE Jua throughout the HUD and sheets, Noto Sans KR for small print
@@ -357,11 +357,11 @@ body.cutting .cskip{opacity:.9;pointer-events:auto}
 <symbol id="i-hand" viewBox="0 0 48 48"><g stroke="#173a33" stroke-width="2.6" stroke-linejoin="round" fill="#ffd9b8"><rect x="17" y="3" width="8" height="22" rx="4"/><rect x="25" y="9" width="8" height="18" rx="4"/><rect x="33" y="13" width="7.5" height="16" rx="3.75"/><path d="M9 22c-3-3 1-8 5-5l3 3V18h23.5v12c0 9-6 15-14 15-6 0-9-3-12-8z"/></g><path d="M25 24v-4M33 26v-3" stroke="#173a33" stroke-width="2" stroke-linecap="round"/></symbol>
 </defs></svg>
 
-<div class="stage" id="stage" role="img" aria-label="거북이가 사는 3D 거실">
+<div class="stage" id="stage" role="img" aria-label="강아지 호두가 사는 3D 거실">
   <div class="load" id="load">방을 꾸미는 중이에요...</div>
   <div class="bub" id="bub"></div>
-  <button class="hcard tag" id="nmb" title="상태 보기"><span class="hav" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 30 30"><g fill="#f6eedc"><circle cx="7.4" cy="9.6" r="3.1"/><circle cx="22.6" cy="9.6" r="3.1"/><circle cx="7.8" cy="21.6" r="3"/><circle cx="22.2" cy="21.6" r="3"/><circle cx="15" cy="5.4" r="4"/></g><ellipse cx="15" cy="16" rx="8.6" ry="9" fill="#8ed467" stroke="#2d6c33" stroke-width="1.6"/><path d="M15 11.6l3.8 2.2v4.4L15 20.4l-3.8-2.2v-4.4zM15 7.2v4.4M18.8 13.8l3.6-2M18.8 18.2l3.6 2M15 20.4v4.4M11.2 18.2l-3.6 2M11.2 13.8l-3.6-2" fill="none" stroke="#2d6c33" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13.5" cy="4.6" r=".8" fill="#17332e"/><circle cx="16.5" cy="4.6" r=".8" fill="#17332e"/></svg></span>
-    <span class="hinfo"><span class="hname" id="nmt">초록이</span><span class="hgs" aria-hidden="true"><i class="hg" id="g-hunger" style="--c:#ffb15c"><svg><use href="#g-hunger"/></svg></i><i class="hg" id="g-mood" style="--c:#ff8aa3"><svg><use href="#g-mood"/></svg></i><i class="hg" id="g-clean" style="--c:#6fd0ea"><svg><use href="#g-clean"/></svg></i><i class="hg" id="g-bond" style="--c:#8fdc6c"><svg><use href="#g-bond"/></svg></i></span></span></button>
+  <button class="hcard tag" id="nmb" title="상태 보기"><span class="hav" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M6.2 8.2c-3 .6-4.2 4.6-3.6 9 .4 3 1.9 4.9 3.6 4.4 1.6-.5 1.9-3 2-6.200z" fill="#e9dfca"/><path d="M23.8 8.2c3 .6 4.200 4.6 3.6 9-.4 3-1.900 4.900-3.600 4.400-1.600-.5-1.900-3-2-6.200z" fill="#e9dfca"/><ellipse cx="15" cy="14.600" rx="8.800" ry="8.600" fill="#fffaf0"/><ellipse cx="15" cy="19" rx="4.600" ry="3.700" fill="#f1e8d6"/><circle cx="11.300" cy="13.600" r="1.700" fill="#2a211c"/><circle cx="18.700" cy="13.600" r="1.700" fill="#2a211c"/><ellipse cx="15" cy="17.300" rx="1.900" ry="1.400" fill="#2a211c"/><path d="M15 18.600v1.700M15 20.300c-.9 1.200-2.300 1.200-3 .2M15 20.300c.9 1.200 2.300 1.200 3 .2" fill="none" stroke="#2a211c" stroke-width="1" stroke-linecap="round"/></svg></span>
+    <span class="hinfo"><span class="hname" id="nmt">호두</span><span class="hgs" aria-hidden="true"><i class="hg" id="g-hunger" style="--c:#ffb15c"><svg><use href="#g-hunger"/></svg></i><i class="hg" id="g-mood" style="--c:#ff8aa3"><svg><use href="#g-mood"/></svg></i><i class="hg" id="g-clean" style="--c:#6fd0ea"><svg><use href="#g-clean"/></svg></i><i class="hg" id="g-bond" style="--c:#8fdc6c"><svg><use href="#g-bond"/></svg></i></span></span></button>
   <div class="hcard clock" aria-label="코인과 현재 시각"><span class="hcoin"><svg width="20" height="20" aria-hidden="true"><use href="#i-coin"/></svg><span id="coin">0</span></span><span class="hsep"></span><svg width="22" height="22" aria-hidden="true"><use id="tod" href="#i-sun"/></svg><span class="ck"><span><span class="ampm" id="ampm"></span> <span id="time"></span></span><small id="date2"></small></span></div>
   <div class="date" id="date" hidden></div>
   <div class="toast" id="msg" aria-live="polite"></div>
@@ -370,9 +370,9 @@ body.cutting .cskip{opacity:.9;pointer-events:auto}
   <svg class="hand" id="hand" hidden aria-hidden="true"><use href="#i-hand"/></svg>
   <div class="hudb" id="hudb">
     <div class="hvoice">
-      <div class="vbar" id="vbar" role="group" aria-label="거북이에게 말하기" hidden>
+      <div class="vbar" id="vbar" role="group" aria-label="강아지에게 말하기" hidden>
         <span class="vdot" aria-hidden="true"></span><span class="vtxt" id="vtxt" aria-live="polite"></span>
-        <input id="vin" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="거북이에게 할 말">
+        <input id="vin" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="강아지에게 할 말">
         <button class="vbt go" id="vsend">말하기</button><button class="vbt" id="vkb">글로 적기</button><button class="vbt" id="vx" aria-label="말하기 닫기">닫기</button>
       </div>
       <div class="vrow" id="vrow" hidden>
@@ -387,7 +387,7 @@ body.cutting .cskip{opacity:.9;pointer-events:auto}
       <div class="fan" id="fan" hidden>
         <button class="fb" data-mode="pet"><span class="ico"><svg aria-hidden="true"><use href="#i-pet"/></svg></span>쓰다듬기</button>
         <button class="fb" data-mode="feed"><span class="ico"><svg aria-hidden="true"><use href="#i-feed"/></svg></span>먹이</button>
-        <button class="fb" data-mode="brush"><span class="ico"><svg aria-hidden="true"><use href="#i-brush"/></svg></span>목욕</button>
+        <button class="fb" data-mode="brush"><span class="ico"><svg aria-hidden="true"><use href="#i-brush"/></svg></span>빗질</button>
         <button class="fb" data-mode="play"><span class="ico"><svg aria-hidden="true"><use href="#i-play"/></svg></span>장난감</button>
         <button class="fb" id="raceb"><span class="ico"><svg aria-hidden="true"><use href="#i-race"/></svg></span>경주</button>
         <button class="fb" id="walkb"><span class="ico"><svg aria-hidden="true"><use href="#i-walk"/></svg></span>산책</button>
@@ -398,7 +398,7 @@ body.cutting .cskip{opacity:.9;pointer-events:auto}
         <button class="fb" id="sndb" aria-pressed="true"><span class="ico"><svg aria-hidden="true"><use href="#i-snd"/></svg></span>소리</button>
       </div>
       <button class="menu" id="menu" aria-expanded="false" aria-label="메뉴 열기"><svg aria-hidden="true"><use id="micon" href="#i-pet"/></svg></button>
-      <button class="callb" id="callb" aria-pressed="false" title="거북이에게 말해요. 이름을 부르면 다가와요"><svg aria-hidden="true"><use href="#i-mic"/></svg><span id="callt">말하기</span></button>
+      <button class="callb" id="callb" aria-pressed="false" title="강아지에게 말해요. 이름을 부르면 다가와요"><svg aria-hidden="true"><use href="#i-mic"/></svg><span id="callt">말하기</span></button>
       <button class="callb reqb" id="reqb" title="오늘의 부탁 보기"><svg aria-hidden="true"><use href="#i-req"/></svg><span id="reqt">부탁</span></button>
       <button class="callb reqb" id="bookb" title="훈련 수첩: 가르칠 수 있는 동작과 배운 훈련 보기"><svg aria-hidden="true"><use href="#i-book"/></svg><span id="bookt">훈련</span></button>
     </div>
@@ -438,17 +438,17 @@ body.cutting .cskip{opacity:.9;pointer-events:auto}
   <div class="sh"><h2 id="stt2"><span id="snm"></span>의 상태</h2><button class="x" data-close>닫기</button></div>
   <p class="sub" id="needt"></p>
   <div id="meters"></div>
-  <dl class="rec"><div><dt>키운 날</dt><dd id="day"></dd></div><div><dt>몸길이</dt><dd id="len"></dd></div><div><dt>경주 우승</dt><dd id="wins"></dd></div><div><dt>물어오기</dt><dd id="plays"></dd></div><div><dt>산책</dt><dd id="walks"></dd></div></dl>
+  <dl class="rec"><div><dt>키운 날</dt><dd id="day"></dd></div><div><dt>몸무게</dt><dd id="len"></dd></div><div><dt>경주 우승</dt><dd id="wins"></dd></div><div><dt>물어오기</dt><dd id="plays"></dd></div><div><dt>산책</dt><dd id="walks"></dd></div></dl>
   <p class="trick" id="trick"></p>
   <button class="tb" id="bookb2" style="width:100%;margin-bottom:8px">훈련 수첩 보기</button>
   <button class="tb alt" id="nm2" style="width:100%">이름 바꾸기 · 새로 시작</button>
   <div class="row setr"><button class="tb alt" id="codeb">저장 코드</button><button class="tb alt" id="gfxb">그래픽: 자동</button></div>
-  <p class="small">처음엔 예시 거북이 ‘초록이’가 들어 있어요. 진행 상황은 이 브라우저에 저장돼요. 다른 기기에서 이어 키우려면 저장 코드를 옮겨 주세요.</p>
+  <p class="small">처음엔 강아지 ‘호두’가 들어 있어요. 진행 상황은 이 브라우저에 저장돼요. 다른 기기에서 이어 키우려면 저장 코드를 옮겨 주세요.</p>
 </div></div>
 
 <div class="ov" id="ov-code" role="dialog" aria-modal="true" aria-labelledby="ctt"><div class="sheet">
   <div class="sh"><h2 id="ctt">저장 코드</h2><button class="x" data-close>닫기</button></div>
-  <p class="sub">이 코드를 다른 기기의 같은 화면에 붙여 넣으면 지금 거북이를 그대로 이어 키워요.</p>
+  <p class="sub">이 코드를 다른 기기의 같은 화면에 붙여 넣으면 지금 강아지를 그대로 이어 키워요.</p>
   <label for="codeo">내 저장 코드</label>
   <textarea class="code" id="codeo" readonly rows="3" spellcheck="false"></textarea>
   <div class="row"><button class="tb" id="codec">복사하기</button></div>
@@ -507,7 +507,7 @@ body.cutting .cskip{opacity:.9;pointer-events:auto}
 
 <div class="ov" id="ov-name" role="dialog" aria-modal="true" aria-labelledby="ntt"><div class="sheet">
   <div class="sh"><h2 id="ntt">이름 짓기</h2><button class="x" data-close>닫기</button></div>
-  <label for="nmi">거북이 이름 (8자까지)</label>
+  <label for="nmi">강아지 이름 (8자까지)</label>
   <input id="nmi" maxlength="8" autocomplete="off">
   <div class="row"><button class="tb" id="nms">저장</button><button class="tb alt" id="rst">새로 시작</button></div>
 </div></div>
