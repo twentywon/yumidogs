@@ -1,7 +1,7 @@
 {
 const $=id=>document.getElementById(id);
 if(!window.THREE||!THREE.GLTFLoader||!THREE.RGBELoader){$('load').textContent='3D 엔진을 불러오지 못했어요. 페이지를 새로 고쳐 주세요.';throw new Error('three missing')}
-const A='assets/',KEY='turtle-pet-1',LM_SCALE=4;
+const A='assets/',KEY='yumidogs-1',LM_SCALE=4;
 const POOL={x:1.25,z:-.85,r:.58},STONE={x:-1.25,z:-1.05},LAMP=new THREE.Vector3(-1.25,.52,-1.05),WATER=.045,BR=.035;
 const SUN_DIR=new THREE.Vector3(.7827,-.582,.2208).normalize(),SUN_COS=.582;
 const SHELL='#d4f0b2',lc=h=>new THREE.Color(h).convertSRGBToLinear();
@@ -26,7 +26,7 @@ const rugH=(x,z)=>Math.hypot(x+.45,z+.75)<.95?.01:0;
 const stoneH=(x,z)=>{const dx=(x-STONE.x)/.33,dz=(z-STONE.z)/.27,r2=dx*dx+dz*dz;return r2<1?-.005+.09*Math.sqrt(1-r2*r2*r2):-1};
 const poolH=(x,z)=>{const r=Math.hypot(x-POOL.x,z-POOL.z);return r<.58?.008:r<.7?.008+.08*Math.sin(Math.PI*(r-.58)/.12):-1};
 const hAt=(x,z)=>Math.max(rugH(x,z),stoneH(x,z),poolH(x,z));
-const inPool=(x,z)=>Math.hypot(x-POOL.x,z-POOL.z)<.56;
+const inPool=(x,z)=>false;
 let ZM=1,S,mode='pet',sel='pellet',drag=null,sw=null,tm=0,last=0,acc=0,camMode='close',sunK=0,ready=false;
 const T={x:-.35,z:-.25,y:.01,a:2.6,tx:STONE.x,tz:STONE.z,idle:2,busy:0,hide:0,hideT:0,ph:0,chomp:0,nod:0,blink:3,sayT:0,cool:0,bask:0,mv:false,needT:6,lunge:0,scr:0,kick:0,tired:0,plays:0,wasWet:false,rt:0,handFood:null,v:0,want:0,turn:false,dip:0,cyc:0,gk:0,bk:0,trick:null,face:0,pit:0,rol:0,pose:null,poseT:0,pw:{down:0,flip:0,stand:0},fdir:1,chain:null};
 // free-spirited pottering: the pace drifts, the line wobbles, and now and then the turtle stops to sniff or look about
@@ -40,7 +40,7 @@ const gaitAmp=v=>.3+.5*Math.min(1,v/.9);
 // share of a step a foot stays on the ground: a careful walk when slow, a little trot when hurrying
 const gaitDuty=v=>.6-.14*Math.min(1,v/.9);
 // steps a second that keep a planted foot still on the ground: while a foot is down the body moves as far as the foot sweeps back
-const gaitHz=(v,z)=>v<.02?0:Math.min(9,v*gaitDuty(v)/(2*Math.sin(gaitAmp(v))*.043*z));
+const gaitHz=(v,z)=>v<.02?0:Math.min(7,v*gaitDuty(v)/(2*Math.sin(gaitAmp(v)*.6)*.125*z));
 function gaitLegs(legs,cyc,amp,lift,k,jit,D){D=D||.58;for(let j=0;j<4;j++){const l=legs[j];if(!l)continue;let u=(cyc+LOFF[j])%1;if(u<0)u+=1;let sw,lf=0;
     if(u<D)sw=1-2*u/D;else{const w=(u-D)/(1-D),e=w*w*(3-2*w);sw=2*e-1;lf=Math.sin(Math.PI*w)}
     const sd=LSIDE[j],a=amp*(1+(jit||0)*Math.sin(cyc*2.3+j*1.7));l.rotation.set(-sd*lf*lift*k,sd*sw*a*k,0)}}
@@ -84,6 +84,7 @@ ren.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
 ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.0;ren.physicallyCorrectLights=true;
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
 stage.insertBefore(ren.domElement,$('bub'));const cv=ren.domElement;
+let FDT=0;{const r0=ren.render.bind(ren);ren.render=(sc,c)=>{DOG.flush(sc,FDT,tm);r0(sc,c)}}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x1d2826);
 const cam=new THREE.PerspectiveCamera(38,1,.02,60);
 const sun=new THREE.DirectionalLight(0xfff0d8,0);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
@@ -97,7 +98,7 @@ const ro=new ResizeObserver(fit);ro.observe(stage);fit();
 
 /* ---------- graphics quality: measured on this device, three levels ---------- */
 const QLV=[{n:'낮음',pr:1,sun:1024,spot:0,rip:false},{n:'보통',pr:1.5,sun:1024,spot:512,rip:true},{n:'높음',pr:2,sun:2048,spot:1024,rip:true}];
-const QK='turtle-gfx';   // kept apart from the save, so a save code does not carry one device's setting to another
+const QK='yumidogs-gfx';   // kept apart from the save, so a save code does not carry one device's setting to another
 const QS={auto:true,lv:2,ph:'warm',t:0,n:0,sum:0,up:true,win:[],sh:[]};
 try{const o=JSON.parse(localStorage.getItem(QK)||'null');if(o){QS.auto=o.auto!==false;QS.lv=Math.max(0,Math.min(2,o.lv|0))}}catch(e){}
 function shadowSize(l,n){if(l.shadow.mapSize.x===n)return;l.shadow.mapSize.set(n,n);if(l.shadow.map){l.shadow.map.dispose();l.shadow.map=null}}
@@ -189,8 +190,9 @@ function loadBin(name,onBuf,onProg){const fl=new THREE.FileLoader(mgr);fl.setRes
 loadBin('env-hdr.b64.txt',(buf,done)=>{const d=new THREE.RGBELoader().parse(buf);
   const hdr=new THREE.DataTexture(d.data,d.width,d.height,THREE.RGBAFormat,d.type);hdr.encoding=THREE.LinearEncoding;hdr.minFilter=hdr.magFilter=THREE.LinearFilter;hdr.generateMipmaps=false;hdr.flipY=true;hdr.mapping=THREE.EquirectangularReflectionMapping;hdr.needsUpdate=true;
   const pm=new THREE.PMREMGenerator(ren);scene.environment=pm.fromEquirectangular(hdr).texture;hdr.dispose();pm.dispose();done()});
+loadBin('dog-glb.b64.txt',(buf,done)=>{new THREE.GLTFLoader().parse(buf,A,g=>{W.dogG=g;done()},e=>{loadErr(e);done()})});
 loadBin('scene-glb.b64.txt',(buf,done)=>{new THREE.GLTFLoader().parse(buf,A,g=>{W.gltf=g;done()},e=>{loadErr(e);done()})},e=>{if(e.total){glbPct=e.loaded/e.total;showLoad()}});
-mgr.onLoad=()=>{if(W.gltf)build(W.gltf)};
+mgr.onLoad=()=>{if(W.gltf&&W.dogG&&!W.turtle)build(W.gltf)};
 
 function build(g){
   const root=g.scene;scene.add(root);
@@ -205,16 +207,11 @@ function build(g){
         v.x+=v.x<.95?.132:v.x>1.65?-.132:0;v.z-=.009;v.applyMatrix4(inv);ps.setXYZ(i,v.x,v.y,v.z)}
       ps.needsUpdate=true;m.geometry.computeBoundingBox();m.geometry.computeBoundingSphere()}}
   W.bulbM=new THREE.MeshBasicMaterial({color:0xfff0c8,toneMapped:false});const bl=root.getObjectByName('bulb');if(bl)bl.traverse(o=>{if(o.isMesh)o.material=W.bulbM});
-  W.turtle=root.getObjectByName('turtle');W.body=root.getObjectByName('t_body');W.head=root.getObjectByName('t_head');W.tail=root.getObjectByName('t_tail');
-  W.legs=['t_legFL','t_legFR','t_legBL','t_legBR'].map(n=>root.getObjectByName(n));W.legY=W.legs.map(l=>l.position.y);
-  W.eyes=['t_eyeL','t_eyeR'].map(n=>root.getObjectByName(n));W.mouth=root.getObjectByName('t_mouth');W.skull=root.getObjectByName('t_skull');
-  W.headX=W.head.position.x;W.headY=W.head.position.y;W.bodyY=W.body.position.y;
-  const mesh=n=>{const o=root.getObjectByName(n);return o&&(o.isMesh?o:o.children.find(c=>c.isMesh))};
-  W.hitBody=[mesh('t_shell'),mesh('t_plastron')].filter(Boolean);W.hitHead=[mesh('t_skull'),mesh('t_neck')].filter(Boolean);
-  try{floorInit()}catch(e){console.error(e)}
-  const plush=(src,col)=>{const m=new THREE.MeshPhysicalMaterial({map:src.map,normalMap:src.normalMap,normalScale:src.normalScale.clone().multiplyScalar(.6),roughness:.92,sheen:1,sheenRoughness:.42,sheenColor:new THREE.Color(1,1,1),envMapIntensity:.9});m.name=src.name;if(col)m.color.copy(lc(col));return m};
-  const PM={};W.turtle.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;const n=o.material&&o.material.name;
-    if(n==='turtle_shell'||n==='turtle_skin')o.material=PM[n]||(PM[n]=plush(o.material,n==='turtle_shell'?SHELL:null));else if(o.material)o.material.envMapIntensity=1}});
+  {const old=root.getObjectByName('turtle');if(old)old.parent.remove(old)}
+  // 호두: the dog itself is posed in dog.js; the game moves it through the stand-ins it hands out (dog.h)
+  const dog=DOG.build(W.dogG.scene);scene.add(dog.root);W.dog=dog;W.turtle=dog.root;const DH=dog.h;
+  W.body=DH.body;W.head=DH.head;W.tail=DH.tail;W.legs=DH.legs;W.legY=W.legs.map(l=>l.position.y);W.eyes=DH.eyes;W.mouth=DH.mouth;W.skull=dog.skull;
+  W.headX=0;W.headY=0;W.bodyY=0;W.hitBody=dog.hitBody;W.hitHead=dog.hitHead;
   W.food={};for(const k in FOODS){const o=root.getObjectByName('food_'+k);if(o){o.parent.remove(o);o.traverse(c=>{if(c.isMesh){c.castShadow=true;if(c.material)c.material.side=THREE.DoubleSide}});W.food[k]=o}}
   W.deco={};for(const k in DECO){const o=root.getObjectByName('deco_'+k);if(o){o.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=true}});W.deco[k]=o}}
   try{decoUp(root)}catch(e){console.error(e)}
@@ -534,7 +531,7 @@ const TRK={
   shake:{n:'도리도리',lv:0,dur:1.8,sayit:'도리도리~',go:'머리를 누른 채 좌우로 흔들고',pl:'머리를 누른 채 좌우로 흔들어',how:'머리를 누른 채 좌우로 흔들기',act:'머리를 좌우로 흔들어요'},
   hstand:{n:'물구나무',lv:1,pre:'down',dur:3.6,sayit:'으랏차!',go:'엎드린 거북이를 아래로 한 번 더 밀고',pl:'엎드린 거북이를 아래로 한 번 더 밀어',how:'엎드려 상태에서 아래로 한 번 더 밀기',act:'물구나무를 섰다가 앞으로 한 바퀴 굴러요'},
   wmill:{n:'윈드밀',lv:1,pre:'flip',dur:2.6,sayit:'빙글빙글!',go:'뒤집힌 거북이를 누른 채 원을 그리고',pl:'뒤집힌 거북이를 누른 채 원을 그려',how:'뒤집어 상태에서 누른 채 원 그리기',act:'등껍질을 바닥에 대고 빙글 돌아요'},
-  roll:{n:'굴러',lv:1,pre:'hide',dur:6,sayit:'데굴데굴~',go:'쏙 들어간 거북이를 튕기고',pl:'쏙 들어간 거북이를 튕겨',how:'쏙 상태에서 거북이를 튕기기',act:'튕긴 쪽으로 데굴데굴 굴러다녀요'},
+  roll:{n:'굴러',lv:1,pre:'hide',dur:3.4,sayit:'데굴데굴~',go:'쏙 들어간 거북이를 튕기고',pl:'쏙 들어간 거북이를 튕겨',how:'쏙 상태에서 거북이를 튕기기',act:'튕긴 쪽으로 데굴데굴 굴러다녀요'},
   dance:{n:'춤춰',lv:1,pre:'stand',dur:3.6,sayit:'실룩실룩~',go:'일어선 거북이를 누른 채 위아래로 흔들고',pl:'일어선 거북이를 누른 채 위아래로 흔들어',how:'일어서 상태에서 누른 채 위아래로 흔들기',act:'실룩실룩 춤을 춰요'}};
 const vNeed=k=>TRK[k].lv?VNA:VNB,skOdds=k=>Math.min(.95,.25+.1*(S.voice.sk[k]||0));
 const VC={d:null,st:'idle',buf:'',part:'',ft:0,wait:0,idle:0,typed:false,koFail:false,denied:false,odd:'',lang:false,done:false};
@@ -616,22 +613,20 @@ function tryFail(k){const D=TRK[k];T.trick={k:'fail',of:k,t:0,dur:1.15,dir:1,sid
 function trickDone(q){if(q.k==='fail')return;puff('h',headPos(),q.voice?3:1);if(q.voice)SND.happy();
   if(q.k==='wmill')poseSet('flip');else if(q.k==='dance')poseSet('stand');else if(q.k==='roll')poseSet('hide',FM.on?6:1.6)}
 const ROLQ=new THREE.Quaternion(),ROLA=new THREE.Vector3(),QID=new THREE.Quaternion();
-function rollStart(q,o){let dx=o.vx,dz=o.vz;if(dx===undefined||!(Math.hypot(dx,dz)>1e-6)){const a=T.a+(Math.random()-.5)*1.4;dx=Math.cos(a);dz=-Math.sin(a)}
-  const l=Math.hypot(dx,dz),sp=o.sp||2;q.vx=dx/l*sp;q.vz=dz/l*sp;q.rq=new THREE.Quaternion();q.end=0;q.bn=-1}
-// tucked into its shell the turtle rolls like a ball: it slows down, and bounces off the walls and the furniture
-function rollStep(q,dt){let v=Math.hypot(q.vx,q.vz);
-  if(!q.end){const f=Math.exp(-dt*.8);q.vx*=f;q.vz*=f;let nx=T.x+q.vx*dt,nz=T.z+q.vz*dt,hit=false;
-    if(nx<-2.2||nx>2.2){q.vx=-q.vx*.8;nx=Math.max(-2.2,Math.min(2.2,nx));hit=true}
-    if(nz<-2.2||nz>.9){q.vz=-q.vz*.8;nz=Math.max(-2.2,Math.min(.9,nz));hit=true}
-    for(const [cx,cz,cr,dk] of TOBS)if(!dk||S.deco[dk]){const ox=nx-cx,oz=nz-cz,d=Math.hypot(ox,oz),R=cr+.02;if(d<R&&d>1e-6){const ux=ox/d,uz=oz/d,vn=q.vx*ux+q.vz*uz;if(vn<0){q.vx-=1.8*vn*ux;q.vz-=1.8*vn*uz}nx=cx+ux*R;nz=cz+uz*R;hit=true}}
-    {const ox=nx-POOL.x,oz=nz-POOL.z,d=Math.hypot(ox,oz)||1e-6,ux=ox/d,uz=oz/d,vn=q.vx*ux+q.vz*uz,ins=Math.hypot(T.x-POOL.x,T.z-POOL.z)<.6;   // the pool's soft rim: it bounces off it from either side
-      if(ins?d>.46:d<.74){if(ins?vn>0:vn<0){q.vx-=1.8*vn*ux;q.vz-=1.8*vn*uz}const R=ins?.46:.74;nx=POOL.x+ux*R;nz=POOL.z+uz*R;hit=true}}
-    if(S.deco.log&&nx>-.9&&nx<.2&&nz>-2.1&&nz<-1.46){if(T.z>=-1.46){q.vz=Math.abs(q.vz)*.8;nz=-1.46}else if(T.x<=-.9){q.vx=-Math.abs(q.vx)*.8;nx=-.9}else if(T.x>=.2){q.vx=Math.abs(q.vx)*.8;nx=.2}else{q.vz=-Math.abs(q.vz)*.8;nz=-2.1}hit=true}
-    if(hit&&q.t-q.bn>.15){q.bn=q.t;SND.bounce(v*.5)}
-    const d=Math.hypot(nx-T.x,nz-T.z);T.x=nx;T.z=nz;v=Math.hypot(q.vx,q.vz);
-    if(d>1e-5&&v>1e-5){ROLQ.setFromAxisAngle(ROLA.set(q.vz/v,0,-q.vx/v),d/(.085*size()));q.rq.premultiply(ROLQ)}
-    if(v<.25||q.t>q.dur-.7)q.end=q.t}
-  else{q.rq.slerp(QID,Math.min(1,dt*8));if(q.t-q.end>.5){q.rq.identity();q.dur=q.t}}}
+function rollStart(q,o){let dx=o.vx,dz=o.vz;if(dx===undefined||!(Math.hypot(dx,dz)>1e-6)){const a=T.a+(Math.random()<.5?1:-1)*Math.PI/2;dx=Math.cos(a);dz=-Math.sin(a)}
+  const l=Math.hypot(dx,dz),sp=Math.min(1.1,o.sp||1);q.vx=dx/l*sp;q.vz=dz/l*sp;q.ang=0;q.end=0;q.bn=-1;
+  // it lies across the way it is pushed: of the two ways round, the one nearer to how it stands
+  const a0=Math.atan2(-q.vz,q.vx)+Math.PI/2,d0=Math.atan2(Math.sin(a0-T.a),Math.cos(a0-T.a));q.ta=Math.abs(d0)<=Math.PI/2?a0:a0+Math.PI}
+function rollStep(q,dt){let v=Math.hypot(q.vx,q.vz);{let df=q.ta-T.a;df=Math.atan2(Math.sin(df),Math.cos(df));T.a+=df*Math.min(1,dt*12)}
+  if(!q.end){const f=Math.exp(-dt*.9);q.vx*=f;q.vz*=f;let nx=T.x+q.vx*dt,nz=T.z+q.vz*dt,hit=false;
+    if(nx<-2.2||nx>2.2){q.vx=-q.vx*.6;nx=Math.max(-2.2,Math.min(2.2,nx));hit=true}
+    if(nz<-2.2||nz>.9){q.vz=-q.vz*.6;nz=Math.max(-2.2,Math.min(.9,nz));hit=true}
+    for(const [cx,cz,cr,dk] of TOBS)if(!dk||S.deco[dk]){const ox=nx-cx,oz=nz-cz,d=Math.hypot(ox,oz),R=cr+.06;if(d<R&&d>1e-6){const ux=ox/d,uz=oz/d,vn=q.vx*ux+q.vz*uz;if(vn<0){q.vx-=1.6*vn*ux;q.vz-=1.6*vn*uz}nx=cx+ux*R;nz=cz+uz*R;hit=true}}
+    if(hit&&q.t-q.bn>.15){q.bn=q.t;SND.bounce(v*.4)}
+    const sx=Math.sin(T.a),sz=Math.cos(T.a),d=(nx-T.x)*sx+(nz-T.z)*sz;T.x=nx;T.z=nz;v=Math.hypot(q.vx,q.vz);
+    q.ang+=d/(.075*size());
+    if(v<.22||q.t>q.dur-.8)q.end=q.t}
+  else{const tg=Math.round(q.ang/(Math.PI*2))*Math.PI*2;q.ang+=(tg-q.ang)*Math.min(1,dt*9);if(q.t-q.end>.55){q.ang=0;q.dur=q.t}}}
 function trickStep(dt){const q=T.trick;
   if(q){q.t+=dt;if(q.k==='roll')rollStep(q,dt);else if(q.k==='hstand'&&q.t>.45&&T.pose)poseSet(null);if(q.t>=q.dur){T.trick=null;trickDone(q)}}
   if(T.pose){T.busy=Math.max(T.busy,.25);if(T.pose==='hide')T.hideT=Math.max(T.hideT,.3);
@@ -1086,33 +1081,16 @@ function step(dt){
 const HULL=[[.19,0,0],[-.16,0,0],[0,0,.16],[0,0,-.16],[.13,0,.12],[.13,0,-.12],[-.13,0,.12],[-.13,0,-.12],[.17,.05,0],[-.145,.05,0],[0,.05,.155],[0,.05,-.155],[.12,.05,.11],[.12,.05,-.11],[-.12,.05,.11],[-.12,.05,-.11],[.1,.115,0],[-.1,.115,0],[0,.115,.09],[0,.115,-.09],[0,.14,0]].map(p=>new THREE.Vector3(p[0],p[1],p[2]));
 const TQ=new THREE.Quaternion(),TQ2=new THREE.Quaternion(),TE=new THREE.Euler(0,0,0,'YXZ'),YUP=new THREE.Vector3(0,1,0),HV=new THREE.Vector3();
 function hullLift(q){let m=1e9;for(const p of HULL){const y=HV.copy(p).applyQuaternion(q).y;if(y<m)m=y}return Math.max(0,.001-m-(W.body?W.body.position.y-W.bodyY:0))}   // the body may sit lower than at rest (lying flat)
-function trickPose(z){const q=T.trick,R=W.turtle.rotation,H=W.head;if(R.order!=='YXZ')R.order='YXZ';H.rotation.x=0;
-  const wd=sm01(T.pw.down),wf=sm01(T.pw.flip),ws=sm01(T.pw.stand);
-  if(!q&&!wd&&!wf&&!ws){R.x=T.rol;R.z=T.pit;return}
-  const L=W.legs,sd=j=>LSIDE[j],sm=(e0,e1,x)=>sm01((x-e0)/(e1-e0)),leg=(j,lift,swing,w)=>{const l=L[j];if(l){l.rotation.x+=(-sd(j)*lift-l.rotation.x)*w;l.rotation.y+=(sd(j)*swing-l.rotation.y)*w;l.rotation.z*=1-w}},eyes=k=>W.eyes.forEach(x=>{if(x)x.scale.y=Math.min(x.scale.y,k)});
-  let roll=0,pit=0,yaw=0,y=0,fwd=0;
-  if(wd){W.body.position.y-=.011*wd;W.body.rotation.x*=1-wd;for(let j=0;j<4;j++)leg(j,.55,j<2?.75:-.75,wd);
-    H.rotation.z+=(-.3-H.rotation.z)*wd;H.rotation.y*=1-wd*.7;H.position.x+=.012*wd;H.position.y-=.012*wd;eyes(1-.45*wd)}
-  if(wf){roll+=T.fdir*Math.PI*wf;y+=Math.sin(Math.PI*T.pw.flip)*.03*z;for(let j=0;j<4;j++)leg(j,.25+.2*Math.sin(tm*5+j),Math.sin(tm*7+j*1.9)*.4,wf);
-    H.rotation.y+=Math.sin(tm*2.6)*.4*wf;H.rotation.z+=.25*wf}
-  if(ws){pit+=1.2*ws;fwd+=.058*ws;roll+=Math.sin(tm*2.2)*.035*ws;for(let j=0;j<4;j++)leg(j,j<2?-.35+Math.sin(tm*3+j*3)*.08:.1,j<2?-.25:-1.15,ws);
-    H.rotation.z-=.95*ws;H.rotation.y*=1-ws*.5}
+function trickPose(z){const q=T.trick,R=W.turtle.rotation,D=W.dog.P;if(R.order!=='YXZ')R.order='YXZ';
+  const sm=(e0,e1,x)=>sm01((x-e0)/(e1-e0));let yaw=0,y=0,rolling=q&&q.k==='roll';
+  D.down=rolling?Math.min(1,q.t*4):T.pw.down;D.flip=T.pw.flip;D.fdir=T.fdir;D.stand=T.pw.stand;D.sit=rolling?Math.max(0,T.hide-q.t*4):T.hide;D.q=q||null;
   if(q){const a=Math.min(1,q.t/q.dur),t=q.t,env=(i,o)=>sm(0,i,a)*(1-sm(o,1,a));
-    if(q.k==='paw'){const e=env(.18,.82),j=q.side?0:1;leg(j,1.5+Math.sin(t*9)*.16,.12+Math.sin(t*9)*.2,e);if(!ws)leg(1-j,-.22,.1,e*(1-wd));roll+=sd(j)*.06*e*(1-ws);pit+=.08*e*(1-ws);H.rotation.z+=.3*e*(1-ws);H.rotation.y+=-sd(j)*.18*e}
-    else if(q.k==='spin'){const u=sm(.06,.9,a);yaw=q.dir*Math.PI*2*u;y+=Math.sin(Math.PI*sm(.8,1,a))*.03*z;gaitLegs(L,t*3.4,.55,.45,env(.08,.9),.1,.5);roll+=-q.dir*.1*Math.sin(Math.PI*u)}
-    else if(q.k==='shake'){const e=env(.12,.88),w=Math.sin(t*10.5);H.rotation.y=w*.8*e+H.rotation.y*(1-e);yaw=-w*.05*e;eyes(1-.7*e)}
-    else if(q.k==='hstand'){const uA=sm(0,.2,a),uB=sm(.56,.86,a),on=uA*(1-uB),tk=Math.sin(Math.PI*uB);
-      pit+=-1.6*uA-(Math.PI*2-1.6)*uB+on*Math.sin(t*6)*.06;roll+=on*Math.sin(t*4.3)*.05;y+=(Math.sin(Math.PI*sm(.86,1,a))*.012+.024*on)*z;fwd-=.05*on;
-      for(const j of [0,1])leg(j,-.1,1.15,on);for(const j of [2,3])leg(j,.35+.25*Math.sin(t*9+j),-.2+Math.sin(t*8+j*2)*.45,on);
-      H.rotation.z+=(1-H.rotation.z)*on-.5*tk;H.rotation.y*=1-Math.max(on,tk);H.position.x-=.02*on;if(tk>.2)eyes(1-.8*tk)}
-    else if(q.k==='wmill'){const u=sm(.04,.96,a),e=env(.1,.9);yaw=q.dir*Math.PI*4*u;for(let j=0;j<4;j++)leg(j,.05,j<2?.35:-.35,e);roll+=Math.sin(t*9)*.05*e;H.rotation.y*=1-e;H.rotation.z+=.15*e}
-    else if(q.k==='dance'){const e=env(.1,.9),b=t*7.5;roll+=Math.sin(b)*.2*e;yaw=Math.sin(b*.5)*.32*e;y+=Math.abs(Math.sin(b))*.012*z*e;leg(0,-.35+Math.sin(b)*.7,-.25,e);leg(1,-.35-Math.sin(b)*.7,-.25,e);H.rotation.x=-Math.sin(b)*.22*e;H.rotation.y+=Math.sin(b*.5)*.3*e}
-    else if(q.k==='fail'){const e=env(.2,.8),o=q.of;if(o==='hstand'){pit-=.45*e*Math.abs(Math.sin(t*5.5));roll+=Math.sin(t*19)*.05*e}else if(o==='wmill')yaw=Math.sin(t*9)*.4*e;else if(o==='roll'){yaw=Math.sin(t*15)*.22*e;y+=Math.abs(Math.sin(t*9))*.012*z*e}else{roll+=Math.sin(t*10)*.14*e;pit-=.25*e*sm(.3,.6,a)}
-      H.rotation.y+=Math.sin(t*14)*.25*e}
-    else if(q.k==='roll'){W.turtle.quaternion.copy(q.rq).multiply(TQ2.setFromAxisAngle(YUP,T.a));W.turtle.position.y=T.y+hullLift(W.turtle.quaternion)*z;return}}
-  TQ.setFromEuler(TE.set(roll,0,pit,'YXZ'));
-  R.set(roll+T.rol,T.a+yaw,pit+T.pit);W.turtle.position.y=T.y+y+hullLift(TQ)*z;
-  if(fwd){W.turtle.position.x+=Math.cos(T.a)*fwd*z;W.turtle.position.z-=Math.sin(T.a)*fwd*z}}   // standing up or on its hands, it stays over the spot where it was lying
+    if(q.k==='spin'){const u=sm(.06,.9,a);yaw=q.dir*Math.PI*2*u;y=Math.sin(Math.PI*sm(.8,1,a))*.02*z;gaitLegs(W.legs,t*3.2,.5,.4,env(.08,.9),.1,.5)}
+    else if(q.k==='shake')yaw=-Math.sin(t*15)*.04*env(.12,.88);
+    else if(q.k==='wmill'){yaw=q.dir*Math.PI*4*sm(.04,.96,a)}
+    else if(q.k==='dance')yaw=Math.sin(t*3.75)*.32*env(.1,.9);
+    else if(q.k==='fail'){const e=env(.2,.8);if(q.of==='wmill')yaw=Math.sin(t*9)*.4*e;else if(q.of==='roll')yaw=Math.sin(t*15)*.22*e}}
+  R.set(T.rol,T.a+yaw,T.pit);W.turtle.position.y=T.y+y}
 /* --- floor contact: the shell's real outline lifts the whole turtle; a head or a leg that would dip into the floor is squashed against it instead --- */
 const FL={ok:false,parts:[],inv:new THREE.Matrix4(),v:new THREE.Vector3(),o:new THREE.Vector3(),r:[0,0,0,0]};
 function floorInit(){if(FL.ok||!W.turtle||!W.head)return;FL.ok=true;
@@ -2531,7 +2509,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if($('ov-res').classList.contains('on'))quitRace();else if($('ov-wres').classList.contains('on'))endWalk();else{closeAll();closeFan()}}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(S){awayDecay();reqEnsure();save();ui()}});
 
-function frame(n){qTick(n-last);const dt=Math.min(.05,(n-last)/1000);last=n;vTick();
+function frame(n){qTick(n-last);const dt=Math.min(.05,(n-last)/1000);last=n;FDT=dt;vTick();
   if(RC.on){tm+=dt;decay(dt);stepRace(dt);drawRace(dt)}else if(pxOn()){tm+=dt;decay(dt);stepPlace(dt);drawPlace(dt)}else if(WK.on){tm+=dt;decay(dt);stepWalk(dt);drawWalk(dt)}else{step(dt);draw(dt)}
   acc+=dt;if(acc>.4){acc=0;if(!RC.on&&!WK.on)ui()}requestAnimationFrame(frame)}
 /* ============ places: each stop on a walk opens into a little map of its own, with things to do inside ============ */

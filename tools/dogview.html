@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>dog view</title><style>html,body{margin:0;height:100%;background:#888}canvas{display:block}</style></head><body>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/RGBELoader.js"></script>
+<script src="../dog.js"></script>
+<script>
+const q=new URLSearchParams(location.search),num=(k,d)=>q.has(k)?+q.get(k):d;
+const ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});ren.setPixelRatio(num('pr',1));ren.setSize(innerWidth,innerHeight);document.body.appendChild(ren.domElement);
+ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.physicallyCorrectLights=true;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(q.get('bg')||'#8a8f93');
+const cam=new THREE.PerspectiveCamera(num('fov',30),innerWidth/innerHeight,.02,30);
+const sun=new THREE.DirectionalLight(0xfff0d8,num('sun',2.6));sun.position.set(-2.5,3,1.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-1,right:1,top:1,bottom:-1,near:.5,far:10});sun.shadow.bias=-.0004;sun.shadow.normalBias=.004;sun.shadow.radius=3;scene.add(sun);
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(6,6),new THREE.MeshStandardMaterial({color:0x9a7a5a,roughness:.6}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;scene.add(fl);
+const b64=t=>{const b=atob(t.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
+let dog=null;window.__ready=false;
+Promise.all([fetch('../assets/env-hdr.b64.txt').then(r=>r.text()),fetch('../assets/dog-glb.b64.txt').then(r=>r.text())]).then(([h,g])=>{
+  const d=new THREE.RGBELoader().parse(b64(h));const hdr=new THREE.DataTexture(d.data,d.width,d.height,THREE.RGBAFormat,d.type);hdr.minFilter=hdr.magFilter=THREE.LinearFilter;hdr.flipY=true;hdr.mapping=THREE.EquirectangularReflectionMapping;hdr.needsUpdate=true;
+  const pm=new THREE.PMREMGenerator(ren);scene.environment=pm.fromEquirectangular(hdr).texture;
+  new THREE.GLTFLoader().parse(b64(g),'',gl=>{scene.add(gl.scene);dog=DOG.build(gl.scene,{layers:num('lay',24)});dog.direct=true;window.dog=dog;
+    if(q.get('skin')==='1')dog.coat.visible=false;
+    for(const k of ['sit','down','flip','stand','hx','hy','hz','jaw','tongue','blink','ear','wag','tailUp','k','amp','cyc','scratch','pant','wet','dirt','reach','sleep'])if(q.has(k))dog.P[k]=+q.get(k);
+    if(q.has('trick'))dog.P.q={k:q.get('trick'),t:num('tt',1),dur:num('td',2),dir:1,side:num('side',0)};
+    dog.root.rotation.y=num('yaw',0);
+    const az=num('az',35)*Math.PI/180,el=num('el',12)*Math.PI/180,r=num('r',1.1),ty=num('ty',.17);
+    cam.position.set(Math.cos(az)*Math.cos(el)*r,ty+Math.sin(el)*r,Math.sin(az)*Math.cos(el)*r);cam.lookAt(num('tx',0),ty,0);
+    let t=num('t',1),n=0;const step=()=>{const dt=q.has('still')?0:1/60;t+=dt;if(q.has('walk')){dog.P.k=1;dog.P.amp=.32;dog.P.cyc=t*num('walk',2.2)}
+      dog.update(n?dt:0,t);ren.render(scene,cam);n++;if(n===3)window.__ready=true;requestAnimationFrame(step)};step()})});
+</script></body></html>
