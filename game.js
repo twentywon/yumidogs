@@ -1767,7 +1767,7 @@ float s=max(dot(d,-sunD),0.0);c+=vec3(1.0,.92,.75)*(pow(s,900.0)*12.0+pow(s,10.0
 #include <tonemapping_fragment>
 #include <encodings_fragment>
 }`;
-const TILES={pool:[.7224,.7224,.7224],paver:[.6772,.6772,.6772],grass:[.1532,.3511,.0599],dirt:[.3986,.2426,.1155],sand:[.6785,.5419,.3341],cobble:[.466,.4201,.3402],plaster:[.9287,.9287,.9287],roof:[.579,.579,.579],wood:[.6609,.6609,.6609],stone:[.452,.452,.452]};
+const TILES={pool:[0.6378,0.6378,0.6378],paver:[0.6163,0.6163,0.6163],grass:[0.1131,0.272,0.0455],dirt:[0.3562,0.2259,0.1164],sand:[0.6194,0.5041,0.3213],cobble:[0.4321,0.388,0.3135],plaster:[0.7964,0.7962,0.7964],roof:[0.5155,0.5155,0.5155],wood:[0.6232,0.6232,0.6232],stone:[0.3798,0.3838,0.3878]};
 const VMAT={v_plaster:['plaster',.5,1],v_roof:['roof',.5,1],v_wood:['wood',1,1],v_stone:['stone',.5,1],v_leaf:['grass',.7,.55],v_soil:['dirt',.5,1],v_bark:['wood',1.6,.35]};
 const VGRP=['vg_ground','vg_build','vg_props','vg_trees','vg_far'];
 function walkFail(){VWload=null;$('wload').textContent='마을을 불러오지 못했어요. 잠시 뒤 다시 해 주세요.';setTimeout(()=>{if(!WK.on){$('wload').hidden=true;document.body.classList.remove('walking')}},2600)}
