@@ -169,12 +169,13 @@ function make(root,o,src){
     // jaw, tongue, lids
     jw=Math.max(0,Math.min(1,jw));B.jaw.rotation.z-=jw*.55;
     const tg=Math.max(P.tongue,P.pant*.8);tongue.visible=jw>.04||tg>.02;tongue.position.x=tg*.013+jw*.005;tongue.rotation.z=-tg*.45-jw*.12;tongue.scale.set(1+tg*.25,1,1+tg*.1);
-    for(let i=0;i<2;i++){const l=lids[i],c=Math.max(0,Math.min(1,Math.max(P.blink,P.sleep)));l.rotation.set(0,0,.95-1.95*c);l.visible=c>.02}
+    for(let i=0;i<2;i++){const l=lids[i],c=Math.max(.15,Math.min(1,Math.max(P.blink,P.sleep)));l.rotation.set(0,0,.95-1.95*c);l.visible=true}
     // ears: lifted when it listens, laid back when shy; they swing a beat behind the head
     if(dt>0){spring(S.earL,dt,-1);spring(S.earR,dt,1)}
     {const e=P.ear,lift=Math.max(0,e)*.6,back=Math.max(0,-e)*.45;
-      add('earL',-lift+S.earL[0]-back*.2,back*.5,S.earL[2]);add('earR',lift+S.earR[0]+back*.2,-back*.5,S.earR[2]);
-      add('earL2',-lift*.6+S.earL[0]*1.4,0,S.earL[2]*1.3);add('earR2',lift*.6+S.earR[0]*1.4,0,S.earR[2]*1.3)}
+      const up=lift*.7-back*.9-.16;                                   // the ears stand out from the head: + raises the tips, - lets them fall
+      add('earL',up+S.earL[0],back*.3,S.earL[2]);add('earR',-up+S.earR[0],-back*.3,S.earR[2]);
+      add('earL2',up*.7+S.earL[0]*1.4,0,S.earL[2]*1.3);add('earR2',-up*.7+S.earR[0]*1.4,0,S.earR[2]*1.3)}
     // tail: carried over the back, lower when sad or asleep; the wag runs down it like a whip
     {S.wagPh+=dt*(6+P.wag*12);const a=P.wag*(.3+.45*P.wag),wv=i=>Math.sin(S.wagPh-i*.55)*a*(1+i*.3),lo=(1-P.tailUp);
       add('tail',wv(0)*.6,wv(0)*.5,-lo*1.1);add('tail2',wv(1)*.5,wv(1)*.45,-lo*.7);add('tail3',wv(2)*.45,wv(2)*.4,-lo*.35);add('tail4',wv(3)*.4,wv(3)*.4,-lo*.2)}

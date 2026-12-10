@@ -9,15 +9,15 @@ OUT=os.path.join(os.path.dirname(__file__),'..','assets','dog-glb.b64.txt')
 V=lambda *a:np.array(a,float)
 
 # ---------------- skeleton (rest rotations are identity, so game code can write plain Euler angles) ----------------
-EYE=V(.1889,.2685,.0255); EYE_R=.013
+EYE=V(.1877,.266,.027); EYE_R=.0135
 BONES=[ # name, parent, rest position
  ('body',None,(0,.155,0)),
  ('chest','body',(.05,.16,0)),
  ('neck','chest',(.092,.187,0)),
  ('head','neck',(.134,.240,0)),
  ('jaw','head',(.160,.2365,0)),
- ('earL','head',(.142,.285,-.048)),('earR','head',(.142,.285,.048)),
- ('earL2','earL',(.139,.25,-.064)),('earR2','earR',(.139,.25,.064)),
+ ('earL','head',(.142,.289,-.040)),('earR','head',(.142,.289,.040)),
+ ('earL2','earL',(.138,.306,-.068)),('earR2','earR',(.138,.306,.068)),
  ('legFL','chest',(.078,.13,-.038)),('legFL2','legFL',(.074,.078,-.038)),('legFL3','legFL2',(.078,.026,-.038)),
  ('legFR','chest',(.078,.13,.038)),('legFR2','legFR',(.074,.078,.038)),('legFR3','legFR2',(.078,.026,.038)),
  ('legBL','body',(-.085,.135,-.042)),('legBL2','legBL',(-.06,.078,-.042)),('legBL3','legBL2',(-.1,.044,-.042)),
@@ -51,29 +51,29 @@ def both(fn,*a,**kw):
     fn(*a2,**kw2)
 
 # torso
-ell((.07,.157,0),(.062,.057,.049),{'chest':1},fur=.032,name='chest')
-cap((.055,.157,0),(-.068,.16,0),.051,.049,{'chest':1},{'body':1},fur=(.032,.032),k=.02,name='mid')
-ell((-.087,.16,0),(.052,.052,.048),{'body':1},fur=.03,name='rump')
-ell((.106,.152,0),(.03,.04,.036),{'chest':1},fur=.03,k=.02,name='breast')
+ell((.07,.157,0),(.062,.057,.049),{'chest':1},fur=.022,name='chest')
+cap((.055,.157,0),(-.068,.16,0),.051,.049,{'chest':1},{'body':1},fur=(.022,.022),k=.02,name='mid')
+ell((-.087,.16,0),(.052,.052,.048),{'body':1},fur=.022,name='rump')
+ell((.106,.152,0),(.03,.04,.036),{'chest':1},fur=.026,k=.02,name='breast')
 # neck
-cap((.09,.182,0),(.13,.232,0),.039,.037,{'chest':.6,'neck':.4},{'neck':.5,'head':.5},fur=(.028,.022),k=.018,name='neck')
+cap((.09,.182,0),(.13,.232,0),.039,.037,{'chest':.6,'neck':.4},{'neck':.5,'head':.5},fur=(.022,.016),k=.018,name='neck')
 # head: a round skull, a short muzzle
-ell((.150,.262,0),(.057,.048,.058),{'head':1},fur=.022,k=.012,name='skull')
-both(ell,(.160,.243,-.030),(.03,.027,.027),{'head':1},fur=.026,k=.014,name='cheek')
-cap((.176,.2475,0),(.2035,.2445,0),.0245,.0185,{'head':1},fur=(.012,.004),k=.012,sq=(.92,1.08),name='muzzle')
-both(ell,(.185,.2405,-.0185),(.018,.0145,.015),{'head':1},fur=.024,k=.008,name='pad')
-cap((.170,.2325,0),(.1975,.2295,0),.0155,.0115,{'jaw':1},fur=(.02,.012),k=.004,sq=(.8,1.15),name='jaw')
+ell((.150,.263,0),(.056,.049,.052),{'head':1},fur=.013,k=.012,name='skull')
+both(ell,(.162,.243,-.023),(.028,.025,.021),{'head':1},fur=.015,k=.014,name='cheek')
+cap((.176,.2475,0),(.199,.2445,0),.0255,.0195,{'head':1},fur=(.011,.004),k=.012,sq=(.92,1.08),name='muzzle')
+both(ell,(.183,.2405,-.017),(.018,.0145,.0145),{'head':1},fur=.018,k=.008,name='pad')
+cap((.170,.2325,0),(.1935,.2295,0),.0155,.012,{'jaw':1},fur=(.016,.01),k=.004,sq=(.8,1.15),name='jaw')
 ell((.165,.232,0),(.02,.014,.024),{'head':.6,'jaw':.4},fur=.018,k=.01,name='throat')
 # ears: a leather flap, the long silky hair is grown from it
-both(ell,(.140,.268,-.058),(.017,.026,.0115),{'earL':1},fur=.024,col=CREAM,k=.008,rx=.45,name='ear1')
-both(ell,(.137,.226,-.067),(.0195,.04,.0125),{'earL2':1},fur=.038,col=CREAM,k=.01,rx=.2,name='ear2')
+both(ell,(.139,.298,-.054),(.0075,.021,.0125),{'earL':1},fur=.024,k=.008,rx=-1.0,name='ear1')
+both(ell,(.137,.301,-.080),(.007,.019,.0115),{'earL2':1},fur=.036,k=.008,rx=-2.15,name='ear2')
 # front legs: short and slim under the coat
-both(cap,(.078,.132,-.038),(.074,.08,-.038),.024,.017,{'legFL':1},{'legFL':.5,'legFL2':.5},fur=(.024,.02),k=.014,name='fl1')
-both(cap,(.074,.08,-.038),(.078,.027,-.038),.0155,.012,{'legFL2':1},{'legFL2':.4,'legFL3':.6},fur=(.018,.013),k=.008,name='fl2')
+both(cap,(.078,.132,-.038),(.074,.08,-.038),.024,.017,{'legFL':1},{'legFL':.5,'legFL2':.5},fur=(.018,.016),k=.014,name='fl1')
+both(cap,(.074,.08,-.038),(.078,.027,-.038),.0155,.012,{'legFL2':1},{'legFL2':.4,'legFL3':.6},fur=(.014,.011),k=.008,name='fl2')
 both(ell,(.085,.012,-.038),(.02,.012,.016),{'legFL3':1},fur=.009,k=.008,name='fpaw')
 # hind legs
-both(cap,(-.085,.138,-.042),(-.06,.08,-.042),.033,.02,{'legBL':1},{'legBL':.5,'legBL2':.5},fur=(.026,.02),k=.016,name='bl1')
-both(cap,(-.06,.08,-.042),(-.1,.046,-.042),.016,.0125,{'legBL2':1},{'legBL2':.5,'legBL3':.5},fur=(.018,.014),k=.008,name='bl2')
+both(cap,(-.085,.138,-.042),(-.06,.08,-.042),.033,.02,{'legBL':1},{'legBL':.5,'legBL2':.5},fur=(.02,.017),k=.016,name='bl1')
+both(cap,(-.06,.08,-.042),(-.1,.046,-.042),.016,.0125,{'legBL2':1},{'legBL2':.5,'legBL3':.5},fur=(.015,.012),k=.008,name='bl2')
 both(cap,(-.1,.046,-.042),(-.095,.02,-.042),.012,.011,{'legBL3':1},fur=(.012,.01),k=.006,name='bl3')
 both(ell,(-.086,.0115,-.042),(.02,.0115,.0155),{'legBL3':1},fur=.009,k=.008,name='bpaw')
 # tail: carried in a curl over the back, a long plume
@@ -141,32 +141,34 @@ onhead=(W[:,BI['head']]+W[:,BI['jaw']])>.5
 front=vs[:,0]>.160
 m=onhead&front
 FUR[m]=np.minimum(FUR[m],.0014+np.clip(de[m],0,.03)*.95)
-NOSE=V(.2185,.2495,0);dn=np.linalg.norm(vs-NOSE,axis=1)
+NOSE=V(.2135,.2495,0);dn=np.linalg.norm(vs-NOSE,axis=1)
 FUR[m]=np.minimum(FUR[m],.001+np.clip(dn[m]-.011,0,.05)*.75)
-rim=np.clip(1-de/.0025,0,1)*m                       # the dark skin of the lids
-COL=COL*(1-rim[:,None])+np.array((.07,.05,.045))*rim[:,None]
+rim=np.clip(1-de/.0038,0,1)**.7*m                       # the dark skin of the lids
+COL=COL*(1-rim[:,None])+np.array((.10,.085,.08))*rim[:,None]
 # tear stain: below and inside each eye, fading down the side of the muzzle
-ts=np.exp(-((q[:,0]-.196)/.012)**2-((q[:,1]-.254)/.011)**2-((q[:,2]-.017)/.008)**2)*m
-ts=np.maximum(ts,.6*np.clip(1-de/.006,0,1)*m)
-COL=COL*(1-.62*ts[:,None])+np.array((.50,.36,.27))*.62*ts[:,None]
+ts=np.exp(-((q[:,0]-.198)/.011)**2-((q[:,1]-.256)/.010)**2-((q[:,2]-.019)/.008)**2)*m     # the grey skin at the inner corners
+ts=np.maximum(ts,.8*np.clip(1-de/.0075,0,1)*m)
+COL=COL*(1-.6*ts[:,None])+np.array((.36,.31,.29))*.6*ts[:,None]
 # beard: the hair round the mouth is a shade greyer-brown
-mo=np.exp(-((vs[:,0]-.196)/.016)**2-((vs[:,1]-.232)/.009)**2-(vs[:,2]/.02)**2)*onhead
-COL=COL*(1-.5*mo[:,None])+np.array((.62,.53,.46))*.5*mo[:,None]
-lip=np.exp(-((vs[:,1]-.2355)/.0022)**2)*(vs[:,0]>.178)*(az<.017)*onhead      # the line of the mouth
-COL=COL*(1-.7*lip[:,None])+np.array((.12,.08,.08))*.7*lip[:,None];FUR=np.where(lip>.4,np.minimum(FUR,.002),FUR)
+mo=np.exp(-((vs[:,0]-.193)/.014)**2-((vs[:,1]-.231)/.007)**2-(vs[:,2]/.02)**2)*onhead
+COL=COL*(1-.35*mo[:,None])+np.array((.62,.55,.5))*.35*mo[:,None]
+lip=np.exp(-((vs[:,1]-(.2358-np.clip(az-.008,0,1)*.35))/.0026)**2)*(vs[:,0]>.174)*(az<.021)*onhead      # the line of the mouth
+COL=COL*(1-.9*lip[:,None])+np.array((.05,.035,.035))*.9*lip[:,None];FUR=np.where(lip>.4,np.minimum(FUR,.002),FUR)
 # paws: a little cream, short hair under the feet
 low=np.clip(1-vs[:,1]/.03,0,1);COL=COL*(1-.25*low[:,None])+np.array(CREAM)*.25*low[:,None]
 FUR=np.where(vs[:,1]<.006,np.minimum(FUR,.002),FUR)
 # belly a touch shorter; inside of the ear flaps pink and nearly bare
 bel=(nr[:,1]<-.5)&(W[:,BI['body']]+W[:,BI['chest']]>.6);FUR[bel]*=.7
 ear=(W[:,BI['earL']]+W[:,BI['earL2']]+W[:,BI['earR']]+W[:,BI['earR2']])>.5
-inner=ear&(nr[:,2]*np.sign(vs[:,2])<-.6)
-COL[inner]=COL[inner]*.7+np.array((.93,.74,.70))*.3;FUR[inner]*=.6
+inner=ear&(nr[:,0]>.45)&(nr[:,1]<.5)&(az<.068)      # the hollow by the head: a little pink skin shows through shorter hair
+COL[inner]=COL[inner]*.68+np.array((.90,.62,.60))*.32;FUR[inner]=np.minimum(FUR[inner],.011)
+FUR[ear&(nr[:,1]>.6)]*=.5                           # the top edge stays neat; the feathering hangs from below
 # comb: the way the coat lies (unit, in the surface), and how much it droops (0 stands up .. 1 hangs)
 def comb_dir(v,nrm):
     d=np.tile(V(-.45,-1,0),(len(v),1))
     hd=onhead&(v[:,0]>.13);d[hd]=V(-.9,-.55,0)                       # head: swept back from the nose
     d[m&(v[:,1]<.255)]=V(.15,-1,0)                                   # muzzle and beard: forward and down
+    mz_=m&(v[:,1]<.25)&(np.abs(v[:,2])>.008);d[mz_]=np.stack([np.full(mz_.sum(),.05),np.full(mz_.sum(),-.55),np.sign(v[mz_,2])*.8],1)   # the moustache sweeps out to the sides
     tl=(W[:,BI['tail']]+W[:,BI['tail2']]+W[:,BI['tail3']]+W[:,BI['tail4']])>.5
     d[tl]=V(.25,-1,0)
     d[ear]=V(0,-1,0)
@@ -197,15 +199,54 @@ for sgn,nm in((-1,'L'),(1,'R')):
     c=EYE*V(1,1,sgn);ps,ns,ix=uv_sphere(c,EYE_R,28,20)
     look=V(1,.05,sgn*.32);look/=np.linalg.norm(look);ca=ns@look
     col=np.zeros((len(ps),3));col[:]=(.55,.5,.47)                    # sclera (hardly ever seen)
-    col[ca>.2]=(.03,.02,.015);col[ca>.45]=(.04,.022,.012);col[ca>.7]=(.006,.005,.005)   # dark rim, deep brown iris, wide pupil
+    col[ca>.2]=(.02,.014,.012);col[ca>.74]=(.075,.04,.022);col[ca>.9]=(.004,.004,.004)   # dark rim, deep brown iris, wide pupil
     part('eye'+nm,'head',ps,ns,ix,col,'eye')
     # upper lid: a cap just proud of the globe, parked up and back inside the brow; rotation about z brings it down
     lp,ln,li=uv_sphere(c,EYE_R+.0013,24,12)
     tri=li.reshape(-1,3);tri=tri[(lp[tri][:,:,1]>=c[1]-1e-6).all(1)]          # the upper half only
-    lc_=np.tile((.30,.24,.21),(len(lp),1));edge=np.clip(1-(lp[:,1]-c[1])/.004,0,1)[:,None];lc_=lc_*(1-edge)+np.array((.05,.035,.03))*edge   # a dark lash line along its edge
+    lc_=np.tile((.15,.12,.11),(len(lp),1));edge=np.clip(1-(lp[:,1]-c[1])/.004,0,1)[:,None];lc_=lc_*(1-edge)+np.array((.05,.035,.03))*edge   # a dark lash line along its edge
     part('lid'+nm,'head',lp,ln,tri.reshape(-1).astype(np.uint32),lc_,'lid')
+def onskin(p0,dr,lift=.0005):
+    # slides a point along dr until it sits on the skin
+    lo_,hi_=-.02,.02
+    for _ in range(24):
+        mid=(lo_+hi_)/2
+        if sdf((p0+dr*mid)[None])[0]>0:hi_=mid
+        else:lo_=mid
+    return p0+dr*(lo_+lift)
+def tube(pts,r,col,closed=False,nseg=8):
+    pts=np.array(pts);n_=len(pts);ps=[];ns=[];ix=[]
+    for i in range(n_):
+        a=pts[(i-1)%n_] if (closed or i>0) else pts[i];b=pts[(i+1)%n_] if (closed or i<n_-1) else pts[i]
+        t=b-a;t/=np.linalg.norm(t);u=np.cross(t,V(1,0,0));
+        if np.linalg.norm(u)<1e-4:u=np.cross(t,V(0,1,0))
+        u/=np.linalg.norm(u);w=np.cross(t,u)
+        rr=r if closed else r*(.35+.65*np.sin(np.pi*i/(n_-1))**.5)
+        for k_ in range(nseg):
+            an=2*np.pi*k_/nseg;d=np.cos(an)*u+np.sin(an)*w;ps.append(pts[i]+d*rr);ns.append(d)
+    m_=n_ if closed else n_-1
+    for i in range(m_):
+        for k_ in range(nseg):
+            a=i*nseg+k_;b=i*nseg+(k_+1)%nseg;c=((i+1)%n_)*nseg+k_;d=((i+1)%n_)*nseg+(k_+1)%nseg;ix+=[a,c,b,b,c,d]
+    return np.array(ps),np.array(ns),np.array(ix,np.uint32),np.tile(col,(len(ps),1))
+DARK=(.045,.035,.033)
+for sgn,nm in((-1,'L'),(1,'R')):
+    c=EYE*V(1,1,sgn);nrm_=grad(onskin(c,V(1,0,0),0)[None],.003)[0]
+    u=np.cross(nrm_,V(0,1,0));u/=np.linalg.norm(u);w=np.cross(u,nrm_);ring=[]
+    for k_ in range(28):
+        an=2*np.pi*k_/28;p0=c+nrm_*EYE_R*.72+(np.cos(an)*u+np.sin(an)*w)*.0101;ring.append(onskin(p0,nrm_,.0004))
+    part('rim'+nm,'head',*tube(ring,.0015,DARK,closed=True),'lid')
+lipc=[]
+for z_ in np.linspace(-.019,.019,41):
+    y_=.2358-max(abs(z_)-.007,0)*.35;lipc.append(onskin(V(.19,y_,z_),V(1,0,0),.0009))
+part('lips','head',*tube(lipc,.0017,DARK),'lid')
+phil=[onskin(V(.19,y_,0),V(1,0,0),.0003) for y_ in np.linspace(.2415,.2358,6)]
+part('philtrum','head',*tube(phil,.0011,DARK),'lid')
+lp_=np.array(lipc+phil);dl=np.min(np.linalg.norm(vs[:,None,:]-lp_[None],axis=2),axis=1)       # the hair parts along the lips so the dark line shows
+FUR=np.where(onhead,np.minimum(FUR,.0012+np.clip(dl-.0025,0,1)*1.1),FUR)
+lk=np.clip(1-dl/.004,0,1)[:,None]*onhead[:,None];COL=COL*(1-.8*lk)+np.array(DARK)*.8*lk
 # nose: a black button with two nostrils pressed in
-ps,ns,ix=uv_sphere(NOSE,(.0082,.0072,.0098),28,18)
+ps,ns,ix=uv_sphere(NOSE,(.0088,.0078,.0108),28,18)
 for sgn in(-1,1):
     c=NOSE+V(.0072,-.0012,sgn*.0048);d=np.linalg.norm((ps-c)/V(.003,.0032,.0034),axis=1);dent=np.clip(1-d,0,1)
     ps=ps-V(1,0,0)*(dent**.7*.0035)[:,None]
@@ -265,7 +306,7 @@ for pt in PARTS:
     pr={'attributes':{'POSITION':add(pt['p'],34962,True),'NORMAL':add(pt['n'],34962),'COLOR_0':add(c4,34962)},'indices':add(pt['i'].reshape(-1),34963),'material':mat(pt['mat'],RGH[pt['mat']])}
     meshes.append({'name':'dog_'+pt['name'],'primitives':[pr]});nodes.append({'name':'dog_'+pt['name'],'mesh':len(meshes)-1})
     nodes[BI[pt['bone']]].setdefault('children',[]).append(len(nodes)-1)
-nodes.append({'name':'dog','children':root_children,'extras':{'eye':EYE.tolist(),'eyeR':EYE_R,'nose':NOSE.tolist(),'skull':[.150,.266,0],'mouth':[.2,.232,0]}})
+nodes.append({'name':'dog','children':root_children,'extras':{'eye':EYE.tolist(),'eyeR':EYE_R,'nose':NOSE.tolist(),'skull':[.150,.266,0],'mouth':[.196,.232,0]}})
 J={'asset':{'version':'2.0','generator':'yumidogs dog_build'},'scene':0,'scenes':[{'nodes':[len(nodes)-1]}],'nodes':nodes,'meshes':meshes,'skins':[skin],'materials':mats,
    'accessors':accs,'bufferViews':views,'buffers':[{'byteLength':len(buf)}]}
 js=json.dumps(J,separators=(',',':')).encode();js+=b' '*((4-len(js)%4)%4)
