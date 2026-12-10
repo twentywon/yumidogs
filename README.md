@@ -18,3 +18,5 @@ three.js로 만든 3D 강아지 키우기 게임입니다. 거실에서 하얀 �
 - 거실과 강아지는 실사풍으로 새로 만들었고, 마을·장소·경기장은 이전 게임의 그림체가 남아 있습니다.
 
 `build/tiles_build.py` 는 마을·장소·경주장의 바닥과 벽 질감(`assets/tile_*.webp`)을 만듭니다. 실행하면 `game.js` 의 `TILES` 평균값 줄을 출력하니 그 줄로 바꿔 넣으면 됩니다.
+
+`build/plants_build.py` 는 야외의 나무·덤불·생울타리 원형(`assets/plants-glb.b64.txt`)과 잎 그림(`assets/leaf_atlas.webp`), 나무껍질(`assets/bark.webp`)을 만듭니다. `plants.js` 가 이 원형들을 여러 그루로 복제해 심습니다(`PLANTS.grow`). 마을은 `village.js` 의 `VILLAGE.trees`(밑동 높이 `y` 포함)와 `VILLAGE.shrubs`, 수영 대회장은 `game.js` 의 `RPLANTS`·`RHEDGE` 자리에 심고, 장소들은 `ptree`·`pbush`·`pbackdrop` 이 같은 원형을 씁니다. 미리 구워 둔 옛 나무·먼 산 메시는 숨깁니다. `tools/plantview.html` 로 원형을 하나씩 볼 수 있습니다.

@@ -1322,7 +1322,7 @@ function buildVenue(g,lms,tiles){
     if(grp==='rc_lawn'&&mn==='v_grass')try{const t=vRelawn(o.geometry,lms.rc_lawn);if(t)o.material.uniforms.lm.value=t}catch(e){console.warn(e)}});
   s.add(root);
   if(PLANTS.P){ // trees, the far wood and the clipped hedge round the deck, from the shared prototypes
-    const hs=i=>{const v=Math.sin(i*12.9898+7.7)*43758.5453;return v-Math.floor(v)},I=PLANTS.info,RK=['round_a','round_b','round_c'],o={sun:VSUN,time:RSH.time},L=[];
+    const hs=i=>{const v=Math.sin(i*12.9898+7.7)*43758.5453;return v-Math.floor(v)},I=PLANTS.info,RK=['round_a','round_b','round_c'],o={sun:VSUN,time:RSH.time,cell:18},L=[];
     const put=(t,i,k)=>{const b=.88+.2*hs(i+50),h=hs(i+90)-.5,sc=t[3]/I[k].h*(t[4]?1.12:1.18);L.push({k,x:t[0],y:t[1]-.05*sc,z:t[2],s:sc,sy:.95+.12*hs(i+7),ry:hs(i)*6.283,tint:[b*(1+.1*h),b,b*(1-.12*h)]})};
     RPLANTS.near.forEach((t,i)=>put(t,i,t[4]?(i%2?'pine_a':'pine_b'):RK[i%3]));
     RPLANTS.far.forEach((t,i)=>{const d=Math.hypot(t[0]-4,t[2]),pine=hs(i+300)<.28;put(pine?[t[0],t[1],t[2],t[3]*1.25,1]:t,i+100,d<27?(pine?(i%2?'pine_a':'pine_b'):RK[i%3]):(pine?'far_pine':'far_round'))});
@@ -2038,10 +2038,10 @@ function buildVillage(g,lms,tiles,splat){
     root.traverse(o=>{if(o.isMesh&&/^vg_trees/.test(o.name||(o.parent&&o.parent.name)||''))o.visible=false});
     const hs=i=>{const v=Math.sin(i*12.9898+4.1)*43758.5453;return v-Math.floor(v)},KIND={round:['round_a','round_b','round_c'],pine:['pine_a','pine_b'],willow:['willow'],street:['street'],big:['big']};
     s.add(PLANTS.grow(VG.trees.map((t,i)=>{const ks=KIND[t.k]||KIND.round,b=.9+.2*hs(i+50),h=hs(i+90)-.5;
-      return{k:ks[i%ks.length],x:t.x,y:(t.y!=null?t.y:vH(t.x,t.z))-.06*t.s,z:t.z,s:t.s,sy:.94+.14*hs(i+7),ry:hs(i)*6.283,tint:[b*(1+.10*h),b,b*(1-.12*h)]}}),{sun:VSUN,time:VSH.time}));
+      return{k:ks[i%ks.length],x:t.x,y:(t.y!=null?t.y:vH(t.x,t.z))-.06*t.s,z:t.z,s:t.s,sy:.94+.14*hs(i+7),ry:hs(i)*6.283,tint:[b*(1+.10*h),b,b*(1-.12*h)]}}),{sun:VSUN,time:VSH.time,cell:22}));
     // hedges and tub plants, where the old leafy blobs stood
     s.add(PLANTS.grow((VG.shrubs||[]).map((h,i)=>{const small=h[3]<.5,k=small?'bush_b':'hedge',R=small?.52:.75,Hh=small?.72:1.1,sc=Math.max(h[3],h[5])/R*1.08,b=.9+.18*hs(i+11);
-      return{k,x:h[0],y:h[1]-.02,z:h[2],s:sc,sy:h[4]/Hh/sc*1.05,ry:hs(i+3)*6.283,tint:[b,b,b*.96]}}),{sun:VSUN,time:VSH.time,sway:.35}));
+      return{k,x:h[0],y:h[1]-.02,z:h[2],s:sc,sy:h[4]/Hh/sc*1.05,ry:hs(i+3)*6.283,tint:[b,b,b*.96]}}),{sun:VSUN,time:VSH.time,sway:.35,cell:22}));
     { // the far hills: a smooth wooded ring round the village
       const G=VG.ground,cx=(G.x0+G.x1)/2,cz=(G.z0+G.z1)/2,hx=(G.x1-G.x0)/2-1.5,hz=(G.z1-G.z0)/2-1.5,NA=144,NR=10,RO=215;
       const r0=a=>1/Math.pow(Math.pow(Math.abs(Math.cos(a))/hx,8)+Math.pow(Math.abs(Math.sin(a))/hz,8),.125),rr=(a,t)=>r0(a)+(RO-r0(a))*Math.pow(t,1.6);
@@ -2055,7 +2055,7 @@ function buildVillage(g,lms,tiles,splat){
       const hm=new THREE.Mesh(hg,PLANTS.mat('bark',{map:tiles.grass,sun:VSUN,sway:0}));hm.material.side=THREE.DoubleSide;hm.frustumCulled=false;s.add(hm);
       const far=[];for(let i=0;i<300;i++){const a=hs(i+500)*6.28318,t=.03+.4*Math.pow(hs(i+800),1.15),r=rr(a,t),b=.8+.22*hs(i+900);
         far.push({k:hs(i+700)<.6?'far_pine':'far_round',x:cx+Math.cos(a)*r,y:hy(a,t)-.5,z:cz+Math.sin(a)*r,s:1.5+1.5*hs(i+600),ry:hs(i)*6.283,tint:[b,b,b]})}
-      s.add(PLANTS.grow(far,{sun:VSUN,time:VSH.time,sway:.5}))}}
+      s.add(PLANTS.grow(far,{sun:VSUN,time:VSH.time,sway:.5,cell:60}))}}
   try{buildVBridge(s,lms,tiles,matFor('vg_ground','v_terrain'),()=>{const m=new THREE.ShaderMaterial({vertexShader:VVS,fragmentShader:VFS,fog:true,vertexColors:true,defines:{SOFTSH:'',TEX:''},
       uniforms:THREE.UniformsUtils.merge([base(),{tex:{value:null},texS:{value:.5},texK:{value:1},texMean:{value:new THREE.Vector3(...TILES.stone)},skyH:{value:skyH},skyZ:{value:skyZ}}])});
     m.uniforms.lm.value=lms.vg_ground;m.uniforms.tex.value=tiles.stone;return m})}catch(e){console.error(e)}
@@ -2597,8 +2597,26 @@ const psp=(g,r,c,x,y,z,o)=>pmk(g,new THREE.SphereGeometry(r,18,12),c,x,y,z,o);
 const pcone=(g,r,h,c,x,y,z,o,seg)=>pmk(g,new THREE.ConeGeometry(r,h,seg||12),c,x,(y||0)+h/2,z,o);
 function ptex(w,h,fn,rx,ry){const t=canvasTex(w,h,fn);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=4;return t}
 const speck=(x,w,h,n,cols,s0,s1)=>{for(let i=0;i<n;i++){x.fillStyle=cols[i%cols.length];const s=s0+Math.random()*(s1-s0);x.beginPath();x.ellipse(Math.random()*w,Math.random()*h,s,s*(.5+Math.random()*.6),Math.random()*3,0,7);x.fill()}};
+/* the places use the village's photographed-looking tiles: loaded (with the plants) before a place is built; the drawn ones below remain as the fallback */
+const PIM={},PIMq=[];let PIMs=0;
+function pready(cb){if(PIMs===2){cb();return}PIMq.push(cb);if(PIMs)return;PIMs=1;PLANTS.load(A);
+  const m=new THREE.LoadingManager(),il=new THREE.ImageLoader(m);
+  for(const k of ['grass','dirt','sand','cobble','stone','paver','plaster','roof','wood','brick','thatch','rubber'])il.load(`${A}tile_${k}.webp`,im=>{PIM[k]=im},undefined,()=>{});
+  il.load(A+'bark.webp',im=>{PIM.bark=im},undefined,()=>{});
+  m.onLoad=()=>PLANTS.ready(()=>{PIMs=2;PIMq.splice(0).forEach(f=>f())})}
+// a tile as a texture of its own: tinted, turned a quarter, or laid n by n with soft patches over it so that the repeat does not show
+function pimTex(k,o){o=o||{};const im=PIM[k];if(!im)return null;const n=o.n||1,S=Math.min(1536,im.width*n),c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),w=S/n;
+  if(o.rot){x.translate(S/2,S/2);x.rotate(Math.PI/2);x.translate(-S/2,-S/2)}
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++)x.drawImage(im,i*w,j*w,w,w);x.setTransform(1,0,0,1,0,0);
+  if(o.tint){x.globalCompositeOperation='multiply';x.fillStyle=o.tint;x.fillRect(0,0,S,S);x.globalCompositeOperation='source-over'}
+  if(o.patch){const r=rng(o.patch);for(let q=0;q<30;q++){const px=r()*S,py=r()*S,R=S*(.07+.13*r()),dk=r()<.55;for(const ox of [-S,0,S])for(const oy of [-S,0,S]){const g=x.createRadialGradient(px+ox,py+oy,0,px+ox,py+oy,R);
+    g.addColorStop(0,dk?'rgba(18,40,8,.26)':'rgba(196,204,96,.17)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(px+ox-R,py+oy-R,2*R,2*R)}}}
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(8,ren.capabilities.getMaxAnisotropy());return t}
+const PGR=4.5;   // metres of ground one repeat of the places' grass covers
+const PTXI={grass:['grass',{n:3,patch:7},30/PGR,30/PGR],soil:['dirt',{tint:'#8a6f58'},2,1.4],path:['dirt',{tint:'#f2e6d0'},.9,3.2],sand:['sand',null,1.2,.9],rubber:['rubber',null,4,3],stone:['stone',null,.6,1.4]};
 const PTX={};
-const ptx=k=>PTX[k]||(PTX[k]=({
+const ptx=k=>PTX[k]||(PTX[k]=(()=>{const d=PTXI[k],t=d&&pimTex(d[0],d[1]);if(t){t.repeat.set(d[2],d[3]);return t}return PTXD[k]()})());
+const PTXD=({
   grass:()=>ptex(256,256,(x,w,h)=>{x.fillStyle='#78b552';x.fillRect(0,0,w,h);speck(x,w,h,2600,['#8cc463','#6aa647','#9bd06e','#5f9a40'],1,3.5)},8,8),
   soil:()=>ptex(256,256,(x,w,h)=>{x.fillStyle='#7a5636';x.fillRect(0,0,w,h);speck(x,w,h,1800,['#8a6442','#6a4a2c','#94704c','#5e4027'],1,3)},2,2),
   path:()=>ptex(256,256,(x,w,h)=>{x.fillStyle='#d9c7a0';x.fillRect(0,0,w,h);speck(x,w,h,1400,['#cbb68c','#e6d6b2','#bfa77b','#efe3c6'],1.5,4)},2,2),
@@ -2611,7 +2629,7 @@ const ptx=k=>PTX[k]||(PTX[k]=({
   wall:()=>ptex(256,256,(x,w,h)=>{x.fillStyle='#f6ead2';x.fillRect(0,0,w,h);speck(x,w,h,500,['#efe0c2','#fbf2df'],2,6)},2,2),
   water:()=>ptex(256,256,(x,w,h)=>{x.fillStyle='#4f9fc0';x.fillRect(0,0,w,h);x.lineWidth=2;for(let i=0;i<34;i++){x.strokeStyle=i%3?'rgba(255,255,255,.2)':'rgba(20,70,100,.18)';const y=Math.random()*h,x0=Math.random()*w,l=18+Math.random()*40;x.beginPath();x.moveTo(x0,y);x.quadraticCurveTo(x0+l/2,y-4,x0+l,y);x.stroke()}},3,3),
   stripe:()=>ptex(128,64,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#fffbef':'#e8564a';x.fillRect(i*16,0,16,h)}},1,1)
-})[k]());
+});
 function psky(top,bot){const t=canvasTex(4,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,top);g.addColorStop(1,bot);x.fillStyle=g;x.fillRect(0,0,w,h)});t.encoding=THREE.sRGBEncoding;return t}
 /* --- better building blocks (three.js): surfaces with a little relief, rounded boxes, lumpy leaves, pitched roofs, water --- */
 const PTQ={};
@@ -2629,9 +2647,11 @@ const PTD={
   cobble:(x,w,h)=>{x.fillStyle='#8d8676';x.fillRect(0,0,w,h);for(let j=0;j<5;j++)for(let i=-1;i<5;i++){x.fillStyle=['#cfc8b8','#bdb6a6','#c8c1b0','#d8d1c2','#b3ac9c'][(i*3+j*2+9)%5];const x0=i*64+(j%2)*32+4,y0=j*51.2+4;x.beginPath();x.roundRect?x.roundRect(x0,y0,56,43,14):x.rect(x0,y0,56,43);x.fill()}},
   thatch:(x,w,h)=>{x.fillStyle='#d8b25e';x.fillRect(0,0,w,h);for(let i=0;i<500;i++){x.strokeStyle=['rgba(150,110,40,.5)','rgba(245,220,150,.55)','rgba(190,150,70,.5)'][i%3];x.lineWidth=1.2;const x0=Math.random()*w,y0=Math.random()*h;x.beginPath();x.moveTo(x0,y0);x.lineTo(x0+(Math.random()-.5)*6,y0+14+Math.random()*22);x.stroke()}}};
 // a surface: drawn once, then cloned with its own repeat; the same picture serves as the relief
+const PMI={plank:['wood',null,1,.8],board:['wood',{rot:1},.8,1],plaster:['plaster'],stucco:['plaster'],shingle:['roof',null,1.5,.75],cobble:['cobble',null,.55,.55],brick:['brick'],bark:['bark'],thatch:['thatch']};
 function pmt(k,rx,ry,o){o=o||{};const key=k+'|'+rx+'|'+ry+'|'+JSON.stringify(o);if(PTQ[key])return PTQ[key];
-  const base=PTQ['#'+k]||(PTQ['#'+k]=ptex(256,256,PTD[k],1,1)),t=base.clone();t.repeat.set(rx||1,ry||1);if(o.rot)t.rotation=o.rot;t.needsUpdate=true;
-  return PTQ[key]=new THREE.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:o.bump==null?.012:o.bump,roughness:o.r==null?.85:o.r,color:lc(o.c||'#ffffff'),side:o.ds?THREE.DoubleSide:THREE.FrontSide})}
+  const d=PMI[k],ph=d&&PIM[d[0]]?d:null,base=PTQ['#'+k]||(PTQ['#'+k]=(ph&&pimTex(d[0],d[1]))||ptex(256,256,PTD[k],1,1)),t=base.clone();t.repeat.set((rx||1)*(ph&&ph[2]||1),(ry||1)*(ph&&ph[3]||1));if(o.rot)t.rotation=o.rot;t.needsUpdate=true;
+  const col=lc(o.c||'#ffffff');if(ph&&k==='shingle'){const l=.3*col.r+.59*col.g+.11*col.b;col.lerp(new THREE.Color(l,l,l),.5)}   // fired clay and slate, not paint
+  return PTQ[key]=new THREE.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:o.bump==null?.012:o.bump,roughness:o.r==null?.85:o.r,color:col,side:o.ds?THREE.DoubleSide:THREE.FrontSide})}
 // a box with rounded edges; y is its bottom
 function prb(g,w,h,d,r,mat,x,y,z,o){r=Math.min(r,w/2-.001,d/2-.001);const bv=Math.min(r*.6,h/2-.001),sh=new THREE.Shape(),hw=w/2,hd=d/2;
   sh.moveTo(-hw+r,-hd);sh.lineTo(hw-r,-hd);sh.quadraticCurveTo(hw,-hd,hw,-hd+r);sh.lineTo(hw,hd-r);sh.quadraticCurveTo(hw,hd,hw-r,hd);sh.lineTo(-hw+r,hd);sh.quadraticCurveTo(-hw,hd,-hw,hd-r);sh.lineTo(-hw,-hd+r);sh.quadraticCurveTo(-hw,-hd,-hw+r,-hd);
@@ -2644,12 +2664,20 @@ function pblobGeo(i){i=i%3;if(PBLOB[i])return PBLOB[i];const g=new THREE.SphereG
   g.computeVertexNormals();return PBLOB[i]=g}
 function pblob(g,r,c,x,y,z,sq,i){const m=pmk(g,pblobGeo(i||0),pm(c,.92),x,y,z);m.scale.set(r,r*(sq||1),r);m.rotation.y=(i||0)*1.9+x*3;return m}
 const pshade=(c,k)=>"#"+new THREE.Color(c).multiplyScalar(k).getHexString();
-function ptree(g,x,z,s,col){const t=new THREE.Group(),c=col||'#4f9a45',tr=pmt('bark',2,1,{bump:.02});
+const proot=g=>{let q=g;while(q.parent)q=q.parent;return q};
+// trees and bushes are noted on the scene and grown together once the place is built (pplants)
+function ptree(g,x,z,s,col,k){if(PLANTS.P){const q=proot(g);(q.userData.plants||(q.userData.plants=[])).push({k:k||'tree',x,z,s});return null}
+  const t=new THREE.Group(),c=col||'#4f9a45',tr=pmt('bark',2,1,{bump:.02});
   pmk(t,new THREE.CylinderGeometry(.045*s,.085*s,.72*s,10),tr,0,.36*s,0);pmk(t,new THREE.CylinderGeometry(.02*s,.035*s,.3*s,6),tr,.1*s,.62*s,0,{rz:-.7});
   const cr=new THREE.Group();cr.position.y=.6*s;t.add(cr);
   pblob(cr,.4*s,pshade(c,.86),0,.28*s,0,.92,0);pblob(cr,.31*s,c,.23*s,.13*s,.1*s,.9,1);pblob(cr,.29*s,pshade(c,.93),-.21*s,.15*s,-.08*s,.9,2);pblob(cr,.26*s,pshade(c,1.12),.04*s,.5*s,-.04*s,.9,1);pblob(cr,.2*s,pshade(c,1.2),-.12*s,.4*s,.16*s,.85,0);
   t.position.set(x,0,z);g.add(t);let q=g;while(q.parent)q=q.parent;(q.userData.sway||(q.userData.sway=[])).push({o:cr,ph:x*1.3+z*.7,k:1});return t}
-function pbush(g,x,z,s,col){const c=col||'#5aa54b';pblob(g,.2*s,pshade(c,.9),x,.1*s,z,.75,0);pblob(g,.15*s,c,x+.16*s,.08*s,z+.05*s,.75,1);pblob(g,.14*s,pshade(c,1.12),x-.15*s,.08*s,z-.04*s,.75,2);pblob(g,.1*s,pshade(c,1.2),x+.02*s,.17*s,z+.02*s,.75,1)}
+function pplants(s){const L=s.userData.plants;if(!L||!PLANTS.P)return;const I=PLANTS.info,hs=i=>{const v=Math.sin(i*12.9898+2.3)*43758.5453;return v-Math.floor(v)},RK=['round_a','round_b','round_c'];
+  s.add(PLANTS.grow(L.map((t,i)=>{const h=hs(i+t.x*7.1+t.z*3.3),b=.9+.18*hs(i+40),w=hs(i+80)-.5;let k=t.k,sc,sy=1;
+    if(k==='tree'){k=RK[Math.floor(h*3)%3];sc=1.62*t.s/I[k].h;sy=.95+.12*hs(i+9)}else if(k==='bush'){k=h<.5?'bush_a':'bush_b';sc=.33*t.s/I[k].r;sy=.8;t.tint=[1.45*b,1.6*b,1.3*b]}else sc=t.s;
+    return{k,x:t.x,y:(t.y||0)-.02*sc,z:t.z,s:sc,sy,ry:t.ry!=null?t.ry:h*6.283,tint:t.tint||[b*(1+.1*w),b,b*(1-.12*w)]}}),{lit:true,cell:9}))}
+function pbush(g,x,z,s,col){if(PLANTS.P){const q=proot(g);(q.userData.plants||(q.userData.plants=[])).push({k:'bush',x,z,s});return}
+  const c=col||'#5aa54b';pblob(g,.2*s,pshade(c,.9),x,.1*s,z,.75,0);pblob(g,.15*s,c,x+.16*s,.08*s,z+.05*s,.75,1);pblob(g,.14*s,pshade(c,1.12),x-.15*s,.08*s,z-.04*s,.75,2);pblob(g,.1*s,pshade(c,1.2),x+.02*s,.17*s,z+.02*s,.75,1)}
 // a pitched roof on a box w wide and d deep whose top is at y: two slabs, the two gable ends, a ridge
 function proof(g,w,d,y,rise,over,mat,gmat){const hd=d/2,a=Math.atan2(rise,hd),L=Math.hypot(hd,rise)*(1+over/hd),my=y+rise-Math.sin(a)*L/2,mz=Math.cos(a)*L/2;
   for(const sg of [1,-1]){const m=pmk(g,new THREE.BoxGeometry(w+over*2,.05,L),mat,0,my+.02,sg*mz,{rx:sg*a})}
@@ -2721,7 +2749,29 @@ function plampHang(g,s,x,y,z,col){const c=col||'#e8564a';pcy(g,.004,.004,2.4-y-.
 function pswag(x0,x1,y,z,n,dip,fn){const pts=[];for(let i=0;i<=n;i++){const u=i/n,p=new THREE.Vector3(x0+(x1-x0)*u,y-Math.abs(Math.sin(u*Math.PI*3))*dip,z);pts.push(p);if(fn)fn(p,i,u)}return pts}
 const ptube=(g,pts,r,c)=>pmk(g,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),pts.length*3,r,5,false),c,0,0,0,{ns:true});
 // far hills all around and a few slow clouds: what the low camera of a cutscene sees past the fence
-function pbackdrop(P,s,seed){const r=rng(seed||5),d=new THREE.Group();s.add(d);const HC=['#6fae58','#7dba62','#5f9f52','#8bc470'];
+let PENV=null;
+// outdoors: a real sky with drifting clouds, its light on everything, and wooded hills all round
+function pbackdrop(P,s,seed){if(!PLANTS.P||!PIM.grass)return pbackdrop0(P,s,seed);const r=rng(seed||5),D=P.D,C=h=>lc(h),hz=C('#d6e8f2'),zen=C('#4f93d0');
+  const sd=P.sun.position.clone().normalize().negate(),U={hz:{value:hz},zen:{value:zen},gnd:{value:C('#8a9a72')},sunD:{value:sd},time:{value:0}},SVS='varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
+  const sky=new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.ShaderMaterial({vertexShader:SVS,fragmentShader:VSKY,uniforms:U,side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false}));
+  sky.renderOrder=-1;sky.frustumCulled=false;sky.raycast=()=>{};sky.userData.noCut=1;s.add(sky);s.background=null;s.fog=new THREE.Fog(new THREE.Color('#cfe2ea'),13,64);
+  if(!PENV){const es=new THREE.Scene(),sm=new THREE.Mesh(new THREE.SphereGeometry(40,32,16),new THREE.ShaderMaterial({vertexShader:SVS,fragmentShader:VSKY.replace('#include <tonemapping_fragment>','').replace('#include <encodings_fragment>',''),uniforms:U,side:THREE.BackSide}));es.add(sm);
+    const pg=new THREE.PMREMGenerator(ren);PENV=pg.fromScene(es,.02).texture;pg.dispose();sm.geometry.dispose();sm.material.dispose()}
+  s.environment=PENV;
+  // the hills: a ring of ground rising behind the place, grassed like the lawn
+  const NA=80,NR=8,R0=8.2,R1=36,ph=[r()*6.3,r()*6.3,r()*6.3],rr=t=>R0+(R1-R0)*Math.pow(t,1.35),HH=a=>1.9+.9*Math.sin(3*a+ph[0])+.6*Math.sin(5*a+ph[1])+.35*Math.sin(11*a+ph[2]);
+  const hy=(a,t)=>{const u=Math.min(1,t/.55),e=u*u*(3-2*u);return -.06+(HH(a)+.06)*e*(1+.9*t)+.25*Math.sin(a*17+t*8)*t};
+  const pos=[],uv=[],idx=[];for(let i=0;i<=NA;i++){const a=i/NA*6.28318;for(let j=0;j<=NR;j++){const t=j/NR,R=rr(t),x=Math.cos(a)*R,z=Math.sin(a)*R;pos.push(x,hy(a,t),z);uv.push((x+15)/PGR,(15-z)/PGR)}}
+  for(let i=0;i<NA;i++)for(let j=0;j<NR;j++){const p=i*(NR+1)+j,q=p+NR+1;idx.push(p,p+1,q,p+1,q+1,q)}
+  const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));hg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));hg.setIndex(idx);hg.computeVertexNormals();
+  const gt=ptx('grass').clone();gt.repeat.set(1,1);gt.needsUpdate=true;
+  const hm=new THREE.Mesh(hg,new THREE.MeshStandardMaterial({map:gt,roughness:1,side:THREE.DoubleSide}));hm.receiveShadow=true;hm.userData.noCut=1;hm.raycast=()=>{};s.add(hm);
+  const L=s.userData.plants||(s.userData.plants=[]);
+  for(let i=0;i<10;i++){const a=i/10*6.283+r()*.5,R=7.6+r()*2.2;L.push({k:'tree',x:Math.cos(a)*R,z:Math.sin(a)*R,s:1.5+r()*.9})}
+  for(let i=0;i<110;i++){const a=r()*6.283,t=.06+.62*Math.pow(r(),1.2),R=rr(t),pine=r()<.3,full=R<17,k=pine?(full?(i%2?'pine_a':'pine_b'):'far_pine'):(full?['round_a','round_b','round_c'][i%3]:'far_round'),b=.84+.2*r();
+    L.push({k,x:Math.cos(a)*R,y:hy(a,t)-.25,z:Math.sin(a)*R,s:(pine?.62:.85)*(.8+.6*r()),tint:[b,b,b*.97]})}
+  (P.live||(P.live=[])).push(dt=>{U.time.value+=dt||0;sky.position.copy(cam.position)})}
+function pbackdrop0(P,s,seed){const r=rng(seed||5),d=new THREE.Group();s.add(d);const HC=['#6fae58','#7dba62','#5f9f52','#8bc470'];
   for(let i=0;i<16;i++){const a=i/16*6.283+r()*.25,R=10.5+r()*4,w=2.6+r()*2.6,h=.9+r()*1.5;psm(d,1,HC[i%4],Math.cos(a)*R,-.15,Math.sin(a)*R,{s:[w,h,w*.8],ns:true})}
   for(let i=0;i<9;i++){const a=i/9*6.283+r(),R=7.5+r()*2.5;ptree(d,Math.cos(a)*R,Math.sin(a)*R,1.5+r()*.9,i%2?'#4f9a45':'#5aa34c')}
   pmerge(d,false);
@@ -2867,18 +2917,18 @@ function buildPlace(id){if(PXC[id])return PXC[id];const D=PLD[id],s=new THREE.Sc
   Object.assign(sun.shadow.camera,{left:-3.2,right:3.2,top:3.2,bottom:-3.2,near:.5,far:14});sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;qLight(sun,'sun');s.add(sun,sun.target);
   const t=cloneTurtle(null);t.o.traverse(m=>{if(m.isMesh)m.castShadow=true});s.add(t.o);
   const P={id,D,scene:s,sun,t,hots:[],obs:[],pick:[],tags:[],prox:[],tick:null,hud:null,ground:null,water:null};
-  D.build(P,s);if(PUP[id]){PUP[id](P,s);paoJoin(s)}if(D.yawLim==null)pbackdrop(P,s,id.length*7+id.charCodeAt(0));for(const p of P.prox)p.fix=true;for(const h of P.hots)if(!h.noProx)pprox(P,h,h.x,.1,h.z,h.pr||.24);
+  D.build(P,s);if(PUP[id]){PUP[id](P,s);paoJoin(s)}if(D.yawLim==null)pbackdrop(P,s,id.length*7+id.charCodeAt(0));pplants(s);for(const p of P.prox)p.fix=true;for(const h of P.hots)if(!h.noProx)pprox(P,h,h.x,.1,h.z,h.pr||.24);
   for(const h of P.hots){if(h.tag!==false){const sp=ptag(h.tn||h.n,h.ts);sp.position.set(h.x,(h.ty||.45),h.z);s.add(sp);P.tags.push({sp,h,sx:sp.scale.x,sy:sp.scale.y})}}
   return PXC[id]=P}
 function enterPlace(id,fromWalk){const D=PLD[id];if(!D||PX.on)return;
   const fd=$('pfade');fd.classList.add('on');SND.whoosh&&SND.whoosh();
-  setTimeout(()=>{const P=buildPlace(id);PX.on=true;PX.id=id;PX.P=P;PX.fromWalk=!!fromWalk;
+  setTimeout(()=>pready(()=>{const P=buildPlace(id);PX.on=true;PX.id=id;PX.P=P;PX.fromWalk=!!fromWalk;
     const st=D.start;Object.assign(PX,{x:st[0],z:st[1],a:st[2],v:0,want:0,go:null,hot:null,busy:null,t:0,petT:null,yaw:0,swim:0,mini:null,cyc:0,po:0,iw:1,cnOk:0});$('pquit').textContent=fromWalk?'산책 계속하기':'집으로 돌아가기';
     PX.camSave={near:cam.near,far:cam.far,zm:ZM};cam.near=.03;cam.far=60;cam.updateProjectionMatrix();ZM=1;
     document.body.classList.add('walking','placing');$('whud').hidden=true;$('phud').hidden=false;$('pname').textContent=D.n;closeAct&&WK.on&&closeAct();
     if(D.enter)D.enter(P);hudPlace();closePanel();drawPlace(0,true);
     $('phint').textContent=D.hint||'';T.sayT=0;
-    setTimeout(()=>fd.classList.remove('on'),60);if(D.hello)setTimeout(()=>{if(PX.on&&PX.id===id)hush(D.hello())},500)},320)}
+    setTimeout(()=>fd.classList.remove('on'),60);if(D.hello)setTimeout(()=>{if(PX.on&&PX.id===id)hush(D.hello())},500)}),320)}
 function exitPlace(){if(!PX.on)return;cutEnd();const fd=$('pfade');fd.classList.add('on');closePanel();save();
   setTimeout(()=>{const D=PX.P.D;if(D.leave)D.leave(PX.P);PX.on=false;PX.mini=null;
     for(const f of PX.fx){PX.P.scene.remove(f.s);f.s.material.dispose()}PX.fx=[];
@@ -2958,7 +3008,7 @@ function drawPlace(dt,snap){const P=PX.P,D=P.D,t=P.t,z=size(),b=PX.busy;
     const hh=tk*dc;g.sp.scale.set(hh*4,hh,1);
     const q=_tq.copy(g.sp.position);q.y+=.1;q.project(cam);const ex=Math.min(q.x+1,1-q.x)/2*vw_;
     g.sp.material.opacity=PX.hot===g.h&&!$('pact').hidden?0:Math.max(0,Math.min(1,(2.8-d)/.8))*Math.max(0,Math.min(1,(dc-dT+.35)/.35))*Math.max(0,Math.min(1,(.84-q.y)/.1))*Math.max(0,Math.min(1,(ex-tpx*1.5)/(tpx*.7)))*.95*(1-CUT.k)}
-  if(P.draw)P.draw(dt||0);if(P.live)for(const f of P.live)f(dt||0);if(P.flies)pfliesDraw(P);{const sw=P.scene.userData.sway;if(sw)for(const w of sw){w.o.rotation.z=Math.sin(tm*1.1+w.ph)*.035*w.k;w.o.rotation.x=Math.sin(tm*.8+w.ph*1.7)*.025*w.k}}
+  PLANTS.U.time.value=tm;if(P.draw)P.draw(dt||0);if(P.live)for(const f of P.live)f(dt||0);if(P.flies)pfliesDraw(P);{const sw=P.scene.userData.sway;if(sw)for(const w of sw){w.o.rotation.z=Math.sin(tm*1.1+w.ph)*.035*w.k;w.o.rotation.x=Math.sin(tm*.8+w.ph*1.7)*.025*w.k}}
   const bb=$('bub');if(T.sayT>0){const p=V();t.skull.getWorldPosition(p);p.y+=.12*z;p.project(cam);bb.style.left=((p.x+1)/2*stage.clientWidth).toFixed(0)+'px';bb.style.top=Math.max(70,(1-p.y)/2*stage.clientHeight).toFixed(0)+'px';bb.classList.add('on')}else bb.classList.remove('on');
   ren.render(P.scene,cam)}
 
@@ -3721,7 +3771,8 @@ PLD.tree={n:'정자나무',bounds:[-1.95,1.95,-1.45,1.35],start:[0,1.2,Math.PI/2
     pmk(T_,new THREE.CylinderGeometry(.19,.31,1.5,14),bk,0,.75,0);for(const a of [.5,2.64,3.6,4.6,5.6])pmk(T_,new THREE.CylinderGeometry(.035,.11,.55,8),bk,Math.cos(a)*.27,.06,Math.sin(a)*.27,{rz:Math.cos(a)*1.0,rx:-Math.sin(a)*1.0});
     pmk(T_,new THREE.CylinderGeometry(.06,.1,.7,8),bk,.3,1.35,.1,{rz:-.9});pmk(T_,new THREE.CylinderGeometry(.05,.09,.6,8),bk,-.28,1.4,-.05,{rz:.9});
     const cr_=new THREE.Group();cr_.position.y=1.2;T_.add(cr_);(s.userData.sway||(s.userData.sway=[])).push({o:cr_,ph:1,k:.45});
-    [[0,.6,0,.88,0,.82],[.6,.4,.22,.62,1,.95],[-.55,.45,-.1,.66,2,.9],[.1,1.0,-.2,.6,1,1.1],[-.2,.32,.52,.56,0,1.0],[.32,.42,-.56,.56,2,.88],[-.3,.9,.25,.42,0,1.18],[.45,.85,.25,.4,1,1.15]].forEach(([x,y,z,r,i,k])=>pblob(cr_,r,pshade('#4d8f3f',k),x,y,z,.85,i));
+    if(PLANTS.P){T_.traverse(m=>{if(m.isMesh&&m.position.y>.3){m.visible=false;m.userData.cutOnly=1}});(s.userData.plants||(s.userData.plants=[])).push({k:'big',x:-.9,z:-.75,s:.44,ry:.6,tint:[.96,1,.94]})}
+    else [[0,.6,0,.88,0,.82],[.6,.4,.22,.62,1,.95],[-.55,.45,-.1,.66,2,.9],[.1,1.0,-.2,.6,1,1.1],[-.2,.32,.52,.56,0,1.0],[.32,.42,-.56,.56,2,.88],[-.3,.9,.25,.42,0,1.18],[.45,.85,.25,.4,1,1.15]].forEach(([x,y,z,r,i,k])=>pblob(cr_,r,pshade('#4d8f3f',k),x,y,z,.85,i));
     phot(P,{n:'정자나무',x:-.9,z:-.75,st:[-.9,-.2],fa:Math.PI/2,ty:1.0,desc:()=>`수백 살 된 큰 나무예요. 오늘 도토리 ${pday(st).ac||0}/8개 주웠어요.`,acts:()=>[
       {t:'나무에 등 긁기',an:'scratch',d:2.6,say:'아~ 시원해',go:()=>{pgain({mood:4});hush('등이 시원해졌어요!')}},
       {t:'나무 흔들기',an:'nod',cs:'push',d:1.4,say:'흔들흔들!',go:()=>{let k=0;for(let i=0;i<2;i++)if(acornDrop(P,st))k++;note(k?'도토리가 우수수 떨어졌어요!':(pday(st).ac||0)>=8?'오늘 도토리는 다 주웠어요.':'나뭇잎만 흔들려요.')}}]},[T_]);

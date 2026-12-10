@@ -63,7 +63,14 @@ function load(A){if(state)return;state=1;
 function ready(cb){if(state>=2)cb(P);else wait.push(cb)}
 function mat(part,o){const leaf=part==='leaf';
   if(o.lit){const k='L'+part;if(P.mats[k])return P.mats[k];
-    return P.mats[k]=new THREE.MeshStandardMaterial({map:leaf?P.leaf:P.bark,vertexColors:true,roughness:leaf?.72:.95,metalness:0,envMapIntensity:.55,alphaTest:leaf?.4:0,side:leaf?THREE.DoubleSide:THREE.FrontSide,shadowSide:THREE.DoubleSide})}
+    const m=P.mats[k]=new THREE.MeshStandardMaterial({map:leaf?P.leaf:P.bark,vertexColors:true,roughness:leaf?.72:.95,metalness:0,envMapIntensity:.55,alphaTest:leaf?.4:0,side:leaf?THREE.DoubleSide:THREE.FrontSide,shadowSide:THREE.DoubleSide});
+    if(leaf){m.color.setScalar(1.75);m.emissive.setRGB(.035,.06,.012);m.emissiveMap=P.leaf}   // leaves let light through, so they never go as dark as a solid would
+    m.onBeforeCompile=sh=>{sh.uniforms.time=U.time;sh.vertexShader='uniform float time;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+#ifdef USE_INSTANCING
+{vec3 ib=instanceMatrix[3].xyz;float hh=max(0.0,transformed.y-.9),ph=ib.x*.35+ib.z*.21;transformed.x+=sin(time*1.25+ph+transformed.y*.22)*.024*hh;transformed.z+=cos(time*1.05+ph*1.3-transformed.y*.19)*.019*hh;
+${leaf?'transformed+=vec3(sin(time*2.7+position.z*2.1+position.y*1.3),sin(time*2.2+position.x*1.7)*.6,cos(time*2.4+position.x*2.3-position.y*1.1))*.010;':''}}
+#endif`)};
+    return m}
   const m=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,vertexColors:true,fog:true,side:leaf?THREE.DoubleSide:THREE.FrontSide,defines:leaf?{LEAF:''}:{},
     uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},sunD:{value:new THREE.Vector3(-.5,-.75,-.43).normalize()},sunC:{value:new THREE.Color(1.42,1.3,1.1)},
       skyC:{value:new THREE.Color(.40,.50,.64)},gndC:{value:new THREE.Color(.17,.21,.11)},expo:{value:1},sway:{value:1},time:{value:0}}])});
@@ -71,14 +78,19 @@ function mat(part,o){const leaf=part==='leaf';
   if(o.sunC)m.uniforms.sunC.value.copy(o.sunC);if(o.skyC)m.uniforms.skyC.value.copy(o.skyC);if(o.gndC)m.uniforms.gndC.value.copy(o.gndC);if(o.expo!=null)m.uniforms.expo.value=o.expo;if(o.sway!=null)m.uniforms.sway.value=o.sway;
   if(leaf)m.alphaToCoverage=true;return m}
 /* list: [{k,x,y,z,s,ry,tint:[r,g,b]}] */
-function grow(list,o){o=o||{};const g=new THREE.Group(),by={};if(!P)return g;
-  for(const t of list)(by[t.k]=by[t.k]||[]).push(t);
+function grow(list,o){o=o||{};const g=new THREE.Group(),by={},cell=o.cell||0;if(!P)return g;
+  // with opts.cell the instances are grouped by squares of that many metres, each drawn only when in view
+  for(const t of list){const key=cell?t.k+'|'+Math.floor(t.x/cell)+'|'+Math.floor(t.z/cell):t.k;(by[key]=by[key]||[]).push(t)}
   const M=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),p=new THREE.Vector3(),sc=new THREE.Vector3(),c=new THREE.Color();
-  for(const k in by)for(const part of ['bark','leaf']){const ge=P.geo['p_'+k+'_'+part];if(!ge)continue;const L=by[k],im=new THREE.InstancedMesh(ge,mat(part,o),L.length);
+  for(const key in by)for(const part of ['bark','leaf']){const L=by[key],k=L[0].k;let ge=P.geo['p_'+k+'_'+part];if(!ge)continue;
+    if(cell){const g0=ge,inf=P.info[k]||{h:5,r:2},c=new THREE.Vector3();let R=0;for(const t of L)c.add(p.set(t.x,(t.y||0)+inf.h*(t.s||1)*.5,t.z));c.multiplyScalar(1/L.length);
+      for(const t of L)R=Math.max(R,c.distanceTo(p.set(t.x,(t.y||0)+inf.h*(t.s||1)*.5,t.z))+Math.max(inf.h*(t.sy||1)*.6,inf.r*1.3)*(t.s||1));
+      ge=new THREE.BufferGeometry();ge.attributes=g0.attributes;ge.index=g0.index;ge.boundingSphere=new THREE.Sphere(c,R);ge.boundingBox=g0.boundingBox}
+    const im=new THREE.InstancedMesh(ge,mat(part,o),L.length);
     L.forEach((t,i)=>{q.setFromAxisAngle(Y,t.ry||0);p.set(t.x,t.y||0,t.z);const s=t.s||1;sc.set(s,s*(t.sy||1),s);M.compose(p,q,sc);im.setMatrixAt(i,M);
       const tn=t.tint||[1,1,1];c.setRGB(tn[0],tn[1],tn[2]);im.setColorAt(i,c)});
-    im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.frustumCulled=false;im.userData.noCut=true;
-    if(o.lit){im.castShadow=o.cast!==false;im.receiveShadow=true}
+    im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.frustumCulled=!!cell;im.userData.noCut=true;
+    if(o.lit){im.castShadow=o.cast!==false;im.receiveShadow=part==='bark'}
     g.add(im)}
   return g}
 return{load,ready,grow,mat,U,get info(){return P&&P.info},get P(){return P}}})();

@@ -142,10 +142,34 @@ def wood():
     h=m*(.004+.0006*ring+.0005*G2-.001*(2*fv-1)**2)
     save('wood',grey(a*(.45+.55*m))*light(h,2,1.4,1.5)[...,None])
 
+# ---- brick: 4 across and 8 courses in running bond, struck mortar joints (1 m) ----
+def brick():
+    R,C=8,4;v=Y*R;row=np.floor(v).astype(int)%R;fv=v-np.floor(v);u=X*C+.5*(row%2);col=np.floor(u).astype(int)%C;fu=u-np.floor(u);idx=row*C+col
+    e=np.minimum(np.minimum(fu,1-fu)/C,np.minimum(fv,1-fv)/R)+.0012*fbm(111,1.,6,60);m=sm(.004,.0075,e)
+    t=per(idx,R*C,112,0,1)[...,None];c=np.array([.36,.105,.055])*(1-t)+np.array([.47,.19,.10])*t
+    a=c*per(idx,R*C,113,.82,1.15)[...,None]*(1+.10*fbm(114,.9,6)+.08*fbm(115,.3,40)-.12*sm(.8,2.2,fbm(116,1.2,3,30)))[...,None]
+    mo=np.array([.50,.47,.41])*(1+.07*fbm(117,.5,20))[...,None]
+    h=m*(.006+.0009*fbm(118,.8,8))+.0006*fbm(119,.3,40)
+    save('brick',(a*m[...,None]+mo*(1-m[...,None]))*light(h,1.,1.3)[...,None])
+
+# ---- thatch: bundles of straw running down the slope (1 m) ----
+def thatch():
+    st=fbm(121,.9,2,256,ax=.22,ay=7.);fi=fbm(122,.3,20,256,ax=.3,ay=5.);bu=fbm(123,1.6,1,10,ax=.6,ay=2.)
+    h=.006*st+.002*fi+.004*bu
+    t=sm(-1.2,1.4,st)[...,None];a=(np.array([.30,.20,.075])*(1-t)+np.array([.62,.47,.21])*t)*(1+.10*bu+.06*fi)[...,None]
+    save('thatch',a*light(h,1.,1.4)[...,None])
+
+# ---- rubber: the poured granule surface of a playground (1 m) ----
+def rubber():
+    d1,d2,ci,n=cells(131,90,.95);g=per(ci,n,132,0,1);k=per(ci,n,133,.75,1.2)
+    c=np.where((g>.93)[...,None],np.array([.10,.09,.08]),np.where((g<.08)[...,None],np.array([.62,.30,.20]),np.array([.50,.135,.075])))
+    h=.0016*sm(0,.006,d2-d1)*k+.0006*fbm(134,1.6,1,8)
+    save('rubber',c*k[...,None]*(1+.05*fbm(135,1.7,1,6))[...,None]*light(h,1.,1.5)[...,None])
+
 grass();dirt();sand()
 stones('cobble',41,10,2.,.010,.020,(.60,.54,.44),.2,.55,(.36,.31,.24),49)
 stones('stone',81,5,2.,.007,.012,(.47,.47,.47),.18,.12,(.22,.22,.22),89)
 slabs('paver',91,4,2.,.006,.006,.70,.07,.05,True,.42)
 slabs('pool',101,16,1.,.0045,.0025,.74,.06,.015,False,.86)
-plaster();roof();wood()
+plaster();roof();wood();brick();thatch();rubber()
 print('const TILES={'+','.join(f'{k}:{MEANS[k]}' for k in ['pool','paver','grass','dirt','sand','cobble','plaster','roof','wood','stone'])+'};')
