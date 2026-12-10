@@ -109,6 +109,8 @@ function make(root,o,src){
     lids.forEach((l,i)=>{l.material=lidM;const c=new THREE.Vector3(ex[0],ex[1],ex[2]*(i?1:-1)).sub(abs.head);
       // turn the cap about the centre of its eye: re-centre its geometry there
       l.geometry.translate(-c.x,-c.y,-c.z);l.position.copy(c)});
+    // the eyes narrow when it smiles: they are squashed about their own centres
+    eyes.forEach((e,i)=>{const c=new THREE.Vector3(ex[0],ex[1],ex[2]*(i?1:-1)).sub(abs.head);e.geometry.translate(-c.x,-c.y,-c.z);e.position.copy(c)});
     nose.material=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.38,clearcoat:.6,clearcoatRoughness:.25,envMapIntensity:1.1});
     tongue.material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.4,side:THREE.DoubleSide});
     mouthIn.material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,side:THREE.DoubleSide});
@@ -126,7 +128,7 @@ function make(root,o,src){
   const hitTail=[hit('tail3',[-.135,.275,0],.06)];
   const dog={root,B,rest,skin,coat,eyes,lids,nose,tongue,skull,mouth,hitBody,hitHead,hitPaw,hitTail,layers,U,nLay:0,h:handles(),direct:false,
     // the dog's own controls, set by the game on top of what the stand-ins carry
-    P:{cyc:0,amp:0,k:0,duty:.55,sit:0,down:0,flip:0,fdir:1,stand:0,hx:0,hy:0,hz:0,lunge:0,reach:0,jaw:0,tongue:0,blink:0,ear:0,wag:0,tailUp:1,breath:1,pant:0,scratch:0,q:null,sleep:0,wet:0,dirt:0,bob:0,sway:0,sw:[0,0,0,0],lf:[0,0,0,0],rf:[0,0],rb:[0,0],run:0,rc:0},
+    P:{cyc:0,amp:0,k:0,duty:.55,sit:0,down:0,flip:0,fdir:1,stand:0,hx:0,hy:0,hz:0,lunge:0,reach:0,jaw:0,tongue:0,blink:0,ear:0,wag:0,tailUp:1,breath:1,pant:0,scratch:0,q:null,sleep:0,wet:0,dirt:0,bob:0,sway:0,sw:[0,0,0,0],lf:[0,0,0,0],rf:[0,0],rb:[0,0],run:0,rc:0,smile:0},
     S:{t:0,earL:[0,0,0,0],earR:[0,0,0,0],hp:new THREE.Vector3(),hv:new THREE.Vector3(),ok:false,wagPh:0,last:-1},
     update};
   ALL.push(dog);layers(o.layers||LAY);
@@ -165,7 +167,7 @@ function make(root,o,src){
     for(let i=0;i<2;i++){const a=P.rf[i],e=P.rb[i];if(!a&&!e)continue;const n='legF'+'LR'[i],sd=i?1:-1;add(n,sd*.1*Math.min(1,Math.abs(a)),0,a);add(n+'2',0,0,e);add(n+'3',0,0,-e*.85)}
     {const st=P.sway*up;add('body',st,st*.7,0);add('chest',0,-st*1.1,0);add('tail',st*2.5,0,0);ry+=P.bob*up-.002*Math.min(1,Math.abs(P.sway)*30)*up}
     // breathing, and panting when warm from play
-    let jw=P.jaw;{const f=1.6+P.pant*9,b=Math.sin(tm*f)*(.006+P.pant*.004)*P.breath;B.chest.scale.set(1,1+b,1+b*1.4);jw=Math.max(jw,P.pant*(.5+.2*Math.sin(tm*f)))}
+    let jw=P.jaw;{const f=1.6+P.pant*9,b=Math.sin(tm*f)*(.006+P.pant*.004)*P.breath;B.chest.scale.set(1,1+b,1+b*1.4);jw=Math.max(jw,P.pant*(.5+.2*Math.sin(tm*f)),P.smile*(.82+.06*Math.sin(tm*2.6)))}   // a happy dog: mouth open and easy, tongue showing, eyes narrowed
     // reaching down to the floor: to sniff, to eat, to pick something up (the front end dips, the neck stretches)
     const rc=sm(P.reach)*(1-w.flip)*(1-w.stand),lowered=w.down+w.sit*.25;
     if(rc>0){const a=rc*(1-lowered*.75),u=a*up;add('body',0,0,-.16*u);add('chest',0,0,-.3*u);add('neck',0,0,-.95*a);add('head',0,0,-.42*a);for(const s of 'LR'){add('legF'+s,0,0,-.2*u);add('legF'+s+'2',0,0,.95*u);add('legF'+s+'3',0,0,-.3*u);add('legB'+s,0,0,.16*u)}B.body.position.y-=.012*u;B.neck.position.x+=.012*a}
@@ -183,8 +185,8 @@ function make(root,o,src){
     if(P.q)trick(P.q,w,up,tm,T2);
     // jaw, tongue, lids
     jw=Math.max(0,Math.min(1,jw));B.jaw.rotation.z-=jw*.55;
-    const tg=Math.max(P.tongue,P.pant*.8);tongue.visible=jw>.04||tg>.02;tongue.position.x=tg*.013+jw*.005;tongue.rotation.z=-tg*.45-jw*.12;tongue.scale.set(1+tg*.25,1,1+tg*.1);
-    for(let i=0;i<2;i++){const l=lids[i],c=Math.max(.15,Math.min(1,Math.max(P.blink,P.sleep)));l.rotation.set(0,0,.95-1.95*c);l.visible=true}
+    const tg=Math.max(P.tongue,P.pant*.8,P.smile*.5);tongue.visible=jw>.04||tg>.02;tongue.position.x=tg*.013+jw*.005;tongue.rotation.z=-tg*.45-jw*.12;tongue.scale.set(1+tg*.25,1,1+tg*.1);
+    for(let i=0;i<2;i++){const l=lids[i],c=Math.max(.15,Math.min(1,Math.max(P.blink,P.sleep)));l.rotation.set(0,0,.95-1.95*c);l.visible=true;eyes[i].scale.y=1-.16*P.smile}
     // ears: lifted when it listens, laid back when shy; they swing a beat behind the head
     if(dt>0){spring(S.earL,dt,-1);spring(S.earR,dt,1)}
     {const e=P.ear,lift=Math.max(0,e)*.6,back=Math.max(0,-e)*.45;

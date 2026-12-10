@@ -1,7 +1,9 @@
 # 유미독스
 
-three.js로 만든 3D 강아지 키우기 게임입니다. 거실에서 하얀 강아지 ‘호두’를 쓰다듬고, 먹이를 주고, 빗질하고, 욕조에서 목욕시키고, 장난감을 던져 물어오게 하며, 말하기로 이름과 훈련(앉아·엎드려·손·발라당 등)을 가르칩니다. 마을 산책과 수영 대회에도 나갈 수 있습니다.
+three.js로 만든 3D 강아지 키우기 게임입니다. 처음에 목소리로 이름을 지어 준 하얀 강아지를 거실에서 쓰다듬고, 먹이를 주고, 빗질하고, 욕조에서 목욕시키고, 장난감을 던져 물어오게 하며, 말하기로 이름과 훈련(앉아·엎드려·손·발라당 등)을 가르칩니다. 마을 산책과 수영 대회에도 나갈 수 있습니다.
 
+
+처음 켜면 로고와 제목이 나오는 시작 화면이 보이고, 이름 짓기 → 이름 가르치기 → 밥 주기 → 목욕 → 놀아 주기를 차례로 안내합니다. 친밀도가 40이 되면 훈련하는 법을 안내합니다.
 ## 파일
 
 - `index.html`, `game.js`, `dog.js`, `village.js`, `assets/` — 게임 본체. Claude 아티팩트로 게시되는 파일 그대로입니다.
@@ -10,9 +12,9 @@ three.js로 만든 3D 강아지 키우기 게임입니다. 거실에서 하얀 �
 - `build/room_build.py` — 거실을 Blender(`pip install bpy`)로 만들고 Cycles로 조명을 구워 `assets/scene-glb.b64.txt`, `room_*_albedo/lm_*.webp`, `env-hdr.b64.txt`를 씁니다. 예: `python build/room_build.py --res 2048 --lm 1024 --spp 128`
 - `cutscene-src/` — 장소 컷신 부분의 원본. 고친 뒤 `python3 cutbuild.py`를 실행하면 `game.js`의 컷신 구간에 다시 들어갑니다. 장면은 강아지 자세(`C.sit`·`C.down`·`C.low`·`C.up`·`C.paw`)와 입에 물기(`C.carry`)로 씁니다.
 - `tools/` — Playwright 검사 스크립트와 강아지 뷰어(`dogview.html`). 저장소 루트를 `python3 -m http.server 8765`로 띄우고, three.js r147 패키지를 `lib/r147/package/`에 풀어 둔 상태에서 실행합니다.
-- `android/` — 휴대폰 앱(안드로이드). 위의 게임 파일을 그대로 담아 전체 화면 웹뷰로 보여 주는 가로 화면 앱입니다. three.js r147과 Jua 글꼴은 `android/vendor/`에 넣어 두고 앱이 네트워크 대신 건네주므로 인터넷 없이도 실행됩니다. 빌드: Android SDK(platform 35, build-tools 35)와 JDK 17 이상을 두고 `cd android && gradle assembleRelease`. `YUMI_KEYSTORE`(키 별칭 `yumidogs`)·`YUMI_KEYSTORE_PASS` 환경 변수를 주면 그 키로, 없으면 디버그 키로 서명합니다. 서명 키는 저장소에 두지 않습니다.
+- `android/` — 휴대폰 앱(안드로이드). 위의 게임 파일을 그대로 담아 전체 화면 웹뷰로 보여 주는 가로 화면 앱입니다. three.js r147과 Jua 글꼴은 `android/vendor/`에 넣어 두고 앱이 네트워크 대신 건네주므로 인터넷 없이도 실행됩니다. 빌드: Android SDK(platform 35, build-tools 35)와 JDK 17 이상을 두고 `cd android && gradle assembleRelease`. `YUMI_KEYSTORE`(키 별칭 `yumidogs`)·`YUMI_KEYSTORE_PASS` 환경 변수를 주면 그 키로, 없으면 디버그 키로 서명합니다. 서명 키는 저장소에 두지 않습니다. 말하기 버튼은 휴대폰의 음성 인식(마이크 권한을 처음 누를 때 묻습니다)으로 듣고, 쓸 수 없으면 글로 적습니다. 뒤로 가기를 누르면 종료할지 먼저 묻습니다.
 - `dist/yumidogs.apk` — 빌드해 둔 안드로이드 앱. 휴대폰에서 내려받아 설치합니다(출처를 알 수 없는 앱 설치 허용 필요).
-- `assets/icon.png` — 앱 아이콘(게임 속 호두의 얼굴). Claude 데스크톱 앱에서 “앱으로 설치”했을 때의 아이콘으로도 씁니다.
+- `assets/icon.png` — 앱 아이콘(게임 속 강아지의 얼굴). Claude 데스크톱 앱에서 “앱으로 설치”했을 때의 아이콘으로도 씁니다.
 
 ## 참고
 
