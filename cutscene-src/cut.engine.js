@@ -73,7 +73,7 @@ function cutEnd(){const c=CUT.c;CUT.on=false;document.body.classList.remove('cut
   if(P){const r=P.t,D=r.dog.P;r.o.rotation.x=0;r.o.rotation.z=0;r.head.rotation.x=0;D.stand=0;D.rf[0]=D.rf[1]=D.rb[0]=D.rb[1]=0;D.tongue=0;D.tailUp=1;for(const k in (P.cprops||{}))P.cprops[k].visible=false}
   for(const o of c.hid)o.visible=true;for(const f of c.undo)f();c.done=true}
 function cutSkip(){const b=PX.busy;if(!b||!b.cs)return;b.t=Math.max(b.t,b.d-.42)}
-function cutCam(z,u){const c=CUT.c,m=c.def.cam||{},asp=stage.clientWidth/Math.max(1,stage.clientHeight),tall=asp<1;
+function cutCam(z,u){const c=CUT.c,m=c.def.cam||{},asp=SZ.w/Math.max(1,SZ.h),tall=asp<1;
   const h=PX.hot,td=h?Math.hypot(h.x-PX.x,h.z-PX.z):0,two=m.two&&h?1:m.mid&&h?.6:0,fx=Math.cos(PX.a),fz=-Math.sin(PX.a);
   const lf=two?td*.5*(m.two?1:.8):(m.lf==null?.14:m.lf)*z,gy=pgroundY(PX.x,PX.z),bx=PX.x-fx*c.off,bz=PX.z-fz*c.off;
   const az=PX.a+CUT.side*((m.az==null?1.1:m.az)*(tall&&!m.keep?.72:1)+(CUT.daz||0)+(m.orb==null?.3:m.orb)*(u-.5)),el=(m.el==null?.3:m.el)+(tall?.1:0)+(CUT.del||0);

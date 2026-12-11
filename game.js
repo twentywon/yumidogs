@@ -117,7 +117,8 @@ sun.position.copy(SUN_DIR).multiplyScalar(-7);scene.add(sun,sun.target);
 const spot=new THREE.SpotLight(0xffb873,0,3,.83,.75,2);spot.position.copy(LAMP);spot.target.position.set(LAMP.x,0,LAMP.z);
 spot.shadow.mapSize.set(1024,1024);spot.shadow.bias=-.0004;spot.shadow.radius=3;spot.shadow.camera.near=.05;scene.add(spot,spot.target);
 let FOVB=38;   // 46 at the race venue, so the stands and the sky fit above the pool
-function fit(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<1.2?Math.min(66,FOVB*Math.pow(1.2/cam.aspect,.6)):FOVB;cam.updateProjectionMatrix()}
+const SZ={w:0,h:0};   // the stage's size in CSS pixels, kept here by fit(): reading it back from the page mid-frame forces a layout
+function fit(){const w=stage.clientWidth,h=stage.clientHeight;SZ.w=w;SZ.h=h;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<1.2?Math.min(66,FOVB*Math.pow(1.2/cam.aspect,.6)):FOVB;cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(fit);ro.observe(stage);fit();
 
 /* ---------- graphics quality: measured on this device, three levels ---------- */
@@ -373,6 +374,9 @@ function need(){const n=jo(NM(),'이','가');
   if(S.clean<60)return `${n} 잘 지내요. 털이 조금 꾀죄죄해요. 목욕할 때가 됐어요.`;
   return `${n} 기분 좋은 하루를 보내고 있어요.`}
 function say(t){$('bub').textContent=t;T.sayT=2.2}
+const tog=(el,c,on)=>{if(el.classList.contains(c)!==on)el.classList.toggle(c,on)};
+// HUD writers that touch the page only when the value really changes (a rewrite of the same text still makes the browser redo the layout)
+const setT=(el,s)=>{s=''+s;if(el.textContent!==s)el.textContent=s},setA=(el,a,v)=>{v=''+v;if(el.getAttribute(a)!==v)el.setAttribute(a,v)},setW=(el,v)=>{if(el.style.width!==v)el.style.width=v};   // a class set only when it changes (setting it again still costs the page a style pass)
 function headPos(){const v=V();W.skull.getWorldPosition(v);return v}
 function puff(k,p,n,tex){for(let i=0;i<n;i++){if(P.length>90){const o=P.shift();o.s.parent.remove(o.s);o.s.material.dispose()}
   const c=k==='c',s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex||TEX[k],transparent:true,depthWrite:false}));const sc=(c?.008:k==='b'?.03:.045)*(.7+Math.random()*.6)*(FM.on&&!c?.55:1);s.scale.set(sc,sc,1);
@@ -822,7 +826,7 @@ function vList(){const N=S.voice.name,li=(b,e,how,p,done)=>`<li${done?' class="d
   const b=sec(0),a=sec(1);
   const h=`<p class="sub">배운 훈련 <b>${got}/${all}</b> · 부른 뒤 손으로 동작을 시켜요. 아직 모르는 동작은 거의 따라 하지 못하지만, 성공하면 훈련 버튼이 떠요. 누르고 그 동작에 붙일 말을 한 번 말해요. 이것을 여러 번 되풀이하면 그 뒤로는 말이나 손으로 언제든 해요. 친밀도가 높을수록 잘 따라 하고 빨리 배워요. 하는 방법은 배운 뒤에 여기에 적혀요.</p><ul class="reql">`+li(`이름 ${wq(esc(S.name))}`,vName()?'알아들어요':`${N.n}/${VN}`,vName()?'말하기를 누르고 이름을 부르면 다가와요.':'말하기를 누르고 이름을 여러 번 불러요.',N.n/VN,vName())+
     `</ul><h3 class="vh">초급 훈련 <small>지금 친밀도로는 ${vNeed('down')}번 되풀이하면 배워요</small></h3><ul class="reql">${b}</ul><h3 class="vh">고급 훈련 <small>${basicsDone()?`지금 친밀도로는 ${vNeed('dance')}번 되풀이하면 배워요`:'초급 훈련을 모두 배우면 열려요'}</small></h3><ul class="reql">${a}</ul>`;
-  $('bookt').textContent=`훈련 ${got}/${all}`;$('bookb').classList.toggle('all',got===all);
+  setT($('bookt'),`훈련 ${got}/${all}`);tog($('bookb'),'all',got===all);
   if(h!==vList.h){vList.h=h;$('vlist').innerHTML=h}}   // only when it changed: the list is redrawn with the rest of the HUD, and a button swapped mid-press would lose the press
 
 /* ---------- toys: pick one up when it is close, throw it, the turtle brings it back ---------- */
@@ -1179,11 +1183,38 @@ function approachPt(L){const p=TY.p,d=TOYS[TY.k],tg=TY.wet?null:topAt(p.x,p.z,p.
   return best}
 function mouthL(){return MR*size()}
 function dropFromMouth(){if(TY.st!=='mouth')return;TY.st='free';TY.p.copy(mouthPos());TY.v.set(0,.1,0);FT.st=''}
+// what lies straight under the dog in the room: the highest surface below 1 m that faces up (the ray down from 1 m that this replaces,
+// cast every frame through all 44 000 triangles of the furniture, cost more than the rest of the frame). The room never moves, so its
+// triangles are sorted once into 10 cm squares of floor and only the dog's square is searched.
+let SUNG=null;
+function sunGrid(){const ms=[W.room_floor,W.room_props].filter(Boolean),C=.1,v=new THREE.Vector3(),M=[];let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;
+  for(const m of ms){m.updateMatrixWorld(true);const g=m.geometry,pa=g.attributes.position,ua=g.attributes.uv,n=pa.count,P=new Float32Array(n*3),U=new Float32Array(n*2);
+    for(let i=0;i<n;i++){v.fromBufferAttribute(pa,i).applyMatrix4(m.matrixWorld);P[i*3]=v.x;P[i*3+1]=v.y;P[i*3+2]=v.z;if(ua){U[i*2]=ua.getX(i);U[i*2+1]=ua.getY(i)}
+      if(v.x<x0)x0=v.x;if(v.x>x1)x1=v.x;if(v.z<z0)z0=v.z;if(v.z>z1)z1=v.z}
+    const ix=g.index?g.index.array:null,nt=(ix?ix.length:n)/3,side=m.material.side,T=[];
+    for(let t=0;t<nt;t++){const a=ix?ix[t*3]:t*3,b=ix?ix[t*3+1]:t*3+1,c=ix?ix[t*3+2]:t*3+2;
+      // the ray only meets the front of a one-sided face: from above, that is a face whose winding turns it upwards
+      const ny=(P[b*3+2]-P[a*3+2])*(P[c*3]-P[a*3])-(P[b*3]-P[a*3])*(P[c*3+2]-P[a*3+2]);if(side===THREE.FrontSide?ny<=0:side===THREE.BackSide?ny>=0:ny===0)continue;T.push(a,b,c)}
+    M.push({m,P,U,T,uv:!!ua})}
+  const nx=Math.max(1,Math.ceil((x1-x0)/C)),nz=Math.max(1,Math.ceil((z1-z0)/C)),cnt=new Int32Array(nx*nz+1),cell=(x,z)=>[Math.min(nx-1,Math.max(0,Math.floor((x-x0)/C))),Math.min(nz-1,Math.max(0,Math.floor((z-z0)/C)))];
+  const span=(o,t,f)=>{const P=o.P,a=o.T[t],b=o.T[t+1],c=o.T[t+2];const [i0,j0]=cell(Math.min(P[a*3],P[b*3],P[c*3]),Math.min(P[a*3+2],P[b*3+2],P[c*3+2])),[i1,j1]=cell(Math.max(P[a*3],P[b*3],P[c*3]),Math.max(P[a*3+2],P[b*3+2],P[c*3+2]));
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)f(j*nx+i)};
+  M.forEach(o=>{for(let t=0;t<o.T.length;t+=3)span(o,t,k=>cnt[k+1]++)});for(let k=0;k<nx*nz;k++)cnt[k+1]+=cnt[k];
+  const fill=cnt.slice(),L=new Int32Array(cnt[nx*nz]*2);M.forEach((o,mi)=>{for(let t=0;t<o.T.length;t+=3)span(o,t,k=>{const q=fill[k]++;L[q*2]=mi;L[q*2+1]=t})});
+  return {ms,M,x0,z0,x1,z1,C,nx,nz,cnt,L}}
+function sunHit(x,z){if(!SUNG||SUNG.ms[0]!==W.room_floor||SUNG.ms[SUNG.ms.length-1]!==W.room_props)SUNG=sunGrid();const G=SUNG;
+  if(x<G.x0||x>G.x1||z<G.z0||z>G.z1)return null;const i=Math.min(G.nx-1,Math.floor((x-G.x0)/G.C)),j=Math.min(G.nz-1,Math.floor((z-G.z0)/G.C)),k=j*G.nx+i;
+  let best=null,by=-Infinity;
+  for(let q=G.cnt[k];q<G.cnt[k+1];q++){const o=G.M[G.L[q*2]],t=G.L[q*2+1],P=o.P,a=o.T[t],b=o.T[t+1],c=o.T[t+2];
+    const ax=P[a*3],az=P[a*3+2],bx=P[b*3],bz=P[b*3+2],cx=P[c*3],cz=P[c*3+2],d=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);if(d===0)continue;
+    const l1=((bz-cz)*(x-cx)+(cx-bx)*(z-cz))/d,l2=((cz-az)*(x-cx)+(ax-cx)*(z-cz))/d,l3=1-l1-l2;if(l1<0||l2<0||l3<0)continue;
+    const y=l1*P[a*3+1]+l2*P[b*3+1]+l3*P[c*3+1];if(y>1||y<=by)continue;by=y;
+    best=o.uv?{o:o.m,u:l1*o.U[a*2]+l2*o.U[b*2]+l3*o.U[c*2],v:l1*o.U[a*2+1]+l2*o.U[b*2+1]+l3*o.U[c*2+1]}:{o:o.m,u:null,v:null}}
+  return best}
 function sampleSun(){
-  const ray=W.ray;ray.set(new THREE.Vector3(T.x,1,T.z),new THREE.Vector3(0,-1,0));
-  const h=ray.intersectObjects([W.room_floor,W.room_props].filter(Boolean),false)[0];
-  if(!h||!h.uv)return 0;const px=sunPix[h.object===W.room_floor?'room_floor':'room_props'];if(!px)return 0;
-  const i=Math.min(px.w-1,Math.max(0,Math.floor(h.uv.x*px.w))),j=Math.min(px.h-1,Math.max(0,Math.floor(h.uv.y*px.h))),k=(j*px.w+i)*4;
+  const h=sunHit(T.x,T.z);
+  if(!h||h.u===null)return 0;const px=sunPix[h.o===W.room_floor?'room_floor':'room_props'];if(!px)return 0;
+  const i=Math.min(px.w-1,Math.max(0,Math.floor(h.u*px.w))),j=Math.min(px.h-1,Math.max(0,Math.floor(h.v*px.h))),k=(j*px.w+i)*4;
   return Math.pow(px.d[k+1]/255,2.2)*LM_SCALE}
 
 function step(dt){
@@ -1355,18 +1386,18 @@ function draw(dt){
   if(ZM!==1){tmp.subVectors(camPos,camLook).divideScalar(ZM);camPos.copy(camLook).add(tmp);camPos.x=Math.max(-2.25,Math.min(2.25,camPos.x));camPos.y=Math.max(.06,Math.min(2.4,camPos.y));camPos.z=Math.max(-1.9,Math.min(2.02,camPos.z))}
   panStep(dt);cam.position.lerp(tmp.set(camPos.x+PAN.x,camPos.y,camPos.z+PAN.z),Math.min(1,dt*(look?9:3.5)));cam.lookAt(tmp.set(camLook.x+PAN.x,camLook.y,camLook.z+PAN.z));
   stepBrush(dt);ren.render(scene,cam);
-  const b=$('bub');if(T.sayT>0){const p=headPos();p.y+=.1*z;p.project(cam);let bx=(p.x+1)/2*stage.clientWidth,by=(1-p.y)/2*stage.clientHeight;if(by<64){const sw=stage.clientWidth,o=Math.min(sw*.26,150);bx+=bx+o<sw-70?o:-o;by+=34}b.style.left=bx.toFixed(0)+'px';b.style.top=Math.max(64,by).toFixed(0)+'px';b.classList.add('on')}else b.classList.remove('on');
-  const hd=$('hand');if(T.handFood){const p=T.handFood.m.position.clone().project(cam);hd.style.left=((p.x+1)/2*stage.clientWidth).toFixed(0)+'px';hd.style.top=((1-p.y)/2*stage.clientHeight+6).toFixed(0)+'px';hd.removeAttribute('hidden')}else if(!drag)hd.setAttribute('hidden','');
+  const b=$('bub');if(T.sayT>0){const p=headPos();p.y+=.1*z;p.project(cam);let bx=(p.x+1)/2*SZ.w,by=(1-p.y)/2*SZ.h;if(by<64){const sw=SZ.w,o=Math.min(sw*.26,150);bx+=bx+o<sw-70?o:-o;by+=34}b.style.left=bx.toFixed(0)+'px';b.style.top=Math.max(64,by).toFixed(0)+'px';tog(b,'on',true)}else tog(b,'on',false);
+  const hd=$('hand');if(T.handFood){const p=T.handFood.m.position.clone().project(cam);hd.style.left=((p.x+1)/2*SZ.w).toFixed(0)+'px';hd.style.top=((1-p.y)/2*SZ.h+6).toFixed(0)+'px';if(hd.hidden)hd.hidden=false}else if(!drag&&!hd.hidden)hd.hidden=true;
 }
 
 /* ---------- HUD ---------- */
 function ui(){tutTick();
-  for(const[k]of ST){const v=Math.round(S[k]);$('v-'+k).textContent=v;$('b-'+k).style.width=v+'%';const gg=$('hg-'+k);if(gg){gg.style.setProperty('--v',v);gg.classList.toggle('low',k!=='bond'&&v<25)}}
-  $('coin').textContent=S.coins;$('nmt').textContent=S.name||'이름 없음';$('snm').textContent=NM();$('needt').textContent=need();{const g=bondDay().g;$('bondt').textContent=`오늘 오른 친밀도 ${g.toFixed(1)} / ${BDAY} · 친밀도는 하루에 ${BDAY}까지만 올라요. 쓰다듬기·간식·산책·놀이·목욕·훈련처럼 여러 가지로 함께하면 고르게 올라요.`}
-  $('day').textContent=(Math.floor((now()-S.born)/864e5)+1)+'일째';$('len').textContent=(size()*3.4).toFixed(1)+'kg';$('wins').textContent=S.wins+'회';$('plays').textContent=S.plays+'번';$('walks').textContent=S.walks+'번';
-  for(const k in FOODS)$('c-'+k).textContent=S.food[k];
-  $('sndb').setAttribute('aria-pressed',S.snd);
-  $('trick').textContent=(vName()?`말하기 버튼을 누르고 이름을 부르면 ${jo(NM(),'이','가')} 화면 앞으로 다가와요. 다가오면 손으로 동작을 시켜요. 처음엔 잘 따라 하지 못하지만, 성공하면 훈련 버튼이 뜨고, 누른 뒤 붙일 말을 한 번 말해요. 동작은 훈련 수첩에 있어요.`:`말하기 버튼을 누르고 이름을 불러 주세요. ${VN}번 부르면 ${jo(NM(),'이','가')} 자기 이름을 알아들어요.`)+(S.bond>=30?' 손에 든 도구가 없을 때 바닥을 누르면 그쪽으로 와요.':' 친밀도가 30이 되면 바닥을 눌러 원하는 곳으로 부를 수도 있어요.');vList();
+  for(const[k]of ST){const v=Math.round(S[k]);setT($('v-'+k),v);setW($('b-'+k),v+'%');const gg=$('hg-'+k);if(gg){if(gg.style.getPropertyValue('--v')!==''+v)gg.style.setProperty('--v',v);tog(gg,'low',k!=='bond'&&v<25)}}
+  setT($('coin'),S.coins);setT($('nmt'),S.name||'이름 없음');setT($('snm'),NM());setT($('needt'),need());{const g=bondDay().g;setT($('bondt'),`오늘 오른 친밀도 ${g.toFixed(1)} / ${BDAY} · 친밀도는 하루에 ${BDAY}까지만 올라요. 쓰다듬기·간식·산책·놀이·목욕·훈련처럼 여러 가지로 함께하면 고르게 올라요.`)}
+  setT($('day'),(Math.floor((now()-S.born)/864e5)+1)+'일째');setT($('len'),(size()*3.4).toFixed(1)+'kg');setT($('wins'),S.wins+'회');setT($('plays'),S.plays+'번');setT($('walks'),S.walks+'번');
+  for(const k in FOODS)setT($('c-'+k),S.food[k]);
+  setA($('sndb'),'aria-pressed',S.snd);
+  setT($('trick'),(vName()?`말하기 버튼을 누르고 이름을 부르면 ${jo(NM(),'이','가')} 화면 앞으로 다가와요. 다가오면 손으로 동작을 시켜요. 처음엔 잘 따라 하지 못하지만, 성공하면 훈련 버튼이 뜨고, 누른 뒤 붙일 말을 한 번 말해요. 동작은 훈련 수첩에 있어요.`:`말하기 버튼을 누르고 이름을 불러 주세요. ${VN}번 부르면 ${jo(NM(),'이','가')} 자기 이름을 알아들어요.`)+(S.bond>=30?' 손에 든 도구가 없을 때 바닥을 누르면 그쪽으로 와요.':' 친밀도가 30이 되면 바닥을 눌러 원하는 곳으로 부를 수도 있어요.'));vList();
 }
 // a tray on the same bottom row as the buttons (wide, short screens) slides into the free space between them and the date
 function trayFit(){const sd=$('side');if(sd&&sd.offsetWidth)document.body.style.setProperty('--sw',sd.offsetWidth+'px')}
@@ -1378,7 +1409,7 @@ function closeFan(){$('fan').hidden=true;$('menu').setAttribute('aria-expanded',
 function setMode(m,quiet){mode=m;T.brTip=0;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));document.body.className='mode-'+m;listShow(m==='feed'||m==='play');closeFan();trayFit();if(m==='brush')endFace(false);
   if(m!=='play'){if(TY.st==='held'){TY.st='free';TY.v.set(0,0,0);handAt(0,0,false)}dropFromMouth();FT.st=''}
   if(m==='play'&&ready){endFace(false);PL.x=Math.max(-1.2,Math.min(1.2,T.x));FT.st='';FT.cool=0;if(!TY.g)spawnToy('ball')}if(!quiet){const tk=FM.on&&m==='feed'?'hand':m;if(!S.tip[tk]){S.tip[tk]=1;note(tk==='hand'?'화면을 누르면 손에 든 먹이를 입 앞에 내밀어요.':HINT[m])}}}
-function clock(){const d=new Date(),h=d.getHours();$('ampm').textContent=h<12?'오전':'오후';$('time').textContent=`${(h%12)||12}:${String(d.getMinutes()).padStart(2,'0')}`;$('tod').setAttribute('href',dnNow()>.5?'#i-sun':'#i-moon');$('date').textContent=$('date2').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}`}
+function clock(){const d=new Date(),h=d.getHours();setT($('ampm'),h<12?'오전':'오후');setT($('time'),`${(h%12)||12}:${String(d.getMinutes()).padStart(2,'0')}`);setA($('tod'),'href',dnNow()>.5?'#i-sun':'#i-moon');{const t=`${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}`;setT($('date'),t);setT($('date2'),t)}}
 function setFood(k){sel=k;document.querySelectorAll('[data-food]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.food===k))}
 function show(id){closeFan();$('ov-'+id).classList.add('on')}
 function closeAll(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'))}
@@ -1774,8 +1805,8 @@ function reqHit(k,n=1){if(!S||!S.req||!Array.isArray(S.req.list))return;let hit=
       // the action that finished it may post its own note right after this: let that one be read first
       const n0=noteN,tell=()=>{note(msg);say('고마워요!');SND.coin()};setTimeout(()=>{if(noteN!==n0)setTimeout(tell,2200);else tell()},0)}}
   if(hit)reqUI()}
-function reqUI(){if(!S||!S.req)return;const L=S.req.list,d=L.filter(q=>q.done).length;$('reqt').textContent=`부탁 ${d}/${L.length}`;
-  $('reqb').classList.toggle('all',d===L.length);$('reqb').setAttribute('aria-label',`오늘의 부탁, ${L.length}개 중 ${d}개 들어줌`);
+function reqUI(){if(!S||!S.req)return;const L=S.req.list,d=L.filter(q=>q.done).length;setT($('reqt'),`부탁 ${d}/${L.length}`);
+  tog($('reqb'),'all',d===L.length);setA($('reqb'),'aria-label',`오늘의 부탁, ${L.length}개 중 ${d}개 들어줌`);
   if($('ov-req').classList.contains('on'))reqList()}
 function reqList(){const L=S.req.list,left=L.filter(q=>!q.done).length;
   $('reqs').textContent=left?`${jo(NM(),'이','가')} 오늘 이런 걸 하고 싶대요.`:`오늘 부탁을 다 들어줬어요. ${jo(NM(),'이','가')} 아주 기뻐해요!`;
@@ -2392,7 +2423,7 @@ function hudWalk(){const m=WK.marks[WK.mi+1],e=WK.enc;let t;
   if(WK.phase==='visit'){const id=WK.marks[WK.mi].id;t=`${VSTOP[id].n}에 왔어요`}
   else if((WK.phase==='meet'||WK.phase==='approach')&&e){t=`${jo(WENC[e.k].n,'을','를')} 만났어요`}
   else if(m){const d=Math.max(0,WK.cum[m.i]-WK.s);t=`${m.id==='home'&&WK.mi+1===WK.marks.length-1?'우리 집으로':VSTOP[m.id].n+'까지'} ${Math.ceil(d)}m`}else t='산책 끝!';
-  $('wnext').textContent=t;{const n=WK.gain.coins||0;$('wcoins').textContent=n<0?'−'+(-n):'+'+n}$('wprog').style.width=(Math.min(1,WK.s/Math.max(1,WK.len))*100).toFixed(1)+'%'}
+  setT($('wnext'),t);{const n=WK.gain.coins||0;setT($('wcoins'),n<0?'−'+(-n):'+'+n)}setW($('wprog'),(Math.min(1,WK.s/Math.max(1,WK.len))*100).toFixed(1)+'%')}
 
 /* --- things to do where the walk stops: at each place on the course, and at little surprises by the road --- */
 const WACT={
@@ -2726,8 +2757,9 @@ function drawWalk(dt){if(!VW)return;(VW.scene.userData.focus||(VW.scene.userData
   for(const g of VW.tags){const d=Math.hypot(g.x-WK.x,g.z-WK.z);g.sp.material.opacity=Math.max(0,Math.min(1,(34-d)/10));g.sp.visible=d<34}
   VW.sky.position.copy(cam.position);camAim(dt,false);vlifeDraw();
   ren.render(VW.scene,cam);
-  const b=$('bub');if(T.sayT>0){const p=V();t.skull.getWorldPosition(p);p.y+=.12*z;p.project(cam);b.style.left=((p.x+1)/2*stage.clientWidth).toFixed(0)+'px';b.style.top=Math.max(70,(1-p.y)/2*stage.clientHeight).toFixed(0)+'px';b.classList.add('on')}else b.classList.remove('on');
-  const mv_=$('minisvg'),R=19;mv_.setAttribute('viewBox',`${f2(WK.x-R)} ${f2(WK.z-R)} ${R*2} ${R*2}`);const mt=$('mnt');if(mt)mt.setAttribute('transform',`translate(${f2(WK.x)} ${f2(WK.z)}) rotate(${(-WK.a*180/Math.PI).toFixed(0)})`)}
+  const b=$('bub');if(T.sayT>0){const p=V();t.skull.getWorldPosition(p);p.y+=.12*z;p.project(cam);b.style.left=((p.x+1)/2*SZ.w).toFixed(0)+'px';b.style.top=Math.max(70,(1-p.y)/2*SZ.h).toFixed(0)+'px';tog(b,'on',true)}else tog(b,'on',false);
+  const mv_=$('minisvg'),R=19,vb=`${f2(WK.x-R)} ${f2(WK.z-R)} ${R*2} ${R*2}`,tf=`translate(${f2(WK.x)} ${f2(WK.z)}) rotate(${(-WK.a*180/Math.PI).toFixed(0)})`;
+  if(WK.mvb!==vb){WK.mvb=vb;mv_.setAttribute('viewBox',vb)}const mt=$('mnt');if(mt&&mt.getAttribute('transform')!==tf)mt.setAttribute('transform',tf)}
 function finishWalk(done){if(!WK.on||WK.phase==='over')return;WK.phase='over';WK.act=null;closeAct();const m=WK.walked;
   const g={bond:Math.min(1.2,.3+m/300),hunger:-Math.min(10,m/30),clean:-Math.min(8,m/45)};gainAdd(g);
   S.walks=(+S.walks||0)+1;S.walkM=(+S.walkM||0)+Math.round(m);
@@ -2750,7 +2782,7 @@ cv.addEventListener('pointercancel',e=>{if(WK.on||pxOn()){e.stopImmediatePropaga
 // place maps: see the 'places' section further down
 const pxOn=()=>PX.on,pxHas=id=>!!PLD[id];
 $('walkb').addEventListener('click',openWalk);
-function runBtn(){const b=$('wfast'),can=S.hunger>RUNMIN;b.setAttribute('aria-pressed',WK.fast);b.classList.toggle('no',!can&&!WK.fast);b.title=can?'':'배고픔이 3분의 1보다 많이 차 있어야 뛸 수 있어요'}
+function runBtn(){const b=$('wfast'),can=S.hunger>RUNMIN;setA(b,'aria-pressed',WK.fast);tog(b,'no',!can&&!WK.fast);setA(b,'title',can?'':'배고픔이 3분의 1보다 많이 차 있어야 뛸 수 있어요')}
 $('wfast').addEventListener('click',()=>{if(!WK.fast&&S.hunger<=RUNMIN){SND.hide();say('배고파요…');note(`${jo(NM(),'이','가')} 배가 고파서 뛸 수 없어요. 배고픔을 3분의 1보다 많이 채워 주세요.`);runBtn();return}
   WK.fast=!WK.fast;runBtn();hush(WK.fast?`${jo(NM(),'이','가')} 신나게 뛰어요!`:'다시 걸어서 가요.')});
 $('wquit').addEventListener('click',goHome);
@@ -2780,7 +2812,7 @@ cv.addEventListener('pointerdown',e=>{if(!ready)return;e.preventDefault();SND.wa
    a quick push up, down or sideways, a front paw lifted, two taps on the shell, a circle drawn on it, the head shaken left and right;
    and from a held pose: one more push down, a circle, a flick, a shake up and down */
 const gestOK=()=>FM.on&&FM.arr&&mode!=='brush'&&!T.handFood;
-const gMin=()=>Math.max(44,Math.min(stage.clientWidth,stage.clientHeight)*.085);
+const gMin=()=>Math.max(44,Math.min(SZ.w,SZ.h)*.085);
 const GBOX=new THREE.Box3(),GV=new THREE.Vector3();
 function pawAt(x,y){if(T.pose==='hide'||T.pose==='flip'||T.trick)return -1;const r=cv.getBoundingClientRect(),R=Math.max(26,Math.min(r.width,r.height)*.055);let best=-1,bd=R;
   for(const j of [0,1]){const l=W.dog.hitPaw[j];if(!l)continue;l.getWorldPosition(GV).project(cam);const d=Math.hypot(r.left+(GV.x+1)/2*r.width-x,r.top+(1-GV.y)/2*r.height-y);if(d<bd){bd=d;best=j}}return best}
@@ -2813,7 +2845,7 @@ function gesture(g,e){if(g.done)return true;if(!gestOK())return false;const now_
 const PAN={x:0,z:0,t:-1e9};let look=null;
 function lookStart(e,tap){if(FM.on){tap(e);return}look={id:e.pointerId,x:e.clientX,y:e.clientY,m:0,moved:false,tap}}
 function panBy(dx,dy){const fx=camLook.x+PAN.x-cam.position.x,fz=camLook.z+PAN.z-cam.position.z,fl=Math.hypot(fx,fz)||1,ux=fx/fl,uz=fz/fl,d=cam.position.distanceTo(camLook),
-    k=d*2*Math.tan(cam.fov*Math.PI/360)/Math.max(1,stage.clientHeight),down=Math.max(.35,(cam.position.y-camLook.y)/d);
+    k=d*2*Math.tan(cam.fov*Math.PI/360)/Math.max(1,SZ.h),down=Math.max(.35,(cam.position.y-camLook.y)/d);
   PAN.x+=(uz*dx+ux*dy/down)*k;PAN.z+=(-ux*dx+uz*dy/down)*k;PAN.t=performance.now();panClamp()}
 function panClamp(){PAN.x=Math.max(-2.1-camLook.x,Math.min(2.1-camLook.x,PAN.x));PAN.z=Math.max(-2.0-camLook.z,Math.min(1.1-camLook.z,PAN.z));
   PAN.x=Math.max(-2.25-camPos.x,Math.min(2.25-camPos.x,PAN.x));PAN.z=Math.max(-1.9-camPos.z,Math.min(2.02-camPos.z,PAN.z))}
@@ -3072,9 +3104,9 @@ function drawBath(dt){const B=BT,b=B.S,t=b.t,z=size(),D=t.dog.P;t.o.scale.setSca
   b.sh.updateMatrixWorld();_bv.set(.018+.95*.14,.02+.315*.14,0);b.sh.localToWorld(_bv);if(_bv.distanceToSquared(b.hoseP)>1e-6){b.hoseP.copy(_bv);const a=b.hoseA,mid=_bw.copy(a).add(_bv).multiplyScalar(.5);mid.y=Math.max(.2,Math.min(a.y,_bv.y)-.12-.25*Math.max(0,.6-a.distanceTo(_bv)));mid.z+=.1;
     b.hose.geometry.dispose();b.hose.geometry=new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a.clone(),mid.clone(),_bv.clone()),18,.0075,6,false)}
   // camera: the whole tub, whatever the shape of the screen
-  const asp=stage.clientWidth/Math.max(1,stage.clientHeight),th=Math.tan(cam.fov*Math.PI/360),dist=Math.max(.33/th,.46/(th*asp))*1.04,yaw=.3,pit=.36;
+  const asp=SZ.w/Math.max(1,SZ.h),th=Math.tan(cam.fov*Math.PI/360),dist=Math.max(.33/th,.46/(th*asp))*1.04,yaw=.3,pit=.36;
   cam.position.set(.02+Math.sin(yaw)*Math.cos(pit)*dist,.25+Math.sin(pit)*dist,Math.cos(yaw)*Math.cos(pit)*dist);cam.lookAt(.02,.25,0);
-  const bb=$('bub');if(T.sayT>0){const p=_bv;t.skull.getWorldPosition(p);p.y+=.12*z;p.project(cam);bb.style.left=((p.x+1)/2*stage.clientWidth).toFixed(0)+'px';bb.style.top=Math.max(70,(1-p.y)/2*stage.clientHeight).toFixed(0)+'px';bb.classList.add('on')}else bb.classList.remove('on');
+  const bb=$('bub');if(T.sayT>0){const p=_bv;t.skull.getWorldPosition(p);p.y+=.12*z;p.project(cam);bb.style.left=((p.x+1)/2*SZ.w).toFixed(0)+'px';bb.style.top=Math.max(70,(1-p.y)/2*SZ.h).toFixed(0)+'px';tog(bb,'on',true)}else tog(bb,'on',false);
   ren.render(b.scene,cam)}
 cv.addEventListener('pointerdown',e=>{if(!BT.on)return;e.stopImmediatePropagation();e.preventDefault();SND.wake();if(PT.size>1||BT.busy){BT.dn=false;return}try{cv.setPointerCapture(e.pointerId)}catch(_){}BT.dn=true;BT.id=e.pointerId;BT.px=e.clientX;BT.py=e.clientY;BT.mv=0},true);
 cv.addEventListener('pointermove',e=>{if(!BT.on)return;e.stopImmediatePropagation();if(!BT.dn||e.pointerId!==BT.id)return;BT.mv+=Math.hypot(e.clientX-BT.px,e.clientY-BT.py);BT.px=e.clientX;BT.py=e.clientY},true);
@@ -3568,7 +3600,7 @@ function drawPlace(dt,snap){const P=PX.P,D=P.D,t=P.t,z=size(),b=PX.busy;
   if(CUT.on&&!(b&&b.cs))cutEnd();if(b&&b.cs)cutPose(P,dt||0);
   // camera: behind and above, turned by dragging (inside rooms only a little)
   const yl=D.yawLim==null?Math.PI:D.yawLim;PX.yaw=Math.max(-yl,Math.min(yl,PX.yaw));
-  const yaw=(D.yaw||0)+PX.yaw,asp=stage.clientWidth/Math.max(1,stage.clientHeight),wide=asp>=1,pit0=(D.pitch||.8)-(wide?.12:0),dist0=(D.dist||2.2)*(wide?1.45:1+(1-asp)*.8)/Math.max(.6,Math.min(2.2,ZM));
+  const yaw=(D.yaw||0)+PX.yaw,asp=SZ.w/Math.max(1,SZ.h),wide=asp>=1,pit0=(D.pitch||.8)-(wide?.12:0),dist0=(D.dist||2.2)*(wide?1.45:1+(1-asp)*.8)/Math.max(.6,Math.min(2.2,ZM));
   // arriving: first a wide look at the whole place, then down to the turtle (moving or tapping ends it early)
   if(PX.iw>0&&(PX.t>1.2||PX.v>.05||b||PX.go||!$('pact').hidden))PX.iw=Math.max(0,PX.iw-(dt||.016)/1.4);
   const iw=PX.iw*PX.iw*(3-2*PX.iw),inn=D.yawLim!=null,pit=pit0-(inn?.16:.3)*iw,dist=dist0*(1+(inn?.4:.7)*iw);
@@ -3583,13 +3615,13 @@ function drawPlace(dt,snap){const P=PX.P,D=P.D,t=P.t,z=size(),b=PX.busy;
   if(CUT.k>0&&CUT.c){if(CUT.on&&b){CUT.c.ly=b.y?b.y(b):0;cutCam(z,b.t/b.d)}const e=CUT.k*CUT.k*(3-2*CUT.k);cam.position.copy(PX.cn).lerp(CUT.cc,e);cam.lookAt(CUT.v3.copy(PX.look).lerp(CUT.cl,e))}
   else{cam.position.copy(PX.cn);cam.lookAt(PX.look)}
   const dT=cam.position.distanceTo(t.o.position);for(const p of P.prox)if(!p.fix){p.m.position.x=p.h.x;p.m.position.z=p.h.z}
-  const vw_=stage.clientWidth,vh_=Math.max(1,stage.clientHeight),tpx=vw_<600?25:30,tk=tpx/vh_*2*Math.tan(cam.fov*Math.PI/360);
+  const vw_=SZ.w,vh_=Math.max(1,SZ.h),tpx=vw_<600?25:30,tk=tpx/vh_*2*Math.tan(cam.fov*Math.PI/360);
   for(const g of P.tags){const d=Math.hypot(g.h.x-PX.x,g.h.z-PX.z),dc=cam.position.distanceTo(g.sp.position);g.sp.visible=g.h.on!==false&&!g.h.tagOff;g.sp.position.x=g.h.x;g.sp.position.z=g.h.z;
     const hh=tk*dc;g.sp.scale.set(hh*4,hh,1);
     const q=_tq.copy(g.sp.position);q.y+=.1;q.project(cam);const ex=Math.min(q.x+1,1-q.x)/2*vw_;
     g.sp.material.opacity=PX.hot===g.h&&!$('pact').hidden?0:Math.max(0,Math.min(1,(2.8-d)/.8))*Math.max(0,Math.min(1,(dc-dT+.35)/.35))*Math.max(0,Math.min(1,(.84-q.y)/.1))*Math.max(0,Math.min(1,(ex-tpx*1.5)/(tpx*.7)))*.95*(1-CUT.k)}
   (P.scene.userData.focus||(P.scene.userData.focus=V())).set(PX.x,gy+.14,PX.z);PLANTS.U.time.value=tm;if(P.draw)P.draw(dt||0);if(P.live)for(const f of P.live)f(dt||0);if(P.flies)pfliesDraw(P);{const sw=P.scene.userData.sway;if(sw)for(const w of sw){w.o.rotation.z=Math.sin(tm*1.1+w.ph)*.035*w.k;w.o.rotation.x=Math.sin(tm*.8+w.ph*1.7)*.025*w.k}}
-  const bb=$('bub');if(T.sayT>0){const p=V();t.skull.getWorldPosition(p);p.y+=.12*z;p.project(cam);bb.style.left=((p.x+1)/2*stage.clientWidth).toFixed(0)+'px';bb.style.top=Math.max(70,(1-p.y)/2*stage.clientHeight).toFixed(0)+'px';bb.classList.add('on')}else bb.classList.remove('on');
+  const bb=$('bub');if(T.sayT>0){const p=V();t.skull.getWorldPosition(p);p.y+=.12*z;p.project(cam);bb.style.left=((p.x+1)/2*SZ.w).toFixed(0)+'px';bb.style.top=Math.max(70,(1-p.y)/2*SZ.h).toFixed(0)+'px';tog(bb,'on',true)}else tog(bb,'on',false);
   ren.render(P.scene,cam)}
 
 /* ======================= cutscenes: when the dog does something at a place, the camera moves in and the dog acts it out with the things it uses ======================= */
@@ -3702,7 +3734,7 @@ function cutEnd(){const c=CUT.c;CUT.on=false;document.body.classList.remove('cut
   if(P){const r=P.t,D=r.dog.P;r.o.rotation.x=0;r.o.rotation.z=0;r.head.rotation.x=0;D.stand=0;D.rf[0]=D.rf[1]=D.rb[0]=D.rb[1]=0;D.tongue=0;D.tailUp=1;for(const k in (P.cprops||{}))P.cprops[k].visible=false}
   for(const o of c.hid)o.visible=true;for(const f of c.undo)f();c.done=true}
 function cutSkip(){const b=PX.busy;if(!b||!b.cs)return;b.t=Math.max(b.t,b.d-.42)}
-function cutCam(z,u){const c=CUT.c,m=c.def.cam||{},asp=stage.clientWidth/Math.max(1,stage.clientHeight),tall=asp<1;
+function cutCam(z,u){const c=CUT.c,m=c.def.cam||{},asp=SZ.w/Math.max(1,SZ.h),tall=asp<1;
   const h=PX.hot,td=h?Math.hypot(h.x-PX.x,h.z-PX.z):0,two=m.two&&h?1:m.mid&&h?.6:0,fx=Math.cos(PX.a),fz=-Math.sin(PX.a);
   const lf=two?td*.5*(m.two?1:.8):(m.lf==null?.14:m.lf)*z,gy=pgroundY(PX.x,PX.z),bx=PX.x-fx*c.off,bz=PX.z-fz*c.off;
   const az=PX.a+CUT.side*((m.az==null?1.1:m.az)*(tall&&!m.keep?.72:1)+(CUT.daz||0)+(m.orb==null?.3:m.orb)*(u-.5)),el=(m.el==null?.3:m.el)+(tall?.1:0)+(CUT.del||0);
