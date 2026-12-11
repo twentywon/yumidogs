@@ -365,6 +365,8 @@ body.bathing .toast{top:calc(max(12px,env(safe-area-inset-top,0px)) + 104px)}
 /* everything but talking lives in the column on the right; the bottom keeps one round talk button. On a low, wide screen the column folds into two */
 .sb.all{background:rgba(124,201,90,.3)}.sb[aria-expanded=true]{background:var(--hi);color:var(--ink)}
 @media(max-height:480px){.side{display:grid;grid-template-columns:auto auto}}
+/* on that low, wide screen the talk bar and its buttons sit in the space left of the column, not under it */
+@media(max-height:480px) and (orientation:landscape){.hvoice{position:relative;left:calc(-.5*var(--sw,200px) - 8px);max-width:calc(100vw - var(--sw,200px) - 44px)}}
 .dock{padding:0;border:0;border-radius:50%;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 .callb{width:68px;height:68px;border-radius:50%;background:var(--glass);-webkit-backdrop-filter:blur(12px) saturate(1.25);backdrop-filter:blur(12px) saturate(1.25);border:1px solid var(--edge);box-shadow:var(--lift);font-size:12px}
 .callb:hover{background:var(--glass2)}.callb[aria-pressed=true]{background:var(--leaf);border-color:transparent}
@@ -377,6 +379,7 @@ body:not(.walking):not(.racing) .toast.on{transform:none}
 body:not(.walking):not(.racing):not(:has(#tchip:not([hidden]))) .toast{top:72px}
 @media(orientation:landscape){body.listing:not(.walking):not(.racing) .toast{max-width:calc(100% - var(--sw,108px) - var(--lw,160px) - 46px)}}
 @media(orientation:portrait){body.listing:not(.walking):not(.racing) .toast{top:254px}}
+body.listing .tchip{max-width:calc(100% - var(--sw,108px) - var(--lw,160px) - 40px)}
 @media(max-width:430px){.hg b{width:14px}.hgs{gap:2px}}
 @media(max-width:380px){.hg b{width:11px}.hg svg{width:11px;height:11px}.hav{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){.hg.low b{animation:none}.hg u{transition:none}}

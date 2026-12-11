@@ -531,7 +531,7 @@ function pourStep(dt){const P=POUR,t=(P.t+=dt),bag=P.bag,e=x=>x*x*(3-2*x),c=(a,b
     T.joy=1;say(S.hunger<96?'밥이다!':'배불러요');save()}}
 
 /* ---------- food ---------- */
-function bite(f){const d=FOODS[f.t],k=f.bowl?d.count/BOWLN:1;f.bite++;if(f.bite===1)reqHit('eat_'+f.t);tutEvent('eat');S.hunger=cl(S.hunger+d.fill*k);S.mood=cl(S.mood+d.mood*k);S.bond=cl(S.bond+.3*k);T.chomp=f.bowl?0:.45;T.lunge=f.bowl?0:.3;T.busy=.6;
+function bite(f){const d=FOODS[f.t],k=f.bowl?d.count/BOWLN:1;f.bite++;if(f.bite===1)reqHit('eat_'+f.t);tutEvent('eat');S.hunger=cl(S.hunger+d.fill*k);S.mood=cl(S.mood+d.mood*k);S.bond=cl(S.bond+.3*k);T.chomp=f.bowl?0:.45;T.lunge=f.bowl?0:.3;T.busy=f.bowl?0:.6;
   puff('c',f.bowl?BOWLV:f.m.position,f.bowl?2:4,ctex(d.crumb));SND.chomp();
   if(f.bowl){S.bowl=Math.max(0,S.bowl-1);bowlShow();if(S.bowl<=0){F.splice(F.indexOf(f),1);T.lickT=1.5;T.eatT=0;T.eatW=0;T.busy=1.7}save();return}
   if(f.bite>=d.bites){F.splice(F.indexOf(f),1);kill(f.m);if(f.t!=='pellet'||Math.random()<.35){puff('h',headPos(),1);say(d.say)}}
@@ -846,7 +846,8 @@ const UIR={t:-9,r:[],c:null},uiV=new THREE.Vector3();
 function uiHit(x,z){if(tm-UIR.t>1||tm<UIR.t){UIR.t=tm;UIR.c=cv.getBoundingClientRect();UIR.r=['callb','side'].map(i=>$(i).getBoundingClientRect()).filter(q=>q.width>0)}
   const c=UIR.c;uiV.set(x,.03,z).project(cam);if(uiV.z>1)return true;const sx=c.left+(uiV.x+1)/2*c.width,sy=c.top+(1-uiV.y)/2*c.height;
   return sx<c.left+18||sx>c.right-18||sy>c.bottom-12||UIR.r.some(q=>sx>q.left-16&&sx<q.right+16&&sy>q.top-16&&sy<q.bottom+16)}
-function dropPt(){const x=Math.max(-1.7,Math.min(1.8,PL.x)),z=Math.min(.8,PL.z-.62);
+const dropBase=()=>({x:Math.max(-1.7,Math.min(1.8,PL.x)),z:Math.min(.8,PL.z-.62)});
+function dropPt(){const {x,z}=dropBase();
   for(const [dx,dz] of [[0,0],[0,-.14],[-.3,-.06],[.3,-.06],[-.42,-.2],[.42,-.2]])if(!uiHit(x+dx,z+dz+.06))return{x:x+dx,z:z+dz};return{x,z}}
 function mouthPos(){const z=size();W.turtle.position.set(T.x,T.y,T.z);W.turtle.rotation.y=T.a;W.turtle.scale.setScalar(z);// sync the model first: the simulation can step ahead of the last draw
   const p=V(),d=TOYS[TY.k],f=d.co*z*.5;W.dog.mouth.getWorldPosition(p);p.x+=Math.cos(T.a)*f;p.z-=Math.sin(T.a)*f;p.y-=.004*z;return p}
@@ -1021,7 +1022,7 @@ function fetchStep(dt,z,sp){const run=sp*1.35,p=TY.p,d=TOYS[TY.k],far=!toyNear()
     case 'wait':{FT.wait+=dt;
       if(TY.st==='free'&&far&&TY.rest>.3){FT.st='go';FT.t=0;FT.delay=.25;return true}
       // like an eager dog: trot over to the player and look up, waiting for the throw
-      const D=dropPt();if(FT.wait<25&&Math.hypot(T.x-D.x,T.z-D.z)>.5)steer(D.x,D.z,.3,dt,sp,false);else face();
+      const D=FT.dp||dropBase();if(FT.wait<25&&Math.hypot(T.x-D.x,T.z-D.z)>.5)steer(D.x,D.z,.3,dt,sp,false);else face();
       if(FT.wait>25){FT.st='';T.idle=3;FT.cool=20}
       return true}
     default:{if(TY.st==='mouth'){FT.st='back';FT.t=0;FT.dp=null;return true}
@@ -1088,7 +1089,7 @@ function steer(tx,tz,stop,dt,sp,face,free){const dv=detour(tx,tz);if(dv&&Math.hy
   return{arr:false,df}}
 function turnTo(a,dt){let df=a-T.a;df=Math.atan2(Math.sin(df),Math.cos(df));T.a+=Math.sign(df)*Math.min(Math.abs(df),6*dt);if(Math.abs(df)>.05)T.turn=true;return Math.abs(df)}
 // the way out of a tight spot: of 16 directions, the open one closest to 'towards the middle of the room'
-const noStand=(x,z)=>(x>.42&&x<2.18&&z<-1.9)||(x>1.86&&z<-1.86)||(x<-1.62&&z<-1.9);
+const noStand=(x,z)=>(x>.42&&x<2.18&&z<-1.9)||(x>1.86&&z<-1.86)||(x<-1.55&&z<-1.3);   // inside the sideboard, the pocket behind the pouf, the nook round the plant and the lamp
 function freeDir(x,z){const cx=-x,cz=-.6-z,cl_=Math.hypot(cx,cz)||1,rt=TY.k?TOYS[TY.k].r:.04;
   // open: where the dog could stand next to it; solid: what the toy itself cannot roll through (its own colliders, not the dog's wider ones)
   const open=(px,pz)=>px>-2.2&&px<2.2&&pz>-2.2&&pz<.85&&!noStand(px,pz)&&!TOBS.some(([ox,oz,r,dk])=>(!dk||S.deco[dk])&&Math.hypot(px-ox,pz-oz)<r+.08)&&!(S.deco.log&&px>-.95&&px<.25&&pz<-1.42);
@@ -1273,7 +1274,7 @@ function draw(dt){
     else{const st=sm01(T.tall||0);camLook.lerp(tmp.set(T.x+FM.dx*.05*z,T.y+(.17+.1*st)*z,T.z+FM.dz*.05*z),Math.min(1,dt*3));camPos.set(FM.tx+FM.dx*.8*k*(1+.25*st),T.y+(.29+.07*st)*k,FM.tz+FM.dz*.8*k*(1+.25*st))}}
   else if(mode==='play'&&camMode==='close'&&TY.g){const por=cam.aspect<1;camPos.set(PL.x,por?.78:.6,PL.z+(por?.5:.3));
     // frame what matters, most important first: the loose toy, the turtle, then the player's reach (where a returned toy lands)
-    const D=dropPt(),pts=[];if(TY.st==='free')pts.push([TY.p.x,TY.p.y,TY.p.z]);pts.push([T.x,T.y+.16,T.z]);pts.push([D.x,.02,D.z]);
+    const D=dropBase(),pts=[];if(TY.st==='free')pts.push([TY.p.x,TY.p.y,TY.p.z]);pts.push([T.x,T.y+.16,T.z]);pts.push([D.x,.02,D.z]);
     const vf=cam.fov/2*Math.PI/180,hf=Math.atan(Math.tan(vf)*cam.aspect),mb=.17,mt=.08,mh=.07;let y0,y1,p0,p1;
     for(const [x,y,z] of pts){const dx=x-camPos.x,dz=z-camPos.z,ya=Math.atan2(dx,-dz),pa=Math.atan2(y-camPos.y,Math.hypot(dx,dz));
       if(y0===undefined){y0=y1=ya;p0=p1=pa;continue}
@@ -2448,31 +2449,31 @@ function buildEncs(s){const ec={},std=(c,o)=>new THREE.MeshStandardMaterial(Obje
     const sh=new THREE.Group(),shell=new THREE.Mesh(sg,phys({map:shT,bumpMap:shB,bumpScale:.0007,roughness:.34,clearcoat:.5,clearcoatRoughness:.3,side:THREE.DoubleSide}));shell.castShadow=true;sh.add(shell);
     // soft, wet skin: mottled grey-brown, pebbled, paler along the edge of the foot
     const skT=canvasTex(256,128,x=>{x.fillStyle='#7f715f';x.fillRect(0,0,256,128);for(let i=0;i<500;i++){const u=rnd()*256,v=rnd()*128,r=1+rnd()*2.6;x.fillStyle=`rgba(${rnd()<.5?'52,44,36':'168,154,132'},${.12+rnd()*.22})`;x.beginPath();x.arc(u,v,r,0,7);x.fill()}
-      x.fillStyle='rgba(196,182,158,.4)';x.fillRect(0,26,256,12);x.fillStyle='rgba(205,192,170,.55)';x.fillRect(0,66,256,60)});skT.encoding=THREE.sRGBEncoding;skT.wrapS=skT.wrapT=THREE.RepeatWrapping;
+      x.fillStyle='rgba(196,182,158,.35)';x.fillRect(0,90,256,12);x.fillStyle='rgba(205,192,170,.5)';x.fillRect(0,2,256,60)});   // (the canvas is flipped: its lower half is the snail's back, with a paler stripe along it; its upper half the foot)skT.encoding=THREE.sRGBEncoding;skT.wrapS=skT.wrapT=THREE.RepeatWrapping;
     const skB=canvasTex(128,128,x=>{x.fillStyle='#707070';x.fillRect(0,0,128,128);for(let i=0;i<700;i++){const u=rnd()*128,v=rnd()*128,r=.8+rnd()*1.8;x.fillStyle='rgba(235,235,235,.5)';x.beginPath();x.arc(u,v,r,0,7);x.fill();x.strokeStyle='rgba(20,20,20,.4)';x.lineWidth=.5;x.stroke()}});skB.wrapS=skB.wrapT=THREE.RepeatWrapping;skB.repeat.set(3,1.5);
-    const skin=phys({map:skT,bumpMap:skB,bumpScale:.0006,roughness:.36,clearcoat:.6,clearcoatRoughness:.25});
+    const skin=phys({map:skT,color:lc('#a89a88'),bumpMap:skB,bumpScale:.0006,roughness:.42,clearcoat:.3,clearcoatRoughness:.3});
     // the mantle closes the mouth of the shell
     {const cp=[],ci=[];let mx=0,my=0,mz=0;for(const k of ring){mx+=sp[k*3];my+=sp[k*3+1];mz+=sp[k*3+2]}const n=ring.length;cp.push(mx/n,my/n,mz/n);for(const k of ring)cp.push(sp[k*3],sp[k*3+1],sp[k*3+2]);for(let j=1;j<n;j++)ci.push(0,j,j+1);
-      const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(cp,3));cg.setIndex(ci);cg.computeVertexNormals();sh.add(new THREE.Mesh(cg,phys({color:lc('#8d7d68'),roughness:.4,clearcoat:.5,side:THREE.DoubleSide})))}
-    sh.position.set(-.01,.0325,.002);sh.rotation.set(-.38,.16,0);sn.add(sh);
+      const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(cp,3));cg.setIndex(ci);cg.computeVertexNormals();sh.add(new THREE.Mesh(cg,phys({color:lc('#5e5245'),roughness:.5,clearcoat:.3,side:THREE.DoubleSide})))}
+    sh.position.set(-.01,.0298,.002);sh.rotation.set(-.38,.16,0);sn.add(sh);
     // body: flat underneath, pointed at the tail, the neck and head lifted a little
-    const KEY=[[0,.0008,.0008,0],[.1,.0052,.0038,0],[.3,.0102,.0085,0],[.52,.012,.012,0],[.7,.0108,.0128,.0012],[.82,.0092,.0118,.0042],[.93,.0082,.0102,.0066],[.985,.0052,.0064,.0078],[1,.0012,.0016,.0086]];
+    const KEY=[[0,.0006,.0008,0],[.1,.004,.0036,0],[.3,.0082,.0095,0],[.5,.0098,.0165,0],[.64,.0094,.0165,.0006],[.76,.008,.0122,.0036],[.88,.0072,.0102,.006],[.96,.0058,.0082,.0074],[.992,.0036,.005,.0082],[1,.001,.0014,.0088]];
     const key=t=>{let i=0;while(i<KEY.length-2&&t>KEY[i+1][0])i++;const a=KEY[i],b=KEY[i+1],u=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0]))),s=u*u*(3-2*u);return[1,2,3].map(k=>a[k]+(b[k]-a[k])*s)};
     const NB=34,NC=14,bp=[],bu=[],bi=[];
     for(let i=0;i<=NB;i++){const t=i/NB,[w,h,cy]=key(t),x=-.056+t*.112;for(let j=0;j<=NC;j++){const ph=j/NC*6.2832,s=Math.sin(ph),c=Math.cos(ph);bp.push(x,cy+(s>0?h*s:h*.1*s)+h*.1,w*c*(s<.2?1.16:1));bu.push(t*2,j/NC)}}
-    for(let i=0;i<NB;i++)for(let j=0;j<NC;j++){const a=i*(NC+1)+j,b=a+1,c=a+NC+1,d=c+1;bi.push(a,b,c,b,d,c)}
+    for(let i=0;i<NB;i++)for(let j=0;j<NC;j++){const a=i*(NC+1)+j,b=a+1,c=a+NC+1,d=c+1;bi.push(a,c,b,b,c,d)}
     const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(bp,3));bg.setAttribute('uv',new THREE.Float32BufferAttribute(bu,2));bg.setIndex(bi);bg.computeVertexNormals();
     const bd=new THREE.Mesh(bg,skin);bd.material.side=THREE.DoubleSide;bd.castShadow=true;sn.add(bd);
     // eye stalks (a dark eye spot on each tip) and the two short feelers under them
     const tent=(x,y,z,len,r0,r1,lean,spread,eye)=>{const p=new THREE.Group();p.position.set(x,y,z);const c=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,len,7),skin);c.position.y=len/2;p.add(c);
       const tip=new THREE.Mesh(new THREE.SphereGeometry(r1*1.5,8,6),skin);tip.position.y=len;p.add(tip);if(eye){const e=new THREE.Mesh(new THREE.SphereGeometry(r1*.95,7,5),std('#15110d',{roughness:.3}));e.position.set(r1*.5,len+r1*.75,0);p.add(e)}
       p.rotation.z=lean;p.rotation.x=spread;p.userData.sx=spread;sn.add(p);return p};
-    const stalks=[-1,1].map(s=>tent(.05,.0205,s*.0042,.024,.0021,.0011,-.5,s*.32,true));[-1,1].forEach(s=>tent(.0545,.0125,s*.0036,.0072,.0015,.0009,-1.35,s*.4,false));
+    const stalks=[-1,1].map(s=>tent(.049,.0205,s*.0036,.0175,.0014,.0008,-.5,s*.24,true));[-1,1].forEach(s=>tent(.0535,.0125,s*.003,.0052,.001,.0007,-1.35,s*.4,false));
     const S_={g,sn,st:'',t:Math.random()*9,h:0};
     S_.reset=()=>{S_.st='';sn.position.set(0,0,0);S_.h=Math.random()*6.3};
     S_.act=(k,W_)=>{S_.st=k==='bye'?'':k;if(k==='creep'){S_.h=W_.a}};
     S_.tick=(dt,W_)=>{S_.t+=dt;const t=S_.t,cr=S_.st==='creep',sp_=cr?.06:.012;if(S_.st!=='wave'){S_.h+=dt*(cr?0:.05);sn.position.x+=Math.cos(S_.h)*sp_*dt;sn.position.z-=Math.sin(S_.h)*sp_*dt}
-      sn.rotation.y=S_.h;bd.scale.x=1+Math.sin(t*2.2)*.035;sh.rotation.z=Math.sin(t*1.1)*.03;sh.position.y=.0325+Math.sin(t*2.2)*.0006;
+      sn.rotation.y=S_.h;bd.scale.x=1+Math.sin(t*2.2)*.035;sh.rotation.z=Math.sin(t*1.1)*.03;sh.position.y=.0298+Math.sin(t*2.2)*.0006;
       const w=S_.st==='wave'?Math.sin(t*12)*.45:Math.sin(t*2.6)*.15;stalks[0].rotation.x=stalks[0].userData.sx+w;stalks[1].rotation.x=stalks[1].userData.sx-w*.6;stalks[0].rotation.z=-.5+Math.sin(t*1.7)*.08;stalks[1].rotation.z=-.5+Math.sin(t*1.7+1.3)*.08};
     ec.snail=S_}
   { // puddle
