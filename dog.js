@@ -5,23 +5,29 @@ const DOG=(()=>{
 const NOISE=`float fh(vec3 p){p=fract(p*.3183099+vec3(.1,.17,.23));p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float fn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);
 return mix(mix(mix(fh(i),fh(i+vec3(1,0,0)),f.x),mix(fh(i+vec3(0,1,0)),fh(i+vec3(1,1,0)),f.x),f.y),mix(mix(fh(i+vec3(0,0,1)),fh(i+vec3(1,0,1)),f.x),mix(fh(i+vec3(0,1,1)),fh(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
-const mkU=()=>({furG:{value:new THREE.Vector3(0,-1,0)},furS:{value:new THREE.Vector3()},furDen:{value:1500},furWet:{value:0},furDirt:{value:0},furTint:{value:new THREE.Color(1,1,1)}});
+const mkU=()=>({furG:{value:new THREE.Vector3(0,-1,0)},furS:{value:new THREE.Vector3()},furDen:{value:1500},furWet:{value:0},furDirt:{value:0},furTint:{value:new THREE.Color(1,1,1)},furMo:{value:0}});
 /* the coat: the same skin drawn again and again, each layer a little further out along the hair, and only the hairs that reach that far are kept */
 function furMat(shell,U){
   const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:0,envMapIntensity:1});
   m.defines={FUR_SHELL:shell?1:0};
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
     sh.vertexShader=`attribute vec4 _fur;attribute float _droop;${shell?'attribute float lay;':''}
-uniform vec3 furG,furS;uniform float furWet;varying float vLay,vLen;varying vec3 vRest;
+uniform vec3 furG,furS;uniform float furWet,furMo;varying float vLay,vLen;varying vec3 vRest;
 `+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 float fH=${shell?'lay':'0.0'},fL=_fur.w*(1.0-.4*furWet);
+// the hair round the mouth lies back as the mouth opens, or the open mouth would stay hidden behind the moustache
+{float mz=abs(position.z),md=(.2358-max(mz-.007,0.0)*.35)-position.y,mh=.011*(1.0-pow(min(mz/.0182,1.0),2.4))*furMo;
+ fL*=1.0-furMo*smoothstep(.184,.194,position.x)*(1.0-smoothstep(.019,.025,mz))*smoothstep(-.010,-.003,md)*(1.0-smoothstep(mh+.002,mh+.008,md));}
 transformed+=(normal*(1.0-_droop*fH*.8)+_fur.xyz*_droop*fH*1.15)*fL*fH;
 vLay=fH;vLen=fL;vRest=position;`).replace('#include <skinning_vertex>',`#include <skinning_vertex>
 transformed+=(furG*(.35+_droop)*(1.0+1.5*furWet)+furS)*fL*fH*fH;`);
-    sh.fragmentShader=`uniform float furDen,furWet,furDirt;uniform vec3 furTint;varying float vLay,vLen;varying vec3 vRest;float fBump=0.0;
+    sh.fragmentShader=`uniform float furDen,furWet,furDirt,furMo;uniform vec3 furTint;varying float vLay,vLen;varying vec3 vRest;float fBump=0.0;
 ${NOISE}
 `+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 float fA=1.0;
+// the mouth: as it opens, a lens of skin under the lip line is cut away so the inside shows, and a dark lip runs along its lower edge
+if(furMo>0.0&&vRest.x>.18){float ma=abs(vRest.z)/.0182;if(ma<1.0){float md=(.2358-max(abs(vRest.z)-.007,0.0)*.35)-vRest.y,mh=.011*(1.0-pow(ma,2.4))*furMo;
+ if(md>-.0003&&md<mh)discard;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.035,.025,.025),.92*furMo*(1.0-smoothstep(mh+.0004,mh+.0024,md))*step(-.0003,md));}}
 {float px=length(fwidth(vRest));
  float lock=clamp(vLen/.016,.55,2.6);                         // long hair gathers into thicker locks
  float den=furDen/lock;den=den/max(1.0,px*den*.6);
@@ -115,6 +121,27 @@ function make(root,o,src){
     tongue.material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.4,side:THREE.DoubleSide});
     mouthIn.material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,side:THREE.DoubleSide});
     for(const p of [...eyes,...lids,nose,tongue,mouthIn]){p.castShadow=false;p.receiveShadow=false}}
+  // the open mouth: the skin shader cuts a lens out under the lip line as the jaw drops; behind the cut sits this dark pocket with the tongue in it,
+  // tied to the head and jaw exactly as the skin beside it is, so it stretches open with the cut
+  let mouthS=root.getObjectByName('dog_mouthS');
+  if(!mouthS){const lips=part('lips'),lp=lips&&lips.geometry.attributes.position;
+    if(lp){const ZC=.0182,pos=[],col=[],nor=[],si=[],sw=[],idx=[],hi=skin.skeleton.bones.indexOf(B.head),ji=skin.skeleton.bones.indexOf(B.jaw);
+      const lipAt=z=>{let sx=0,n=0;for(let i=0;i<lp.count;i++)if(Math.abs(lp.getZ(i)+abs.head.z-z)<.0013){sx+=lp.getX(i)+abs.head.x;n++}return[n?sx/n:.214,.2358-Math.max(Math.abs(z)-.007,0)*.35,z]};
+      // how far the skin follows the jaw, by how far below the lip line it lies (read off the skin itself)
+      const WJ=[[0,.05],[.0027,.09],[.0046,.15],[.0071,.31],[.0083,.38],[.0111,.52],[.0138,.58],[.02,.59]],wj=d=>{if(d<=0)return .05*Math.max(0,1+d/.004);let i=0;while(i<WJ.length-2&&d>WJ[i+1][0])i++;const p=WJ[i],q=WJ[i+1];return p[1]+(q[1]-p[1])*Math.max(0,Math.min(1,(d-p[0])/(q[0]-p[0])))};
+      const hole=a=>.011*(1-Math.pow(Math.abs(a),2.4));
+      const put=(a,d,inn,c,n)=>{const L=lipAt(a*ZC),w=wj(d);pos.push(L[0]-1.15*Math.max(0,d)-inn,L[1]-d,L[2]);col.push(c[0],c[1],c[2]);{const l=Math.hypot(n[0],n[1],n[2]);nor.push(n[0]/l,n[1]/l,n[2]/l)}si.push(hi,ji,0,0);sw.push(1-w,w,0,0);return pos.length/3-1};
+      const grid=(nu,nv,f)=>{const g=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)g.push(f(i/nu*2-1,j/nv));for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=g[j*(nu+1)+i],b=a+1,c=g[(j+1)*(nu+1)+i],d=c+1;idx.push(a,b,c,b,d,c)}};   // wound to face out of the mouth
+      // the inside: a shallow pocket reaching a little past the cut on every side, nearly black at its edge and dark red further in
+      grid(24,9,(a,t)=>{const a2=a*1.05,H=hole(Math.min(1,Math.abs(a2))),d=-.0025+t*(H+.004),e=Math.min(1,Math.min(t,1-t)*4,(1.05-Math.abs(a2))*4),k=e*e*(3-2*e);
+        return put(a2,d,.0036+.004*Math.sin(Math.PI*t)*(1-a*a),[.022+.07*k,.014+.008*k,.014+.012*k],[1,.3-.6*t,.5*a])});
+      // the tongue: lying in the lower half, its tip on the lower lip, a soft groove down the middle
+      grid(12,7,(u,v)=>{const wd=.62*Math.sqrt(1-.7*(1-v)*(1-v)),a=u*wd,H=hole(Math.abs(a)),d=H*(.34+.1*u*u+(.68-.2*u*u*u*u-.1*u*u)*v),g=1-.24*Math.exp(-u*u*30),sh=.78+.22*v;
+        return put(a,d,.0022+.003*(1-v)*(1-v)-.0012*(1-u*u)*v,[.9*g*sh,.36*g*sh,.42*g*sh],[1,.1+.55*v,.9*u-.5*Math.sign(u)*Math.exp(-u*u*30)])});
+      const mg=new THREE.BufferGeometry();mg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));mg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));mg.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+      mg.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));mg.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));mg.setIndex(idx);mg.boundingSphere=g0.boundingSphere;
+      mouthS=new THREE.SkinnedMesh(mg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,metalness:0,side:THREE.DoubleSide}));mouthS.name='dog_mouthS';mouthS.bind(skin.skeleton,skin.bindMatrix);skin.parent.add(mouthS)}}
+  if(mouthS){mouthS.frustumCulled=false;mouthS.castShadow=false;mouthS.receiveShadow=false;mouthS.visible=false}
   // markers the game reads: the middle of the head, and the front of the mouth
   const aux=x=>{x.userData.dogAux=1;return x};
   const skull=aux(new THREE.Object3D());skull.position.set(sk[0],sk[1],sk[2]).sub(abs.head);B.head.add(skull);
@@ -126,7 +153,7 @@ function make(root,o,src){
   const hitHead=[hit('head',[.152,.264,0],.072,[1,1,1.1]),hit('head',[.196,.243,0],.034)];
   const hitPaw=[hit('legFL2',[.078,.045,-.038],.04,[.8,1.5,.8]),hit('legFR2',[.078,.045,.038],.04,[.8,1.5,.8])];
   const hitTail=[hit('tail3',[-.135,.275,0],.06)];
-  const dog={root,B,rest,skin,coat,eyes,lids,nose,tongue,skull,mouth,hitBody,hitHead,hitPaw,hitTail,layers,U,nLay:0,h:handles(),direct:false,
+  const dog={root,B,rest,skin,coat,eyes,lids,nose,tongue,mouthS,skull,mouth,hitBody,hitHead,hitPaw,hitTail,layers,U,nLay:0,h:handles(),direct:false,
     // the dog's own controls, set by the game on top of what the stand-ins carry
     P:{cyc:0,amp:0,k:0,duty:.55,sit:0,down:0,flip:0,fdir:1,stand:0,hx:0,hy:0,hz:0,lunge:0,reach:0,jaw:0,tongue:0,blink:0,ear:0,wag:0,tailUp:1,breath:1,pant:0,scratch:0,q:null,sleep:0,wet:0,dirt:0,bob:0,sway:0,sw:[0,0,0,0],lf:[0,0,0,0],rf:[0,0],rb:[0,0],run:0,rc:0,smile:0},
     S:{t:0,earL:[0,0,0,0],earR:[0,0,0,0],hp:new THREE.Vector3(),hv:new THREE.Vector3(),ok:false,wagPh:0,last:-1},
@@ -184,10 +211,11 @@ function make(root,o,src){
       T2.rp-=.085*Math.cos(c-1.07)*run;T2.ry+=(.006+.016*air)*run}
     if(P.q)trick(P.q,w,up,tm,T2);
     // jaw, tongue, lids
-    jw=Math.max(0,Math.min(1,jw));B.jaw.rotation.z-=jw*.55;
-    const tg=Math.max(P.tongue,P.pant*.8,P.smile*.5);tongue.visible=jw>.04||tg>.02;tongue.position.x=tg*.02+jw*.0075;tongue.position.y=jw*.0146;tongue.rotation.z=-tg*.2-jw*.06;   // lifted with the open jaw so it shows in the mouth, right under the lip line, and not as a pink tag below the chin fur
+    jw=Math.max(0,Math.min(1,jw));B.jaw.rotation.z-=jw*.55;U.furMo.value=Math.min(1,jw*1.7);if(dog.mouthS)dog.mouthS.visible=jw>.03;
+    const tg=Math.max(P.tongue,P.pant*.8,P.smile*.5);tongue.visible=P.tongue>.05&&P.smile<.3;   // only for a lick: an open mouth shows the tongue of the mouth sheet
+    tongue.position.x=tg*.02+jw*.0075;tongue.position.y=jw*.0146;tongue.rotation.z=-tg*.2-jw*.06;   // lifted with the open jaw so it shows in the mouth, right under the lip line, and not as a pink tag below the chin fur
     tongue.scale.set(1+tg*.25,1,1+tg*.1);
-    for(let i=0;i<2;i++){const l=lids[i],c=Math.max(.15,Math.min(1,Math.max(P.blink,P.sleep)));l.rotation.set(0,0,.95-1.95*c);l.visible=true;eyes[i].scale.y=1-.16*P.smile}
+    for(let i=0;i<2;i++){const l=lids[i],c=Math.max(.15,Math.min(1,Math.max(P.blink,P.sleep)));l.rotation.set(0,0,.95-1.95*c);l.visible=true;eyes[i].scale.y=1-.08*P.smile}
     // ears: lifted when it listens, laid back when shy; they swing a beat behind the head
     if(dt>0){spring(S.earL,dt,-1);spring(S.earR,dt,1)}
     {const e=P.ear,lift=Math.max(0,e)*.6,back=Math.max(0,-e)*.45;
