@@ -1763,6 +1763,14 @@ const WEV={
   tree:{say:'그늘이 좋아요',msg:'정자나무 그늘에서 한숨 쉬어 갔어요.',g:{mood:4,bond:2},fx:'z'},
   friend:{say:'페더스야, 안녕!',msg:'친구 페더스가 집 앞으로 마중 나왔어요.',g:{mood:4,bond:1},fx:'h'},
   home:{say:'다녀왔어요!',msg:'',g:{},fx:'h'}};
+// the pet shop and 페더스의 집 are shut at night (6:30 in the evening to 6:30 in the morning, the real clock): the walk can pass by, but not go in
+const SHUTS={bakery:'애견용품샵',friend:'페더스의 집'};
+function nightShut(){if(DN.force!==null)return DN.force<.4;const d=new Date(),h=d.getHours()+d.getMinutes()/60;return h>=18.5||h<6.5}
+const shutNow=id=>!!SHUTS[id]&&nightShut();
+const shutMsg=id=>id==='friend'?'밤이라 페더스가 자고 있어요. 페더스의 집은 아침 6시 반부터 놀러 갈 수 있어요.':`밤이라 ${jo(SHUTS[id],'이','가')} 문을 닫았어요. 아침 6시 반부터 다시 열어요.`;
+// what can still be done outside a shut door
+const WSHUT={bakery:[{n:'불 꺼진 진열창 구경',an:'sniff',d:2.2,say:'킁킁… 내일 또 올게요',g:{mood:1}}],
+  friend:[{n:'창문 올려다보기',an:'lookup',d:2.4,say:'페더스, 잘 자!',g:{mood:1}}]};
 const WPRE=[{n:'애견용품샵 다녀오기',s:['bakery','home']},{n:'공원 한 바퀴',s:['pond','play','home']},{n:'마을 한 바퀴',s:['bakery','flower','garden','friend','home']}];
 const WP={stops:['home'],legs:[]};
 const WK={on:false,phase:'',pts:[],cum:[],len:0,marks:[],mi:0,s:0,x:0,y:0,z:0,a:0,v:0,ph:0,fast:false,t:0,vt:0,coins:[],gain:{},seen:{},zm0:1,yaw:0,yawOff:0,pitch:0,lastDrag:-9,drag:null,cp:V(),cl:V(),fx:[],walked:0,fr:null};
@@ -1772,7 +1780,7 @@ let VW=null,VWload=null;
 function planAdd(id){const last=WP.stops[WP.stops.length-1];
   if(id===last){note(id==='home'?'지금 우리 집에 있어요. 들를 곳을 골라 주세요.':`이미 ${jo(VSTOP[id].n,'으로','로')} 가는 길이에요.`);return}
   if(WP.stops.length>8){note('한 번 산책에 여덟 군데까지 들를 수 있어요.');return}
-  WP.legs.push(vpath(VSTOP[last].node,VSTOP[id].node));WP.stops.push(id);SND.boop();drawPlan()}
+  WP.legs.push(vpath(VSTOP[last].node,VSTOP[id].node));WP.stops.push(id);SND.boop();drawPlan();if(shutNow(id))note(shutMsg(id)+' 앞까지만 다녀올 수 있어요.')}
 function planUndo(){if(WP.stops.length>1){WP.stops.pop();WP.legs.pop();drawPlan()}}
 function planSet(list){WP.stops=['home'];WP.legs=[];for(const id of list)planAdd(id)}
 // kind[i]: how far the turtle may stray from the middle on the stretch that ends at pts[i] (lane, park path, bridge; 0 through the yard gate)
@@ -1827,10 +1835,10 @@ function mapBase(){if(MAPBASE)return MAPBASE;const o=[],G=VG.ground,pk=VG.park,p
   return MAPBASE=o.join('')}
 const LBL={tree:1};
 function stopsSvg(u,active){return VG.stops.map(s=>{const [x,z]=VNODE[s.node],me=s.id==='home',up=LBL[s.id]===-1,ty=up?z-22*u:z+27*u,on=active.includes(s.id);
-  return `<g class="mstop${on?' on':''}" data-stop="${s.id}" tabindex="0" role="button" aria-label="${s.n}${me?' (출발하는 곳)':' 들르기'}"><circle cx="${x}" cy="${z}" r="${f2(22*u)}" fill="transparent"/>
+  return `<g class="mstop${on?' on':''}" data-stop="${s.id}" tabindex="0" role="button" aria-label="${s.n}${me?' (출발하는 곳)':shutNow(s.id)?' 들르기, 밤이라 문이 닫혀 있어요':' 들르기'}"><circle cx="${x}" cy="${z}" r="${f2(22*u)}" fill="transparent"/>
     <circle cx="${x}" cy="${z}" r="${f2(15*u)}" fill="${me?'#f2553f':'#fffbef'}" stroke="${me?'#fffbef':on?'#f2553f':'#1f5a4e'}" stroke-width="${f2(3*u)}"/>
     <use href="#s-${s.ic}" x="${f2(x-10*u)}" y="${f2(z-10*u)}" width="${f2(20*u)}" height="${f2(20*u)}" color="${me?'#fffbef':'#1f5a4e'}"/>
-    <text x="${x}" y="${f2(ty)}" font-size="${f2(14*u)}" text-anchor="middle" stroke="#fffbef" stroke-width="${f2(4*u)}" paint-order="stroke" fill="#173a33">${s.n}</text></g>`}).join('')}
+    <text x="${x}" y="${f2(ty)}" font-size="${f2(14*u)}" text-anchor="middle" stroke="#fffbef" stroke-width="${f2(4*u)}" paint-order="stroke" fill="#173a33">${s.n}${shutNow(s.id)?' (밤에 닫음)':''}</text></g>`}).join('')}
 function routeSvg(u,pts,marks){if(pts.length<2)return '';let s=`<polyline points="${pl(pts)}" fill="none" stroke="#fffbef" stroke-width="${f2(11*u)}" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${pl(pts)}" fill="none" stroke="#f2553f" stroke-width="${f2(6*u)}" stroke-linejoin="round" stroke-linecap="round"/>`;
   // little arrows every few metres so the direction reads at a glance
   const gap=Math.max(5,46*u);let acc=gap*.6;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-3)continue;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L,an=Math.atan2(dz,dx)*180/Math.PI;
@@ -2313,7 +2321,8 @@ const WFXP={h:{t:()=>TEX.h,s:.09,r:.2,v0:.25,v1:.3,g:-.05,l:1.2,h_:.25},drop:{t:
   sand:{t:()=>ctex('#d9c39a'),s:.04,r:.08,v0:.45,v1:.4,g:2.4,l:.75,h_:.5},soil:{t:()=>ctex('#6b4a2e'),s:.04,r:.08,v0:.45,v1:.4,g:2.4,l:.75,h_:.5},
   crumb:{t:()=>ctex('#d9a35c'),s:.035,r:.1,v0:.2,v1:.3,g:2,l:.7,h_:.4},leafbits:{t:WFX.leaf,s:.05,r:.1,v0:.3,v1:.3,g:1.6,l:.8,h_:.4,w:1}};
 function gainAdd(g){for(const k in g){const v=g[k];if(k==='lettuce'){S.food.lettuce+=v}else if(k==='coins'){S.coins+=v}else S[k]=cl(S[k]+v);WK.gain[k]=(WK.gain[k]||0)+v}}
-function visit(id){const e=WEV[id];if(!e)return;const first=!WK.seen[id];WK.seen[id]=true;say(e.say);T.sayT=3;
+function visit(id){const e=WEV[id];if(!e)return;if(shutNow(id)){WK.seen[id]=true;reqHit('walk_'+id);say('문이 닫혔어요…');T.sayT=3;note(shutMsg(id));return}
+  const first=!WK.seen[id];WK.seen[id]=true;say(e.say);T.sayT=3;
   if(id==='home')return;reqHit('walk_'+id);wfx(e.fx,WK.x,WK.y+.2,WK.z,e.fx==='h'?4:6);
   if(first){gainAdd(e.g);hush(e.msg);SND.happy()}else hush(`${VSTOP[id].n}에 또 왔어요.`);
   if(id==='friend'){const fr=VW.fr;fr.st='come';fr.t=0}}
@@ -2352,7 +2361,7 @@ const WENC={
   dandelion:{n:'민들레',say:'민들레다!',acts:[{n:'후 불기',an:'blow',d:2.5,say:'후~',g:{mood:4},ec:'blow'},{n:'냄새 맡기',an:'sneeze',d:2.1,say:'에… 에취!',g:{mood:3}}]}};
 const actKey=i=>(WK.ui.kind==='stop'?WK.ui.id:'e_'+WK.ui.id)+i;
 function actState(a,i){if(a.cost&&S.coins<a.cost)return'코인이 모자라요';if(a.need==='snack'&&S.food.shrimp+S.food.berry<=0)return'간식이 없어요';if(a.max&&(WK.actN[actKey(i)]||0)>=a.max)return'다 했어요';return''}
-function openAct(kind,id){const acts=kind==='stop'?WACT[id]||[]:WENC[id].acts;WK.ui={kind,id,acts};
+function openAct(kind,id){const acts=kind==='stop'?(shutNow(id)?WSHUT[id]:WACT[id])||[]:WENC[id].acts;WK.ui={kind,id,acts};
   $('wab').innerHTML=acts.map((a,i)=>`<button class="wa" data-i="${i}">${a.n}${a.cost?`<small>${a.cost}코인</small>`:''}</button>`).join('')+'<button class="wa wl" data-leave="1">떠나기</button>';
   $('wact').hidden=false;refreshAct()}
 function closeAct(){WK.ui=null;$('wact').hidden=true;$('wab').innerHTML=''}
@@ -2564,7 +2573,7 @@ function stepWalk(dt){if(document.querySelector('.ov.on'))return;WK.t+=dt;VSH.ti
         if(WK.micro==='sniff'&&Math.random()<.5)say(['킁킁','킁킁킁','무슨 냄새지?'][Math.random()*3|0]);if(WK.micro==='look'&&Math.random()<.35)say(['어디 보자~','두리번두리번'][Math.random()*2|0])}}
     if(tgt>=sEnd&&Math.hypot(c[0]-WK.x,c[1]-WK.z)<.14){WK.mi++;WK.v=0;WK.halt=0;WK.micro='';
       if(WK.mi>=WK.marks.length-1&&WK.marks[WK.mi].id==='home'){WK.phase='end';WK.vt=0;visit('home')}
-      else{WK.phase='visit';WK.vt=0;visit(nx.id);if(pxHas(nx.id)){WK.enterT=1.1;say('들어가 볼까요?')}else openAct('stop',nx.id)}}
+      else{WK.phase='visit';WK.vt=0;visit(nx.id);if(pxHas(nx.id)&&!shutNow(nx.id)){WK.enterT=1.1;say('들어가 볼까요?')}else openAct('stop',nx.id)}}
     else{const e=WK.encs.find(e=>!e.done&&e.s>WK.s-1&&e.s-WK.s<2.6);if(e&&WK.halt<=0){WK.enc=e;WK.phase='approach';WK.vt=0;WK.halt=0;WK.micro='';say(WENC[e.k].say);SND.boop();WK.met.push(e.k);openAct('enc',e.k);hudWalk()}}}
   else if(WK.phase==='approach'){const e=WK.enc,dx=e.x-WK.x,dz=e.z-WK.z,d=Math.hypot(dx,dz)||1;WK.vt+=dt;
     if(steerW(e.x-dx/d*.34,e.z-dz/d*.34,.04,.6,dt)||WK.vt>6){if(turnW(Math.atan2(-dz,dx),dt,4)<.2){WK.phase='meet';WK.vt=0;hudWalk()}}}
@@ -2649,7 +2658,7 @@ function drawWalk(dt){if(!VW)return;(VW.scene.userData.focus||(VW.scene.userData
   t.o.position.set(WK.x,WK.y+yo,WK.z);t.o.rotation.y=WK.a;
   t.eyes.forEach(e=>{e.scale.y=T.blink<0||(o&&o.a.an==='nap')||(o&&o.a.an==='sneeze'&&o.t>.85&&o.t<1.15)?0:1});
   VW.blob.position.set(WK.x,WK.y+.004,WK.z);VW.blob.rotation.z=WK.a;VW.blob.scale.setScalar(z*(1-yo*3));
-  const fr=VW.fr,fo=fr.st==='nod'?'nod':fr.st==='eat'?'eat':'';animPeng(fr,fr.cyc,fr.v,fr.turn,dt,fo,fr.t);fr.o.position.set(fr.x,groundY(fr.x,fr.z),fr.z);fr.o.rotation.y=fr.a;VW.frTag.position.set(fr.x,groundY(fr.x,fr.z)+.47,fr.z);
+  const fr=VW.fr,fo=fr.st==='nod'?'nod':fr.st==='eat'?'eat':'';animPeng(fr,fr.cyc,fr.v,fr.turn,dt,fo,fr.t);fr.o.position.set(fr.x,groundY(fr.x,fr.z),fr.z);fr.o.rotation.y=fr.a;VW.frTag.position.set(fr.x,groundY(fr.x,fr.z)+.47,fr.z);fr.o.visible=VW.frTag.visible=!(fr.st==='home'&&shutNow('friend'));
   const k=shadeAt(WK.x,WK.z);VW.sun.intensity+=(3*k-VW.sun.intensity)*Math.min(1,dt*4);
   for(const c of WK.coins)if(!c.got){c.m.rotation.y+=dt*3;c.m.position.y=groundY(c.x,c.z)+.16+Math.sin(tm*3+c.s)*.025;c.m.visible=Math.hypot(c.x-cam.position.x,c.z-cam.position.z)>.7}
   for(const g of VW.tags){const d=Math.hypot(g.x-WK.x,g.z-WK.z);g.sp.material.opacity=Math.max(0,Math.min(1,(34-d)/10));g.sp.visible=d<34}
