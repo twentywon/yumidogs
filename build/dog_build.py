@@ -9,7 +9,7 @@ OUT=os.path.join(os.path.dirname(__file__),'..','assets','dog-glb.b64.txt')
 V=lambda *a:np.array(a,float)
 
 # ---------------- skeleton (rest rotations are identity, so game code can write plain Euler angles) ----------------
-EYE=V(.1877,.266,.027); EYE_R=.0135
+EYE=V(.1855,.2655,.027); EYE_R=.0135
 BONES=[ # name, parent, rest position
  ('body',None,(0,.155,0)),
  ('chest','body',(.05,.16,0)),
@@ -57,12 +57,15 @@ ell((-.087,.16,0),(.052,.052,.048),{'body':1},fur=.022,name='rump')
 ell((.106,.152,0),(.03,.04,.036),{'chest':1},fur=.026,k=.02,name='breast')
 # neck
 cap((.09,.182,0),(.13,.232,0),.039,.037,{'chest':.6,'neck':.4},{'neck':.5,'head':.5},fur=(.022,.016),k=.018,name='neck')
-# head: a round skull, a short muzzle
-ell((.150,.263,0),(.056,.049,.052),{'head':1},fur=.013,k=.012,name='skull')
+# head: a round skull with a domed forehead and brows that stand out over set-in eyes, a muzzle that reaches well forward
+ell((.148,.264,0),(.052,.050,.052),{'head':1},fur=.013,k=.012,name='skull')
+ell((.1715,.2855,0),(.027,.0205,.031),{'head':1},fur=.014,k=.014,name='forehead')
+both(ell,(.1835,.2862,-.0235),(.0125,.0068,.0175),{'head':1},fur=.012,k=.01,name='brow')
 both(ell,(.162,.243,-.023),(.028,.025,.021),{'head':1},fur=.015,k=.014,name='cheek')
-cap((.176,.2475,0),(.199,.2445,0),.0255,.0195,{'head':1},fur=(.011,.004),k=.012,sq=(.92,1.08),name='muzzle')
-both(ell,(.183,.2405,-.017),(.018,.0145,.0145),{'head':1},fur=.018,k=.008,name='pad')
-cap((.170,.2325,0),(.1935,.2295,0),.0155,.012,{'jaw':1},fur=(.016,.01),k=.004,sq=(.8,1.15),name='jaw')
+both(ell,(.1795,.2515,-.0235),(.0155,.0105,.0125),{'head':1},fur=.012,k=.01,name='undereye')
+cap((.176,.2475,0),(.206,.2455,0),.0255,.0205,{'head':1},fur=(.011,.004),k=.012,sq=(.92,1.12),name='muzzle')
+both(ell,(.190,.2405,-.0175),(.0215,.0165,.0175),{'head':1},fur=.021,k=.01,name='pad')
+cap((.172,.2325,0),(.2005,.2295,0),.0165,.0135,{'jaw':1},fur=(.017,.012),k=.004,sq=(.8,1.2),name='jaw')
 ell((.165,.232,0),(.02,.014,.024),{'head':.6,'jaw':.4},fur=.018,k=.01,name='throat')
 # ears: a leather flap, the long silky hair is grown from it
 both(ell,(.139,.297,-.049),(.0075,.015,.012),{'earL':1},fur=.02,k=.008,rx=-1.0,name='ear1')
@@ -141,16 +144,16 @@ onhead=(W[:,BI['head']]+W[:,BI['jaw']])>.5
 front=vs[:,0]>.160
 m=onhead&front
 FUR[m]=np.minimum(FUR[m],.0014+np.clip(de[m],0,.03)*.95)
-NOSE=V(.2135,.2495,0);dn=np.linalg.norm(vs-NOSE,axis=1)
-FUR[m]=np.minimum(FUR[m],.001+np.clip(dn[m]-.011,0,.05)*.75)
+NOSE=V(.2225,.2505,0);dn=np.linalg.norm(vs-NOSE,axis=1)
+FUR[m]=np.minimum(FUR[m],.001+np.clip(dn[m]-.012,0,.05)*.75)
 rim=np.clip(1-de/.0038,0,1)**.7*m                       # the dark skin of the lids
 COL=COL*(1-rim[:,None])+np.array((.10,.085,.08))*rim[:,None]
 # tear stain: below and inside each eye, fading down the side of the muzzle
-ts=np.exp(-((q[:,0]-.198)/.011)**2-((q[:,1]-.256)/.010)**2-((q[:,2]-.019)/.008)**2)*m     # the grey skin at the inner corners
+ts=np.exp(-((q[:,0]-(EYE[0]+.0103))/.011)**2-((q[:,1]-(EYE[1]-.0095))/.010)**2-((q[:,2]-.019)/.008)**2)*m     # the grey skin at the inner corners
 ts=np.maximum(ts,.8*np.clip(1-de/.0075,0,1)*m)
 COL=COL*(1-.6*ts[:,None])+np.array((.36,.31,.29))*.6*ts[:,None]
 # beard: the hair round the mouth is a shade greyer-brown
-mo=np.exp(-((vs[:,0]-.193)/.014)**2-((vs[:,1]-.231)/.007)**2-(vs[:,2]/.02)**2)*onhead
+mo=np.exp(-((vs[:,0]-.201)/.014)**2-((vs[:,1]-.231)/.007)**2-(vs[:,2]/.02)**2)*onhead
 COL=COL*(1-.35*mo[:,None])+np.array((.62,.55,.5))*.35*mo[:,None]
 lip=np.exp(-((vs[:,1]-(.2358-np.clip(az-.008,0,1)*.35))/.0026)**2)*(vs[:,0]>.174)*(az<.021)*onhead      # the line of the mouth
 COL=COL*(1-.9*lip[:,None])+np.array((.05,.035,.035))*.9*lip[:,None];FUR=np.where(lip>.4,np.minimum(FUR,.002),FUR)
@@ -201,10 +204,11 @@ for sgn,nm in((-1,'L'),(1,'R')):
     col=np.zeros((len(ps),3));col[:]=(.55,.5,.47)                    # sclera (hardly ever seen)
     col[ca>.2]=(.02,.014,.012);col[ca>.74]=(.075,.04,.022);col[ca>.9]=(.004,.004,.004)   # dark rim, deep brown iris, wide pupil
     part('eye'+nm,'head',ps,ns,ix,col,'eye')
-    # upper lid: a cap just proud of the globe, parked up and back inside the brow; rotation about z brings it down
+    # upper lid: a cap just proud of the globe, parked up and back inside the brow; dog.js turns it down about an axis across the gaze
     lp,ln,li=uv_sphere(c,EYE_R+.0013,24,12)
     tri=li.reshape(-1,3);tri=tri[(lp[tri][:,:,1]>=c[1]-1e-6).all(1)]          # the upper half only
-    lc_=np.tile((.15,.12,.11),(len(lp),1));edge=np.clip(1-(lp[:,1]-c[1])/.004,0,1)[:,None];lc_=lc_*(1-edge)+np.array((.05,.035,.03))*edge   # a dark lash line along its edge
+    hl=lp[:,1]-c[1];tw=np.clip((hl-.0058)/.0072,0,1)[:,None]**1.3;lc_=np.array((.07,.055,.05))*(1-tw)+np.array((.64,.62,.59))*tw   # dark skin at the edge going white like the coat further up,
+    lc_[hl<.0019]=(.02,.016,.015)                                                                                               # and a black lash line
     part('lid'+nm,'head',lp,ln,tri.reshape(-1).astype(np.uint32),lc_,'lid')
 def onskin(p0,dr,lift=.0005):
     # slides a point along dr until it sits on the skin
@@ -238,31 +242,31 @@ for sgn,nm in((-1,'L'),(1,'R')):
     part('rim'+nm,'head',*tube(ring,.0015,DARK,closed=True),'lid')
 lipc=[]
 for z_ in np.linspace(-.019,.019,41):
-    y_=.2358-max(abs(z_)-.007,0)*.35;lipc.append(onskin(V(.19,y_,z_),V(1,0,0),.0009))
+    y_=.2358-max(abs(z_)-.007,0)*.35;lipc.append(onskin(V(.20,y_,z_),V(1,0,0),.0009))
 part('lips','head',*tube(lipc,.0017,DARK),'lid')
-phil=[onskin(V(.19,y_,0),V(1,0,0),.0003) for y_ in np.linspace(.2415,.2358,6)]
+phil=[onskin(V(.20,y_,0),V(1,0,0),.0003) for y_ in np.linspace(.2415,.2358,6)]
 part('philtrum','head',*tube(phil,.0011,DARK),'lid')
 lp_=np.array(lipc+phil);dl=np.min(np.linalg.norm(vs[:,None,:]-lp_[None],axis=2),axis=1)       # the hair parts along the lips so the dark line shows
 FUR=np.where(onhead,np.minimum(FUR,.0012+np.clip(dl-.0025,0,1)*1.1),FUR)
 lk=np.clip(1-dl/.004,0,1)[:,None]*onhead[:,None];COL=COL*(1-.8*lk)+np.array(DARK)*.8*lk
 # nose: a black button with two nostrils pressed in
-ps,ns,ix=uv_sphere(NOSE,(.0088,.0078,.0108),28,18)
+ps,ns,ix=uv_sphere(NOSE,(.0094,.0089,.0122),28,18)
 for sgn in(-1,1):
-    c=NOSE+V(.0072,-.0012,sgn*.0048);d=np.linalg.norm((ps-c)/V(.003,.0032,.0034),axis=1);dent=np.clip(1-d,0,1)
+    c=NOSE+V(.0075,-.0012,sgn*.0054);d=np.linalg.norm((ps-c)/V(.003,.0032,.0034),axis=1);dent=np.clip(1-d,0,1)
     ps=ps-V(1,0,0)*(dent**.7*.0035)[:,None]
 part('nose','head',ps,ns,ix,np.tile((.018,.016,.016),(len(ps),1)),'nose')
 # tongue: a flat pink leaf on the jaw (shown when the mouth opens)
 tu=np.linspace(0,1,9);tv=np.linspace(-1,1,7);ps=[];ns=[]
 for u in tu:
     for v in tv:
-        wd=.0088*(1-.2*u**2)*np.sqrt(max(0,1-u**8))*np.sqrt(max(0,1-.12*v*v));ps.append(V(.170+.034*u,.2355-.0015*u-.0016*v*v+.001,v*wd));ns.append(V(0,1,0))
+        wd=.0088*(1-.2*u**2)*np.sqrt(max(0,1-u**8))*np.sqrt(max(0,1-.12*v*v));ps.append(V(.178+.034*u,.2355-.0015*u-.0016*v*v+.001,v*wd));ns.append(V(0,1,0))
 ix=[]
 for a in range(len(tu)-1):
     for b in range(len(tv)-1):
         i0=a*len(tv)+b;ix+=[i0,i0+1,i0+len(tv),i0+1,i0+len(tv)+1,i0+len(tv)]
 part('tongue','jaw',np.array(ps),np.array(ns),np.array(ix,np.uint32),np.tile((.86,.42,.46),(len(ps),1)),'tongue')
 # the dark inside of the mouth: a small pocket between the muzzle and the jaw
-ps,ns,ix=uv_sphere((.184,.2365,0),(.019,.005,.0125),16,8)
+ps,ns,ix=uv_sphere((.192,.2365,0),(.02,.005,.0125),16,8)
 part('mouth','head',ps,-ns,ix,np.tile((.10,.035,.04),(len(ps),1)),'mouth')
 
 # ---------------- write glb ----------------
@@ -306,7 +310,7 @@ for pt in PARTS:
     pr={'attributes':{'POSITION':add(pt['p'],34962,True),'NORMAL':add(pt['n'],34962),'COLOR_0':add(c4,34962)},'indices':add(pt['i'].reshape(-1),34963),'material':mat(pt['mat'],RGH[pt['mat']])}
     meshes.append({'name':'dog_'+pt['name'],'primitives':[pr]});nodes.append({'name':'dog_'+pt['name'],'mesh':len(meshes)-1})
     nodes[BI[pt['bone']]].setdefault('children',[]).append(len(nodes)-1)
-nodes.append({'name':'dog','children':root_children,'extras':{'eye':EYE.tolist(),'eyeR':EYE_R,'nose':NOSE.tolist(),'skull':[.150,.266,0],'mouth':[.196,.232,0]}})
+nodes.append({'name':'dog','children':root_children,'extras':{'eye':EYE.tolist(),'eyeR':EYE_R,'nose':NOSE.tolist(),'skull':[.150,.266,0],'mouth':[.205,.232,0]}})
 J={'asset':{'version':'2.0','generator':'yumidogs dog_build'},'scene':0,'scenes':[{'nodes':[len(nodes)-1]}],'nodes':nodes,'meshes':meshes,'skins':[skin],'materials':mats,
    'accessors':accs,'bufferViews':views,'buffers':[{'byteLength':len(buf)}]}
 js=json.dumps(J,separators=(',',':')).encode();js+=b' '*((4-len(js)%4)%4)

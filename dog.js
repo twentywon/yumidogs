@@ -107,7 +107,7 @@ function make(root,o,src){
   // solid parts
   const part=n=>root.getObjectByName('dog_'+n);
   const eyes=[part('eyeL'),part('eyeR')],lids=[part('lidL'),part('lidR')],nose=part('nose'),tongue=part('tongue'),mouthIn=part('mouth');
-  const ud=(src?src.root.userData:root.userData)||{},ex=ud.eye||[.1905,.2685,.0245],sk=ud.skull||[.152,.262,0],mo=ud.mouth||[.2,.232,0];
+  const ud=(src?src.root.userData:root.userData)||{},ex=ud.eye||[.1855,.2655,.027],sk=ud.skull||[.15,.266,0],mo=ud.mouth||[.205,.232,0];
   if(!src){
     const eyeM=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.16,metalness:0,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:.5});
     eyes.forEach(e=>{e.material=eyeM});
@@ -150,7 +150,7 @@ function make(root,o,src){
   const hitM=new THREE.MeshBasicMaterial({visible:false});
   const hit=(bone,c,r,sc)=>{const m=aux(new THREE.Mesh(new THREE.SphereGeometry(1,12,8),hitM));m.position.set(c[0],c[1],c[2]).sub(abs[bone]);m.scale.set(r*(sc?sc[0]:1),r*(sc?sc[1]:1),r*(sc?sc[2]:1));B[bone].add(m);m.userData.bone=bone;return m};
   const hitBody=[hit('chest',[.06,.16,0],.082,[1.05,1,.95]),hit('body',[-.055,.165,0],.082,[1.25,.95,.9])];
-  const hitHead=[hit('head',[.152,.264,0],.072,[1,1,1.1]),hit('head',[.196,.243,0],.034)];
+  const hitHead=[hit('head',[.152,.264,0],.072,[1,1,1.1]),hit('head',[.204,.243,0],.034)];
   const hitPaw=[hit('legFL2',[.078,.045,-.038],.04,[.8,1.5,.8]),hit('legFR2',[.078,.045,.038],.04,[.8,1.5,.8])];
   const hitTail=[hit('tail3',[-.135,.275,0],.06)];
   const dog={root,B,rest,skin,coat,eyes,lids,nose,tongue,mouthS,skull,mouth,hitBody,hitHead,hitPaw,hitTail,layers,U,nLay:0,h:handles(),direct:false,
@@ -161,6 +161,8 @@ function make(root,o,src){
   ALL.push(dog);layers(o.layers||LAY);
   const add=(b,x,y,z)=>{const n=B[b];if(n){n.rotation.x+=x;n.rotation.y+=y;n.rotation.z+=z}};
   const q1=new THREE.Quaternion(),v1=new THREE.Vector3(),v2=new THREE.Vector3();
+  // the upper lids hinge across the way each eye looks (a little outwards), so they close straight down over it
+  const LAX=[new THREE.Vector3(.32,0,1).normalize(),new THREE.Vector3(-.32,0,1).normalize()];
   function read(){const h=dog.h,P=dog.P;
     P.hz=h.head.rotation.z;P.hy=h.head.rotation.y;P.hx=h.head.rotation.x;P.lunge=Math.max(0,h.head.position.x);
     P.bob=h.body.position.y;P.sway=h.body.rotation.x;
@@ -215,7 +217,7 @@ function make(root,o,src){
     const tg=Math.max(P.tongue,P.pant*.8,P.smile*.5);tongue.visible=P.tongue>.05&&P.smile<.3;   // only for a lick: an open mouth shows the tongue of the mouth sheet
     tongue.position.x=tg*.02+jw*.0075;tongue.position.y=jw*.0146;tongue.rotation.z=-tg*.2-jw*.06;   // lifted with the open jaw so it shows in the mouth, right under the lip line, and not as a pink tag below the chin fur
     tongue.scale.set(1+tg*.25,1,1+tg*.1);
-    for(let i=0;i<2;i++){const l=lids[i],c=Math.max(.15,Math.min(1,Math.max(P.blink,P.sleep)));l.rotation.set(0,0,.95-1.95*c);l.visible=true;eyes[i].scale.y=1-.08*P.smile}
+    for(let i=0;i<2;i++){const l=lids[i],c=Math.max(.06,Math.min(1,Math.max(P.blink,P.sleep)));l.quaternion.setFromAxisAngle(LAX[i],1.3-1.92*c);l.visible=true;eyes[i].scale.y=1-.08*P.smile}
     // ears: lifted when it listens, laid back when shy; they swing a beat behind the head
     if(dt>0){spring(S.earL,dt,-1);spring(S.earR,dt,1)}
     {const e=P.ear,lift=Math.max(0,e)*.6,back=Math.max(0,-e)*.45;

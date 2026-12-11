@@ -26,7 +26,7 @@ three.js로 만든 3D 강아지 키우기 게임입니다. 처음에 목소리�
 
 - `index.html`, `game.js`, `dog.js`, `village.js`, `assets/` — 게임 본체. Claude 아티팩트로 게시되는 파일 그대로입니다.
 - `dog.js` — 강아지의 뼈대 자세, 걸음, 재주, 털(셸 렌더링)을 맡습니다. `game.js`는 `dog.h`의 손잡이와 `dog.P` 값으로 강아지를 움직입니다.
-- `build/dog_build.py` — 강아지 모델(`assets/dog-glb.b64.txt`)을 만드는 스크립트. numpy, scipy, scikit-image, fast-simplification이 필요합니다.
+- `build/dog_build.py` — 강아지 모델(`assets/dog-glb.b64.txt`)을 만드는 스크립트. numpy, scipy, scikit-image, fast-simplification이 필요합니다. 얼굴은 주인의 사진을 따라 이마와 눈썹뼈가 둥글게 솟고, 눈은 그 아래로 조금 들어가 있으며, 주둥이·코·입이 앞으로 나와 있습니다.
 - `build/room_build.py` — 거실을 Blender(`pip install bpy`)로 만들고 Cycles로 조명을 구워 `assets/scene-glb.b64.txt`, `room_*_albedo/lm_*.webp`, `env-hdr.b64.txt`를 씁니다. 예: `python build/room_build.py --res 2048 --lm 1024 --spp 128`
 - `cutscene-src/` — 장소 컷신 부분의 원본. 고친 뒤 `python3 cutbuild.py`를 실행하면 `game.js`의 컷신 구간에 다시 들어갑니다. 장면은 강아지 자세(`C.sit`·`C.down`·`C.low`·`C.up`·`C.paw`)와 입에 물기(`C.carry`)로 씁니다.
 - `tools/` — Playwright 검사 스크립트와 강아지 뷰어(`dogview.html`). 저장소 루트를 `python3 -m http.server 8765`로 띄우고, three.js r147 패키지를 `lib/r147/package/`에 풀어 둔 상태에서 실행합니다.
