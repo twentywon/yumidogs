@@ -14,17 +14,17 @@ const FOODS={
 const BRUSHMAX=50,CARE={shampoo:{n:'샴푸',unit:'개',price:12,pack:1,c:'#6fc3dc',d:'목욕 한 번에 한 개를 써요'}};
 const DECO={plant:{n:'큰 화분',price:25,d:'거실 구석에 두는 시원한 잎사귀 화분',c:'#3f8c3c'},flower:{n:'꽃 화분',price:45,d:'튤립 세 송이 화분',c:'#f04e6a'}};
 const ST=[['hunger','배부름','#f29a3a'],['mood','기분','#ff5d7d'],['clean','청결','#2aa3c6'],['bond','친밀도','#3f9a45']];
-const HINT0={pet:'등을 쓰다듬거나 머리를 살살 긁어 주세요. 이름을 부르면 다가와요.',feed:'사료는 밥그릇에 부어 주고, 간식은 골라서 바닥을 누르면 놓아 줘요. 불러서 손으로 줘도 돼요.',brush:'빗으로 털을 빗겨 주세요. 빗질로는 청결이 절반까지 차고, 그 위로는 목욕을 시켜야 해요.',play:'장난감을 집어 아래로 당겼다 놓으면 날아가요. 멀면 바닥을 눌러 가져오게 해요.'};const HINT=HINT0;
-const CUPS=[{n:'새싹컵',d:'처음 나가는 강아지들의 짧은 물길',len:5,beat:.62,riv:[.24,.27,.29],prize:[15,8,4,2]},
-  {n:'물결컵',d:'제법 빠른 강아지들이 모여요',len:6,beat:.58,riv:[.3,.33,.36],prize:[30,15,8,3]},
-  {n:'파도컵',d:'박자를 거의 완벽하게 맞춰야 이겨요',len:7,beat:.54,riv:[.36,.39,.42],prize:[60,30,15,5]}];
+const HINT0={pet:'말하기 버튼으로 이름을 불러 가까이 오면 등을 쓰다듬거나 머리를 살살 긁어 주세요.',feed:'사료는 밥그릇에 부어 주고, 간식은 골라서 바닥을 누르면 놓아 줘요. 불러서 손으로 줘도 돼요.',brush:'빗으로 털을 빗겨 주세요. 빗질로는 청결이 절반까지 차고, 그 위로는 목욕을 시켜야 해요.',play:'장난감을 집어 아래로 당겼다 놓으면 날아가요. 멀면 바닥을 눌러 가져오게 해요.'};const HINT=HINT0;
+const CUPS=[{n:'새싹컵',d:'짧은 물길이지만 상대들도 만만치 않아요',len:5,beat:.62,riv:[.33,.36,.39],prize:[15,8,4,2]},
+  {n:'물결컵',d:'빠른 강아지들이 모여요. 박자를 꾸준히 맞춰야 해요',len:6,beat:.58,riv:[.4,.43,.46],prize:[30,15,8,3]},
+  {n:'파도컵',d:'박자를 거의 완벽하게 맞춰야 이겨요',len:7,beat:.54,riv:[.47,.5,.53],prize:[60,30,15,5]}];
 const RIV=[{n:'번개',c:'#e8862f',sh:'#d9a066',s:1.02},{n:'느긋이',c:'#8f7be0',sh:'#9a948c',s:.96},{n:'파도',c:'#2f93d0',sh:'#6b4a35',s:1}],SWIMY=-.15;
 const now=()=>Date.now(),cl=v=>Math.max(0,Math.min(100,+v||0)),V=()=>new THREE.Vector3();
 const bat=w=>{const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28>0};
 const jo=(w,a,b)=>w+(bat(w)?a:b);
 const callName=n=>{if(n.length>1&&n.endsWith('이')&&bat(n.slice(0,-1)))return n.slice(0,-1)+'아';return n+(bat(n)?'아':'야')};
 const NM=()=>S&&S.name||'강아지';
-const fresh=()=>({name:'',tut:{st:'name',ack:0},hunger:58,mood:72,clean:46,bond:22,coins:30,shampoo:0,bowl:0,food:{pellet:5,lettuce:4,shrimp:3,berry:1},deco:{plant:true,flower:false},req:{day:'',list:[]},place:{},voice:{name:{n:0,w:[]},tr:{},sk:{}},tip:{},lamp:true,snd:true,wins:0,races:0,plays:0,walks:0,walkM:0,cup:0,best:[0,0,0],born:now()-2*864e5,last:now()});
+const fresh=()=>({name:'',tut:{st:'name',ack:0},hunger:58,mood:72,clean:46,bond:22,coins:30,shampoo:0,bowl:0,food:{pellet:5,lettuce:4,shrimp:3,berry:1},deco:{plant:true,flower:false},toys:{ball:true,bone:false,hand:false,ribbon:false},req:{day:'',list:[]},place:{},voice:{name:{n:0,w:[]},tr:{},sk:{}},tip:{},lamp:true,snd:true,wins:0,races:0,plays:0,walks:0,walkM:0,cup:0,best:[0,0,0],born:now()-2*864e5,last:now()});
 const rugH=(x,z)=>Math.hypot(x+.45,z+.75)<.95?.01:0;
 const stoneH=(x,z)=>{const dx=Math.abs(x-BED.x)/.37,dz=Math.abs(z-BED.z)/.3,r=Math.pow(dx*dx*dx*dx+dz*dz*dz*dz,.25);return r<.7?.04:r<1?.04+.045*Math.sin(Math.PI*(r-.7)/.3):-1};   // the dog bed: a cushion inside a low padded rim
 const poolH=(x,z)=>{const r=Math.hypot(x-POOL.x,z-POOL.z);return r<.58?.008:r<.7?.008+.08*Math.sin(Math.PI*(r-.58)/.12):-1};
@@ -339,6 +339,7 @@ function boot(hot){
   for(const[k]of ST)S[k]=cl(S[k]);
   for(const k in FOODS)S.food[k]=Math.max(0,Math.floor(+S.food[k]||0));
   for(const k in DECO)S.deco[k]=!!S.deco[k];
+  for(const k in TOYS)S.toys[k]=!!S.toys[k];S.toys.ball=true;   // a new dog has only the ball; the other toys are bought at the pet shop
   S.coins=Math.max(0,Math.floor(+S.coins||0));S.wins=+S.wins||0;S.races=+S.races||0;S.plays=+S.plays||0;S.walks=+S.walks||0;S.walkM=+S.walkM||0;S.cup=Math.max(0,Math.min(CUPS.length-1,Math.floor(+S.cup||0)));
   S.best=CUPS.map((c,i)=>Math.max(0,+S.best[i]||0));
   S.bowl=Math.max(0,Math.min(8,Math.floor(+S.bowl||0)));S.name=String(S.name||'').slice(0,8);if(typeof S.tut.st!=='string')S.tut.st='name';S.tut.ack=S.tut.ack?1:0;
@@ -515,7 +516,7 @@ function bowlBuild(){const g=new THREE.Group();g.position.set(BOWL.x,0,BOWL.z);s
 function bowlShow(f){const m=POUR.mound;if(!m)return;const k=f!==undefined?f:Math.min(1,(S.bowl||0)/BOWLN);m.visible=k>.02;const e=.35+.65*k;m.scale.set(.55+.45*e,e,.55+.45*e);m.position.y=.042+.004*k}
 function pourStart(){if(POUR.on||!ready||RC.on||WK.on||pxOn()||BT.on)return;const d=FOODS.pellet;SND.wake();
   if(S.bowl>0){note('밥그릇에 사료가 아직 남아 있어요. 다 먹고 나면 또 부어 주세요.');return}
-  if(S.food.pellet<=0){note(`${jo(d.n,'이','가')} 다 떨어졌어요. 상점에서 사 주세요.`);return}
+  if(S.food.pellet<=0){note(`${jo(d.n,'이','가')} 다 떨어졌어요. 산책 길에 애견용품샵에서 사 와요.`);return}
   S.food.pellet--;endFace(false);closeFan();Object.assign(POUR,{on:true,t:0,fill:0,snd:false});document.body.classList.add('pouring');T.busy=Math.max(T.busy,.3);if(T.sayT<=0)say('!');ui();save()}
 const _pm=new THREE.Matrix4(),_pq=new THREE.Quaternion(),_ps=new THREE.Vector3(1,.7,1.15),_pv=new THREE.Vector3(),_pe=new THREE.Euler();
 // about three seconds: the bag comes down and tips, kibble rattles into the bowl, the bag goes away, and the dog is off to eat
@@ -538,7 +539,7 @@ function bite(f){const d=FOODS[f.t],k=f.bowl?d.count/BOWLN:1;f.bite++;if(f.bite=
   else{f.m.scale.multiplyScalar(.72);f.m.rotation.y+=.6}save()}
 function drop(x,z){if(sel==='pellet'){pourStart();return}
   if(F.length>=12){note('먹이가 충분해요. 먼저 먹을 때까지 기다려 주세요.');return}
-  const d=FOODS[sel];if(S.food[sel]<=0){note(`${jo(d.n,'이','가')} 다 떨어졌어요. 상점에서 사 주세요.`);return}
+  const d=FOODS[sel];if(S.food[sel]<=0){note(`${jo(d.n,'이','가')} 다 떨어졌어요. 산책 길에 애견용품샵에서 사 와요.`);return}
   x=Math.max(-1.8,Math.min(1.8,x));z=Math.max(-1.55,Math.min(.85,z));S.food[sel]--;
   for(let i=0;i<d.count;i++){const m=W.food[sel].clone();m.rotation.y=Math.random()*6.28;scene.add(m);const sp=d.count>1?.08:0;
     F.push({t:sel,x:x+(Math.random()-.5)*sp,z:z+(Math.random()-.5)*sp,y:.5+i*.05,vy:0,land:false,wet:false,m,bite:0,ph:Math.random()*6,dx:(Math.random()-.5)*.02,dz:(Math.random()-.5)*.02})}
@@ -551,7 +552,7 @@ function stepFood(dt){for(const f of F){const pr=Math.hypot(f.x-POOL.x,f.z-POOL.
   if(f.y<=ly){f.y=ly;if(f.vy<-1.6){f.vy*=-.22}else{f.land=true;puff('c',new THREE.Vector3(f.x,f.y+.005,f.z),2,ctex(FOODS[f.t].crumb))}}
   f.m.position.set(f.x,f.y,f.z);f.m.rotation.y+=dt*(f.land?0:4)}}
 function handFeed(){if(T.handFood||T.hideT>0)return;const d=FOODS[sel];
-  if(S.food[sel]<=0){note(`${jo(d.n,'이','가')} 다 떨어졌어요. 상점에서 사 주세요.`);return}
+  if(S.food[sel]<=0){note(`${jo(d.n,'이','가')} 다 떨어졌어요. 산책 길에 애견용품샵에서 사 와요.`);return}
   S.food[sel]--;const m=W.food[sel].clone();scene.add(m);T.handFood={k:sel,m,left:d.bites*d.count,t:-.35};FM.idle=0;ui();save();say('냠?')}
 function handFeedStep(dt){const h=T.handFood,z=size(),d=FOODS[h.k];h.t+=dt;
   const ca=Math.cos(T.a),sa=-Math.sin(T.a);h.m.position.set(T.x+ca*.27*z,T.y+.218*z+Math.sin(tm*3)*.002,T.z+sa*.27*z);h.m.rotation.set(0,T.a+.4,h.k==='lettuce'?.5:0);
@@ -569,6 +570,8 @@ function rub(p){FM.idle=0;
   else{reqHit('pet');S.mood=cl(S.mood+1.4);S.bond=cl(S.bond+.35*(1-S.bond/115));if(Math.random()<.22)puff('h',p,1);T.joy=1;if(T.sayT<=0&&Math.random()<.18)say(['좋아요','헤헤','더 해줘요','기분 최고'][Math.random()*4|0])}}
 function scratch(p){FM.idle=0;reqHit('scratch');T.scr=Math.min(1,T.scr+.35);S.mood=cl(S.mood+1.2);S.bond=cl(S.bond+.45*(1-S.bond/115));if(Math.random()<.25)puff('h',p,1);T.joy=1;
   if(T.sayT<=0&&Math.random()<.22)say(['시원해요','거기거기!','헤헤','좋아요~'][Math.random()*4|0]);if(Math.random()<.2)SND.pant()}
+// touching a dog that has not been called: it may glance round, and the player is told how petting works
+let petTipT=-9;function petTip(){const t=performance.now()/1e3;if(t-petTipT<5)return;petTipT=t;if(T.sayT<=0&&T.hideT<=0)say('응?');note(`말하기 버튼으로 ${jo(NM(),'을','를')} 불러서 가까이 오면 쓰다듬을 수 있어요.`)}
 function tapHead(){FM.idle=0;const shy=FM.on?(S.bond<20?.5:.08):(S.bond<35?1:.3);
   if(Math.random()<shy){T.flinch=1.1;T.busy=Math.max(T.busy,.9);S.mood=cl(S.mood-1);say('깜짝!');SND.hide();hush(`${jo(NM(),'이','가')} 놀라서 털 속에 숨었어요. 등을 문질러 달래 주세요.`)}
   else{T.nod=.9;T.joy=1;S.mood=cl(S.mood+2);S.bond=cl(S.bond+.3);puff('h',headPos(),1);SND.boop();say(FM.on?['안녕!','헤헤','왜 불렀어요?'][Math.random()*3|0]:'안녕!')}}
@@ -797,10 +800,10 @@ function vList(){const N=S.voice.name,li=(b,e,how,p,done)=>`<li${done?' class="d
 
 /* ---------- toys: pick one up when it is close, throw it, the turtle brings it back ---------- */
 const TOYS={
-  ball:{n:'테니스공',d:'통통 튀는 테니스공',r:.033,h:.033,roll:true,co:.02,cy:0,snd:'bounce',e:.68,ew:.7,mu:.06,rr:.36,drag:.08},
-  bone:{n:'뼈다귀',d:'말랑한 고무 뼈다귀',r:.07,h:.02,co:0,cy:Math.PI/2,snd:'squeak',e:.45,ew:.5,mu:.42,drag:.03},
-  hand:{n:'삑삑이 오리',d:'물면 삑 소리가 나는 고무 오리',r:.05,h:.027,co:.02,cy:0,snd:'squeak',e:.4,ew:.45,mu:.5,drag:.03},
-  ribbon:{n:'매듭 밧줄',d:'물고 당기기 좋은 면 밧줄',r:.07,h:.014,co:0,cy:Math.PI/2,snd:'soft',e:.2,ew:.25,mu:.7,drag:.06}};
+  ball:{n:'테니스공',price:0,d:'통통 튀는 테니스공',r:.033,h:.033,roll:true,co:.02,cy:0,snd:'bounce',e:.68,ew:.7,mu:.06,rr:.36,drag:.08},
+  bone:{n:'뼈다귀',price:15,d:'말랑한 고무 뼈다귀',r:.07,h:.02,co:0,cy:Math.PI/2,snd:'squeak',e:.45,ew:.5,mu:.42,drag:.03},
+  hand:{n:'삑삑이 오리',price:22,d:'물면 삑 소리가 나는 고무 오리',r:.05,h:.027,co:.02,cy:0,snd:'squeak',e:.4,ew:.45,mu:.5,drag:.03},
+  ribbon:{n:'매듭 밧줄',price:18,d:'물고 당기기 좋은 면 밧줄',r:.07,h:.014,co:0,cy:Math.PI/2,snd:'soft',e:.2,ew:.25,mu:.7,drag:.06}};
 const REACH=.85;                    // how far from the player a toy can be and still be picked up
 const PL={x:0,z:1.3};               // where the player crouches while playing
 const TY={k:null,g:null,pick:null,p:V(),v:V(),w:V(),st:'free',wet:false,snd:0,rest:0,bl:1};
@@ -1554,7 +1557,7 @@ function rsplash(x,z,n,big){for(let i=0;i<n;i++){const s=new THREE.Sprite(new TH
   s.position.set(x+(Math.random()-.5)*.08,.01,z+(Math.random()-.5)*.18);RS.scene.add(s);RC.fx.push({s,vx:-.2-Math.random()*.3,vy:.25+Math.random()*.35,vz:(Math.random()-.5)*.3,l:.6})}
   while(RC.fx.length>120){const o=RC.fx.shift();RS.scene.remove(o.s);o.s.material.dispose()}}
 function stroke(){if(!RC.on||RC.phase!=='run')return;const c=RC.cup,tr=RC.tr,B_=c.beat,k=Math.round(tr/B_),e=Math.abs(tr-k*B_);
-  const q=k===RC.last?'x':e<.075?'p':e<.16?'g':'m';RC.last=k;
+  const q=k===RC.last?'x':e<.065?'p':e<.14?'g':'m';RC.last=k;
   if(q==='p')RC.combo++;else RC.combo=0;
   const K={p:1.3,g:1,m:.4,x:.25}[q],cost={p:3,g:4.5,m:9,x:10}[q],me=RC.rs[0];
   const base=.22*(1+S.bond/400)*(.8+S.mood/500)*(1+Math.min(8,RC.combo)*.03);
@@ -1611,18 +1614,32 @@ $('again').addEventListener('click',()=>startRace(RC.ci));
 $('other').addEventListener('click',()=>{quitRace();openRace()});
 $('home').addEventListener('click',()=>quitRace());
 
-/* ---------- shop ---------- */
+/* ---------- the pet shop's goods: bought only inside the pet shop on a walk (its shelves, or the keeper's list) ---------- */
+function shopItem(t,k){
+  if(t==='food'){const f=FOODS[k];return{n:`${f.n} ${f.pack}${f.unit}`,p:f.price,have:`지금 ${S.food[k]}${f.unit}`,own:false,d:f.d}}
+  if(t==='care'){const c=CARE[k];return{n:`${c.n} ${c.pack}${c.unit}`,p:c.price,have:`지금 ${S[k]||0}${c.unit}`,own:false,d:c.d}}
+  if(t==='toy'){const y=TOYS[k];return{n:y.n,p:y.price,have:S.toys[k]?'가지고 있어요':'',own:!!S.toys[k],d:y.d}}
+  const d=DECO[k];return{n:d.n,p:d.price,have:S.deco[k]?'집에 있어요':'',own:!!S.deco[k],d:d.d}}
+function buy(t,k){const o=shopItem(t,k);if(o.own||S.coins<o.p)return false;S.coins-=o.p;let msg;
+  if(t==='food'){const f=FOODS[k];S.food[k]+=f.pack;msg=`${f.n} ${f.pack}${jo(f.unit,'을','를')} 샀어요.`}
+  else if(t==='care'){const c=CARE[k];S[k]=(S[k]||0)+c.pack;msg=`${c.n} ${c.pack}${jo(c.unit,'을','를')} 샀어요. 집에 가서 목욕에서 써요.`}
+  else if(t==='toy'){S.toys[k]=true;toyTray();msg=`${jo(TOYS[k].n,'을','를')} 샀어요. 집에서 장난감 목록에 있어요.`}
+  else{S.deco[k]=true;msg=`${jo(DECO[k].n,'을','를')} 샀어요. 집에 가면 방에 놓여 있어요.`}
+  SND.coin();note(msg);ui();if(pxOn())hudPlace();save();return true}
+// one thing on a shelf, as a button in the place's panel
+const shopAct=(t,k)=>{const o=shopItem(t,k);return{t:o.own?o.n:`${o.n} 사기`,sub:o.own?o.have:`${o.p}코인${o.have?' · '+o.have:''}`,dis:o.own?(t==='toy'?'이미 가지고 있어요.':'이미 집에 있어요.'):S.coins<o.p?'코인이 모자라요.':'',go:()=>buy(t,k)}};
 function shop(){
-  const row=(id,ic,n,d,p,own)=>`<div class="it">${ic}<div><b>${n}</b><small>${d}</small></div><button class="buy" data-buy="${id}" ${own||S.coins<p?'disabled':''}>${own?'설치됨':p+' 코인'}</button></div>`;
-  $('shopl').innerHTML='<h3>먹이</h3>'+Object.entries(FOODS).map(([k,f])=>row('food:'+k,fimg(k),`${f.n} ${f.pack}${f.unit}`,`${f.d} · 지금 ${S.food[k]}${f.unit}`,f.price,false)).join('')
-    +'<h3>목욕</h3>'+Object.entries(CARE).map(([k,c])=>row('care:'+k,`<span class="sw" style="background:${c.c}"></span>`,`${c.n} ${c.pack}${c.unit}`,`${c.d} · 지금 ${S[k]||0}${c.unit}`,c.price,false)).join('')
-    +'<h3>장식</h3>'+Object.entries(DECO).map(([k,d])=>row('deco:'+k,`<span class="sw" style="background:${d.c}"></span>`,d.n,d.d,d.price,S.deco[k])).join('');
+  const row=(t,k,ic)=>{const o=shopItem(t,k);return `<div class="it">${ic}<div><b>${o.n}</b><small>${o.d}${o.have&&!o.own?' · '+o.have:''}</small></div><button class="buy" data-buy="${t}:${k}" ${o.own||S.coins<o.p?'disabled':''}>${o.own?o.have:o.p+' 코인'}</button></div>`};
+  $('shopl').innerHTML='<h3>먹이</h3>'+Object.keys(FOODS).map(k=>row('food',k,fimg(k))).join('')
+    +'<h3>장난감</h3>'+Object.keys(TOYS).map(k=>row('toy',k,TIMG[k]?`<img class="ic" src="${TIMG[k]}" alt="">`:'<span class="sw"></span>')).join('')
+    +'<h3>목욕</h3>'+Object.entries(CARE).map(([k,c])=>row('care',k,`<span class="sw" style="background:${c.c}"></span>`)).join('')
+    +'<h3>장식</h3>'+Object.entries(DECO).map(([k,d])=>row('deco',k,`<span class="sw" style="background:${d.c}"></span>`)).join('');
   $('scoin').textContent=S.coins}
-$('shopl').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b||b.disabled)return;const[t,k]=b.dataset.buy.split(':');
-  if(t==='food'){const f=FOODS[k];if(S.coins<f.price)return;S.coins-=f.price;S.food[k]+=f.pack;hush(`${f.n} ${f.pack}${jo(f.unit,'을','를')} 샀어요.`)}
-  else if(t==='care'){const c=CARE[k];if(S.coins<c.price)return;S.coins-=c.price;S[k]=(S[k]||0)+c.pack;hush(`${c.n} ${c.pack}${jo(c.unit,'을','를')} 샀어요. 오른쪽의 목욕에서 써요.`)}
-  else{const d=DECO[k];if(S.coins<d.price||S.deco[k])return;S.coins-=d.price;S.deco[k]=true;hush(`${jo(d.n,'을','를')} 방에 놓았어요.`)}
-  SND.coin();shop();ui();save()});
+$('shopl').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b||b.disabled)return;const[t,k]=b.dataset.buy.split(':');if(buy(t,k))shop()});
+// the toy list at home: only the toys the dog has
+function toyTray(){const L=Object.keys(TOYS).filter(k=>S.toys[k]);
+  $('ttray').innerHTML=L.map(k=>`<button class="fd" data-toy="${k}" aria-pressed="${TY.k===k}">${TIMG[k]?`<img class="ic" src="${TIMG[k]}" alt="">`:'<span class="ic"></span>'}<span>${TOYS[k].n}</span></button>`).join('')
+    +(L.length<Object.keys(TOYS).length?'<p class="tnote">다른 장난감은 산책 길 애견용품샵에서 살 수 있어요.</p>':'')}
 
 /* ---------- name ---------- */
 let rstArm=false;
@@ -1664,19 +1681,19 @@ $('codel').addEventListener('click',()=>{const raw=$('codei').value,o=readCode(r
 
 /* ---------- today's requests: three a day in the turtle's own words, new at 5 a.m., no penalty ---------- */
 const REQD={
-  eat_pellet:{c:'food',t:'사료 먹고 싶어요',how:'먹이에서 사료를 골라 주세요.',goal:1,coins:10},
-  eat_lettuce:{c:'food',t:'아삭한 당근 먹고 싶어요',how:'먹이에서 당근을 골라 주세요.',goal:1,coins:10},
-  eat_shrimp:{c:'food',t:'쫄깃한 육포 먹고 싶어요',how:'먹이에서 육포를 골라 주세요.',goal:1,coins:12},
-  eat_berry:{c:'food',t:'딸기 먹고 싶어요',how:'먹이에서 딸기를 골라 주세요.',goal:1,coins:14},
-  hand:{c:'food',t:'손으로 먹이 받고 싶어요',how:'불러서 가까이 오면 먹이에서 화면을 눌러요.',goal:1,coins:12},
-  fetch:{c:'play',t:'장난감 세 번 물어올래요',how:'장난감을 던지면 물어 와요.',goal:3,coins:15},
-  fetch_ball:{c:'play',t:'공 두 번 물어올래요',how:'장난감에서 공을 골라 던져 주세요.',goal:2,coins:15},
-  pet:{c:'care',t:'등 많이 쓰다듬어 주세요',how:'강아지의 등을 문질러 주세요. 불러 놓고 만지면 언제든 쓰다듬을 수 있어요.',goal:30,coins:10},
-  scratch:{c:'care',t:'머리 살살 긁어 주세요',how:'강아지의 머리를 문질러 주세요.',goal:12,coins:10},
-  shine:{c:'care',t:'목욕으로 반짝반짝 씻겨 주세요',how:'오른쪽의 목욕에서 헹구기까지 마쳐요. 샴푸가 한 개 필요해요.',goal:1,coins:15},
-  race:{c:'out',t:'경주 한 번 나가 볼래요',how:'오른쪽의 경주에서 끝까지 헤엄쳐요.',goal:1,coins:15}};
+  eat_pellet:{c:'food',t:'사료 먹고 싶어요',how:'먹이에서 사료를 골라 주세요.',goal:1,coins:5},
+  eat_lettuce:{c:'food',t:'아삭한 당근 먹고 싶어요',how:'먹이에서 당근을 골라 주세요.',goal:1,coins:5},
+  eat_shrimp:{c:'food',t:'쫄깃한 육포 먹고 싶어요',how:'먹이에서 육포를 골라 주세요.',goal:1,coins:6},
+  eat_berry:{c:'food',t:'딸기 먹고 싶어요',how:'먹이에서 딸기를 골라 주세요.',goal:1,coins:7},
+  hand:{c:'food',t:'손으로 먹이 받고 싶어요',how:'불러서 가까이 오면 먹이에서 화면을 눌러요.',goal:1,coins:6},
+  fetch:{c:'play',t:'장난감 세 번 물어올래요',how:'장난감을 던지면 물어 와요.',goal:3,coins:8},
+  fetch_ball:{c:'play',t:'공 두 번 물어올래요',how:'장난감에서 공을 골라 던져 주세요.',goal:2,coins:8},
+  pet:{c:'care',t:'등 많이 쓰다듬어 주세요',how:'이름을 불러 가까이 오면 등을 문질러 주세요.',goal:30,coins:5},
+  scratch:{c:'care',t:'머리 살살 긁어 주세요',how:'이름을 불러 가까이 오면 머리를 문질러 주세요.',goal:12,coins:5},
+  shine:{c:'care',t:'목욕으로 반짝반짝 씻겨 주세요',how:'오른쪽의 목욕에서 헹구기까지 마쳐요. 샴푸가 한 개 필요해요.',goal:1,coins:8},
+  race:{c:'out',t:'경주 한 번 나가 볼래요',how:'오른쪽의 경주에서 끝까지 헤엄쳐요.',goal:1,coins:8}};
 for(const st of VILLAGE.stops)if(st.id!=='home')   // VSTOP is set up further down, so read the village data itself
-  REQD['walk_'+st.id]={c:'out',t:`${st.n}까지 산책 가요`,how:`산책 길에 ${jo(st.n,'을','를')} 넣어 주세요.`,goal:1,coins:20};
+  REQD['walk_'+st.id]={c:'out',t:`${st.n}까지 산책 가요`,how:`산책 길에 ${jo(st.n,'을','를')} 넣어 주세요.`,goal:1,coins:10};
 const reqDay=()=>{const d=new Date(now()-5*36e5);return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
 function rng(a){a>>>=0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function reqMake(day){const r=rng(parseInt(hash5(day+'|'+S.born),36)),cats=['food','play','care','out'];cats.splice(r()*4|0,1);
@@ -1738,7 +1755,7 @@ function vpath(a,b){const D={[a]:0},P={},Q=new Set([a]),done=new Set();
     for(const [v,d] of VADJ[u]){if(done.has(v))continue;const nd=D[u]+d;if(D[v]===undefined||nd<D[v]){D[v]=nd;P[v]=u;Q.add(v)}}}
   const out=[b];while(out[0]!==a)out.unshift(P[out[0]]);return out}
 const WEV={
-  bakery:{say:'고소한 냄새!',msg:'빵집 아저씨가 갓 구운 빵 부스러기를 나눠 줬어요.',g:{hunger:8,mood:4},fx:'h'},
+  bakery:{say:'새 장난감 냄새!',msg:'애견용품샵 곰 사장님이 문 앞에서 반갑게 맞아 줬어요.',g:{mood:4},fx:'h'},
   flower:{say:'꽃향기 좋아요',msg:'꽃집 앞 화분에 코를 대고 꽃향기를 맡았어요.',g:{mood:7},fx:'petal'},
   pond:{say:'시원해요!',msg:'연못가에서 물에 발을 담갔어요. 몸이 깨끗해졌어요.',g:{clean:10,mood:4},fx:'drop'},
   play:{say:'신난다!',msg:'놀이터 모래밭에서 신나게 뛰어놀았어요.',g:{mood:9,hunger:-3},fx:'h'},
@@ -1746,7 +1763,7 @@ const WEV={
   tree:{say:'그늘이 좋아요',msg:'정자나무 그늘에서 한숨 쉬어 갔어요.',g:{mood:4,bond:2},fx:'z'},
   friend:{say:'페더스야, 안녕!',msg:'친구 페더스가 집 앞으로 마중 나왔어요.',g:{mood:4,bond:1},fx:'h'},
   home:{say:'다녀왔어요!',msg:'',g:{},fx:'h'}};
-const WPRE=[{n:'빵집 다녀오기',s:['bakery','home']},{n:'공원 한 바퀴',s:['pond','play','home']},{n:'마을 한 바퀴',s:['bakery','flower','garden','friend','home']}];
+const WPRE=[{n:'애견용품샵 다녀오기',s:['bakery','home']},{n:'공원 한 바퀴',s:['pond','play','home']},{n:'마을 한 바퀴',s:['bakery','flower','garden','friend','home']}];
 const WP={stops:['home'],legs:[]};
 const WK={on:false,phase:'',pts:[],cum:[],len:0,marks:[],mi:0,s:0,x:0,y:0,z:0,a:0,v:0,ph:0,fast:false,t:0,vt:0,coins:[],gain:{},seen:{},zm0:1,yaw:0,yawOff:0,pitch:0,lastDrag:-9,drag:null,cp:V(),cl:V(),fx:[],walked:0,fr:null};
 let VW=null,VWload=null;
@@ -2138,6 +2155,18 @@ function vCutBoxes(geo,B){const p=geo.attributes.position,ix=geo.index;if(!ix)re
     for(const b of B)if(Math.abs(x-b[0])<b[3]+.06&&Math.abs(z-b[2])<b[5]+.06&&y>b[1]-.1&&y<b[1]+b[4]+.1){hit=true;break}
     if(!hit)out.push(a[i],a[i+1],a[i+2])}
   geo.setIndex(out)}
+// outside the pet shop (once the bakery): the loaves on the crate and on the stand go, and pet goods take their place
+const VSHOPCUT=[[-17,.47,2.5,.85,.16,.3],[-11.1,.78,2.25,.75,.16,.5]];
+function vShopFront(s){const g=new THREE.Group();g.name='shop_front';s.add(g);const M=(c,r)=>new THREE.MeshStandardMaterial({color:lc(c),roughness:r==null?.7:r});
+  const add=(geo,c,x,y,z,o)=>{const m=new THREE.Mesh(geo,typeof c==='string'?M(c):c);m.position.set(x,y,z);if(o&&o.ry)m.rotation.y=o.ry;if(o&&o.rz)m.rotation.z=o.rz;if(o&&o.p)o.p.add(m);else g.add(m);return m};
+  // bags of kibble on the low crate, a white label and a paw on the front of each
+  [[-17.45,'#e8913a',.1],[-17.05,'#4f8fc0',-.08],[-16.62,'#7fb069',.06]].forEach(([x,c,ry])=>{const b=add(new THREE.BoxGeometry(.24,.34,.12),c,x,.48+.17,2.5,{ry});
+    add(new THREE.PlaneGeometry(.15,.11),'#fffbef',0,.05,-.0605,{p:b}).rotation.y=Math.PI;add(new THREE.CircleGeometry(.025,16),c,0,.06,-.0615,{p:b}).rotation.y=Math.PI});
+  // a wicker tub of tennis balls and two chews on the stand
+  add(new THREE.CylinderGeometry(.24,.2,.16,24),'#b98a58',-11.25,.79+.08,2.25);add(new THREE.TorusGeometry(.235,.018,8,28),'#8d6239',-11.25,.95,2.25).rotation.x=Math.PI/2;
+  const ball=M('#cfe24a',.85);for(let i=0;i<9;i++){const a=i*2.4,r=i?.06+(i%3)*.05:0;add(new THREE.SphereGeometry(.045,14,10),ball,-11.25+Math.cos(a)*r,.95+(i%2)*.02,2.25+Math.sin(a)*r)}
+  for(const [x,ry] of [[-10.72,.4],[-10.55,-.5]]){const q=new THREE.Group();q.position.set(x,.81,2.15);q.rotation.y=ry;g.add(q);add(new THREE.CylinderGeometry(.022,.022,.2,10),'#f3e4c8',0,0,0,{p:q,rz:Math.PI/2});for(const sx of [-1,1])for(const sz of [-1,1])add(new THREE.SphereGeometry(.03,10,8),'#f3e4c8',sx*.1,0,sz*.022,{p:q})}
+  return g}
 function buildVillage(g,lms,tiles,splat){
   const s=new THREE.Scene(),C=h=>lc(h),skyH=C('#d6e8f2'),skyZ=C('#4f93d0'),gnd=C('#8a9a72');
   s.userData.sky=1;s.fog=new THREE.Fog(new THREE.Color('#cfe2ea'),60,175);
@@ -2167,9 +2196,10 @@ function buildVillage(g,lms,tiles,splat){
     const mn=(o.material&&o.material.name)||'';if(mn==='v_terrain'&&o.geometry.attributes.color)o.geometry.deleteAttribute('color');
     if(mn==='v_roof'||mn==='v_paint')vRetint(o.geometry,mn==='v_roof');
     if(PLANTS.P&&grp==='vg_props'&&mn==='v_leaf'&&VG.shrubs)vCutBoxes(o.geometry,VG.shrubs);
+    if(grp==='vg_props'&&mn==='v_paint')vCutBoxes(o.geometry,VSHOPCUT);   // the baker's loaves outside what is now the pet shop
     if(PLANTS.P&&grp==='vg_far'){o.visible=false;return}
     o.material=matFor(grp.startsWith('vg_ground')?'vg_ground':grp.startsWith('water_stream')?'water_stream':grp,mn);o.castShadow=o.receiveShadow=false;if(mn==='v_water')o.renderOrder=2});
-  s.add(root);
+  s.add(root);vShopFront(s);
   if(PLANTS.P){ // the trees: instanced from the shared prototypes, in place of the baked low-poly ones
     root.traverse(o=>{if(o.isMesh&&/^vg_trees/.test(o.name||(o.parent&&o.parent.name)||''))o.visible=false});
     const hs=i=>{const v=Math.sin(i*12.9898+4.1)*43758.5453;return v-Math.floor(v)},KIND={round:['round_a','round_b','round_c'],pine:['pine_a','pine_b'],willow:['willow'],street:['street'],big:['big']};
@@ -2295,9 +2325,8 @@ function hudWalk(){const m=WK.marks[WK.mi+1],e=WK.enc;let t;
 
 /* --- things to do where the walk stops: at each place on the course, and at little surprises by the road --- */
 const WACT={
-  bakery:[{n:'빵 냄새 맡기',an:'sniff',d:2.2,say:'킁킁… 고소해!',g:{mood:2},fx:'h'},
-    {n:'빵 사 먹기',cost:3,an:'eat',d:2.6,say:'냠냠, 폭신폭신!',msg:'갓 구운 모닝빵을 사서 맛있게 먹었어요.',g:{hunger:12,mood:3},fx:'crumb'},
-    {n:'아저씨께 인사',an:'nod',d:1.7,say:'안녕하세요!',msg:'빵집 아저씨가 창문 너머로 손을 흔들어 줬어요.',g:{bond:1},fx:'h'}],
+  bakery:[{n:'진열창 구경',an:'sniff',d:2.2,say:'킁킁… 새 장난감!',g:{mood:2},fx:'h'},
+    {n:'사장님께 인사',an:'nod',d:1.7,say:'안녕하세요!',msg:'애견용품샵 곰 사장님이 창문 너머로 손을 흔들어 줬어요.',g:{bond:1},fx:'h'}],
   flower:[{n:'꽃향기 맡기',an:'sniff',d:2.2,say:'음~ 향긋해',g:{mood:3},fx:'petal'},
     {n:'꽃잎 날리기',an:'hop',d:2.1,say:'와아!',g:{mood:4},fx:'petals'},
     {n:'꽃집 언니께 인사',an:'nod',d:1.7,say:'안녕하세요!',msg:'꽃집 언니가 머리에 꽃잎 하나를 얹어 줬어요.',g:{bond:1},fx:'petal'}],
@@ -2660,8 +2689,8 @@ cv.addEventListener('pointerdown',e=>{if(!ready)return;e.preventDefault();SND.wa
   if(RC.on){stroke();return}
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
   FM.idle=0;
-  // a dog that has been called is petted by touching it, whichever tool is out (except the brush, which brushes)
-  const called=FM.on&&FM.arr,onDog=called&&mode!=='brush'&&mode!=='pet'&&!!cast(e,[...W.hitHead,...W.hitBody]),pet=mode==='pet'||onDog;
+  // the dog can be petted only once it has been called and has come up close; then touching it pets it, whichever tool is out (except the brush, which brushes)
+  const called=FM.on&&FM.arr,onDog=called&&mode!=='brush'&&mode!=='pet'&&!!cast(e,[...W.hitHead,...W.hitBody]),pet=called&&mode!=='brush';
   if(mode==='play'&&!onDog){if(!TY.g)return;
     if(cast(e,[TY.pick])){if(canGrab())grabToy(e);else note('손이 닿지 않아요. 바닥을 누르면 가져와요.');return}
     lookStart(e,()=>{if(TY.st==='free'&&!toyNear()){if(T.tired>0){if(T.sayT<=0)say('좀 쉴래요')}else{FT.st='go';FT.t=0;FT.delay=.2;hush('“가져와!”');if(T.sayT<=0)say('네!')}}
@@ -2670,10 +2699,11 @@ cv.addEventListener('pointerdown',e=>{if(!ready)return;e.preventDefault();SND.wa
   if(mode==='feed'&&!onDog){if(FM.on&&FM.arr){handFeed();return}lookStart(e,u=>{const h=cast(u,W.pick);if(h)drop(h.point.x,h.point.z)});return}
   const ht=cast(e,[...W.hitHead,...W.hitBody]),onHead=!!ht&&W.hitHead.includes(ht.object),pj=gestOK()&&!onHead?pawAt(e.clientX,e.clientY):-1,
     mk=head=>({x:e.clientX,y:e.clientY,a:0,m:0,head,t:performance.now(),t0:e.timeStamp||performance.now(),x0:e.clientX,y0:e.clientY,paw:pj,pts:[[e.clientX,e.clientY]],done:false});
+  if(ht&&!pet&&mode!=='brush'){petTip();return}
   if(!ht&&pj>=0){drag=mk(false);T.busy=Math.max(T.busy,.8);handAt(e.clientX,e.clientY,true);return}   // a front paw taken in the hand
   if(ht&&pet&&onHead&&T.hide<.5){drag=mk(true);handAt(e.clientX,e.clientY,true);return}
   if(ht){drag=mk(false);T.busy=Math.max(T.busy,.8);handAt(e.clientX,e.clientY,mode!=='brush');if(mode==='brush'){const hb=cast(e,W.hitBody);brushTo(hb,0);if(!hb)brushTo(ht,0);rub(ht.point)}return}
-  if(mode==='pet'&&!FM.on)lookStart(e,u=>{const h=cast(u,W.pick);if(S.bond>=30&&T.hideT<=0&&h){T.tx=Math.max(-1.75,Math.min(1.85,h.point.x));T.tz=Math.max(-1.5,Math.min(.85,h.point.z));T.idle=3;say('가요!')}else if(S.bond<30)hush('강아지를 쓰다듬거나 말하기 버튼으로 이름을 불러 보세요.')});
+  if(mode==='pet'&&!FM.on)lookStart(e,u=>{const h=cast(u,W.pick);if(S.bond>=30&&T.hideT<=0&&h){T.tx=Math.max(-1.75,Math.min(1.85,h.point.x));T.tz=Math.max(-1.5,Math.min(.85,h.point.z));T.idle=3;say('가요!')}else if(S.bond<30)hush('말하기 버튼으로 이름을 불러 가까이 오게 해 보세요.')});
   else if(mode==='brush')lookStart(e,()=>hush('강아지 털 위를 문질러 주세요.'))});
 /* while the turtle is called (and being petted), what the hand does on it leads it into a trick:
    a quick push up, down or sideways, a front paw lifted, two taps on the shell, a circle drawn on it, the head shaken left and right;
@@ -2761,7 +2791,6 @@ appInit();
 $('bookb').addEventListener('click',()=>{vList();show('book')});$('bookb2').addEventListener('click',()=>{closeAll();vList();show('book')});
 $('reqb').addEventListener('click',()=>{reqEnsure();reqList();show('req')});
 $('raceb').addEventListener('click',openRace);
-$('shopb').addEventListener('click',()=>{shop();show('shop')});
 $('nmb').addEventListener('click',()=>{ui();gfxLabel();show('stat')});$('nm2').addEventListener('click',openName);
 document.addEventListener('click',e=>{const ov=e.target.closest('.ov');if(!ov)return;if(e.target.closest('[data-close]')||e.target===ov){if(ov.id==='ov-res')quitRace();else if(ov.id==='ov-wres')endWalk();else closeAll()}});
 document.addEventListener('keydown',e=>{
@@ -2899,7 +2928,7 @@ function bathHud(){const B=BT;document.querySelectorAll('#bsteps li').forEach((l
   if(key!==B.hk){B.hk=key;$('bhint').textContent=h}$('bquit').textContent=B.st>2?'집으로 돌아가기':'그만하기'}
 function openBath(){if(!ready||RC.on||WK.on||pxOn()||BT.on||BT.busy)return;closeFan();endFace(false);
   if(S.clean>=95){note(`${jo(NM(),'은','는')} 아직 깨끗해요. 털이 좀 더 지저분해지면 씻겨 주세요.`);return}
-  if((S.shampoo||0)<1){note('샴푸가 없어요. 상점에서 샴푸를 사면 목욕을 시킬 수 있어요.');shop();show('shop');return}
+  if((S.shampoo||0)<1){note('샴푸가 없어요. 산책 길에 애견용품샵에 들러 샴푸를 사 오면 목욕을 시킬 수 있어요.');return}
   BT.busy=true;closeAll();noteOff();SND.wake();SND.whoosh&&SND.whoosh();if(TY.st==='held'){TY.st='free';handAt(0,0,false)}dropFromMouth();
   const fd=$('pfade');fd.classList.add('on');
   setTimeout(()=>{const B=BT,b=buildBath();Object.assign(B,{on:true,busy:false,st:0,z:[0,0,0],t:0,hold:0,dn:false,mv:0,acc:0,zi:-1,em:0,used:false,snd:0,ear:0,shut:0,wag:.3,wet:0,dirt:Math.pow(Math.max(0,1-S.clean/70),1.3),q:null,hk:'',quitT:0,sayT:1.5});
@@ -3274,20 +3303,19 @@ PTD.board=(x,w,h)=>{for(let i=0;i<4;i++){x.fillStyle=['#e9dcc7','#f1e6d3','#e3d4
 function pwains(g,w,d,x,z,h,col,cap){const lx=w>d;pbx(g,w,h,d,pmt('board',(lx?w:d)/.44,1,{c:col}),x,0,z);pbx(g,w+(lx?0:.03),.028,d+(lx?.03:0),cap,x,h,z);pbx(g,w+(lx?0:.02),.06,d+(lx?.02:0),cap,x,0,z)}
 function ppic(g,x,y,z,w,h,ry,draw){const t=canvasTex(128,96,draw);t.encoding=THREE.sRGBEncoding;const q=new THREE.Group();q.position.set(x,y,z);q.rotation.y=ry||0;g.add(q);pbx(q,w+.04,h+.04,.02,'#8d6239',0,-h/2-.02,0);const m=pmk(q,new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.9}),0,0,.012,{ns:true});m.userData.keep=1;m.userData.noCut=1;return q}
 
-PUP.bakery=(P,s)=>{const d=new THREE.Group();s.add(d);const W='#c79a68',W2='#8d6239';
+PUP.bakery=(P,s)=>{const d=new THREE.Group();s.add(d);const W='#a9c4b4',W2='#5f8574';
   pwains(d,3.6,.1,0,-1.375,.42,W,W2);pwains(d,.1,6,-1.755,1.6,.42,W,W2);pwains(d,.1,6,1.755,1.6,.42,W,W2);
   // bunting across the back wall
-  {const cols=['#e8564a','#ffd23f','#7fc8a8','#fffbef','#f39aa8'],tri=new THREE.Shape();tri.moveTo(-.065,0);tri.lineTo(.065,0);tri.lineTo(0,-.15);tri.closePath();const tg=new THREE.ShapeGeometry(tri);
+  {const cols=['#2f6f62','#ffd23f','#7fc8a8','#fffbef','#f39aa8'],tri=new THREE.Shape();tri.moveTo(-.065,0);tri.lineTo(.065,0);tri.lineTo(0,-.15);tri.closePath();const tg=new THREE.ShapeGeometry(tri);
     const pts=pswag(-1.7,1.7,1.63,-1.365,21,.1,(p,i)=>{if(i>0&&i<21)pmk(d,tg,pm(cols[i%5],.9),p.x,p.y,p.z+.004,{ns:true})});ptube(d,pts,.005,'#6b4a2e')}
-  // shelves of bread on the back wall: brackets, round loaves with a scored top, tin loaves, pretzels, a rack of baguettes
+  // shelves on the back wall: bags of kibble, stacks of tins, jars of treats
   for(const y of [.75,1.05]){pbx(d,1.66,.035,.22,pmt('plank',2,.4,{c:'#9a6b40'}),-.3,y,-1.3);for(const x of [-1.05,-.3,.45])pbx(d,.03,.1,.16,W2,x,y-.1,-1.31);
-    for(let i=0;i<6;i++){const x=-.98+i*.27,k=(i+(y>1?1:0))%3,c=['#d99a52','#c4823e','#e2b06a'][i%3];
-      if(k===0){psp(d,.075,c,x,y+.075,-1.3,{s:[1.15,.72,1]});for(const dx of [-.03,0,.03])pbx(d,.008,.012,.09,'#f3d9a8',x+dx,y+.118-Math.abs(dx)*.3,-1.3,{ry:.5})}
-      else if(k===1){prb(d,.17,.09,.1,.04,pm(c,.8),x,y+.035,-1.3);pbx(d,.12,.006,.07,'#f3d9a8',x,y+.123,-1.3)}
-      else{for(const sx of [-1,1])pmk(d,new THREE.TorusGeometry(.03,.012,6,12),pm('#b9722f'),x+sx*.028,y+.075,-1.3);pmk(d,new THREE.TorusGeometry(.055,.013,6,14,Math.PI),pm('#b9722f'),x,y+.07,-1.3,{rz:Math.PI})}}}
-  // framed pictures and a wall clock that keeps the real time
-  ppic(d,.62,1.3,-1.375,.3,.22,0,(x,w,h)=>{x.fillStyle='#f6ecd6';x.fillRect(0,0,w,h);x.fillStyle='#d99a52';x.beginPath();x.ellipse(64,58,40,22,0,0,7);x.fill();x.strokeStyle='#f3d9a8';x.lineWidth=4;for(const dx of [-16,0,16]){x.beginPath();x.moveTo(56+dx,44);x.lineTo(70+dx,66);x.stroke()}
-    x.strokeStyle='#c9b08a';x.lineWidth=3;for(const dx of [-14,6,26]){x.beginPath();x.moveTo(58+dx,28);x.bezierCurveTo(52+dx,20,66+dx,16,58+dx,8);x.stroke()}});
+    for(let i=0;i<6;i++){const x=-.98+i*.27,k=(i+(y>1?1:0))%3,c=['#e8913a','#4f8fc0','#d9473b','#7fb069','#f2c14e','#9b6fc0'][(i+(y>1?3:0))%6];
+      if(k===0){prb(d,.15,.2,.07,.025,pm(c,.7),x,y+.0175,-1.29);pbx(d,.09,.07,.004,'#fffbef',x,y+.09,-1.253,{ns:true});psl(d,.014,c,x,y+.125,-1.25,{s:[1,1,.3]})}
+      else if(k===1){for(const dx of [-.05,0,.05])pcy(d,.022,.022,.05,c,x+dx,y+.0175,-1.28);for(const dx of [-.025,.025])pcy(d,.022,.022,.05,c,x+dx,y+.0675,-1.28)}
+      else{pcy(d,.04,.04,.07,'#b5793f',x,y+.022,-1.28);pcy(d,.045,.045,.11,pm('#dfeef2',.1,{transparent:true,opacity:.4}),x,y+.0175,-1.28);pcy(d,.047,.047,.018,c,x,y+.127,-1.28)}}}
+  // a framed paw print and a wall clock that keeps the real time
+  ppic(d,.62,1.3,-1.375,.3,.22,0,(x,w,h)=>{x.fillStyle='#f6f1e4';x.fillRect(0,0,w,h);x.fillStyle='#2f6f62';x.beginPath();x.ellipse(64,60,20,17,0,0,7);x.fill();for(const [cx,cy,r] of [[40,40,8],[54,30,8.5],[74,30,8.5],[88,40,8]]){x.beginPath();x.ellipse(cx,cy,r*.8,r,0,0,7);x.fill()}});
   {const cx=1.22,cy=1.38,cz=-1.372;pcy(d,.115,.115,.02,W2,cx,cy-.01,cz,{rx:Math.PI/2},28);const f=canvasTex(128,128,(x,w,h)=>{x.fillStyle='#fffaf0';x.beginPath();x.arc(64,64,62,0,7);x.fill();x.fillStyle='#5a3a22';for(let i=0;i<12;i++){const a=i/12*6.283;x.beginPath();x.arc(64+Math.sin(a)*50,64-Math.cos(a)*50,i%3?2.5:5,0,7);x.fill()}});f.encoding=THREE.sRGBEncoding;
     const fm=pmk(s,new THREE.CircleGeometry(.1,28),new THREE.MeshStandardMaterial({map:f,roughness:.8}),cx,cy,cz+.012,{ns:true});fm.userData.noCut=1;
     const hand=(l,w)=>{const q=new THREE.Group();q.position.set(cx,cy,cz+.016);s.add(q);const m=pbx(q,w,l,.004,'#3a2a20',0,-l*.12,0,{ns:true});m.userData.noCut=1;return q},hh=hand(.055,.012),mh=hand(.085,.008);
@@ -3297,18 +3325,13 @@ PUP.bakery=(P,s)=>{const d=new THREE.Group();s.add(d);const W='#c79a68',W2='#8d6
     pmk(d,new THREE.CylinderGeometry(.012,.012,1.16,8),W2,-1.72,1.11,z0,{rx:Math.PI/2});for(const sg of [-1,1])psl(d,.022,W2,-1.72,1.11,z0+sg*.58);
     pbx(d,.07,.025,.86,'#fffbef',-1.72,.445,z0);pcy(d,.035,.028,.05,'#c96f4a',-1.72,.47,z0+.2);psl(d,.04,'#62ad52',-1.72,.55,z0+.2);psl(d,.016,'#ff7aa2',-1.715,.585,z0+.21);
     pshaft(s,[[-1.74,1.0,z0-.34],[-1.74,1.0,z0+.34],[-1.74,.5,z0+.34],[-1.74,.5,z0-.34]],[[-.72,0,z0-.2],[-.72,0,z0+.5],[-1.22,0,z0+.42],[-1.22,0,z0-.28]],'#fff0c4',.024);pdust(P,s,[-1.7,-.75,.08,1.0,z0-.3,z0+.5],26)}
-  // lamps over the counter, jars on a shelf, the peel by the oven, a taller chimney, sacks of flour in the corner
-  plampHang(d,s,-1.02,1.34,-.82,'#e8564a');plampHang(d,s,.38,1.34,-.82,'#f1b24a');{const l=new THREE.PointLight(0xffd9a0,.45,3);l.position.set(-.3,1.2,-.7);s.add(l)}
+  // lamps over the counter, treat jars on a shelf, sacks of kibble in the corner, a bell and a jar on the till
+  plampHang(d,s,-1.02,1.34,-.82,'#2f6f62');plampHang(d,s,.38,1.34,-.82,'#f1b24a');{const l=new THREE.PointLight(0xffe6c0,.45,3);l.position.set(-.3,1.2,-.7);s.add(l)}
   pbx(d,.14,.025,.7,pmt('plank',1,.3,{c:'#9a6b40'}),1.71,.95,.85);['#e8394a','#f0a83c','#7a4a8a','#d9c36a'].forEach((c,i)=>{const z=.6+i*.16;pcy(d,.04,.04,.085,pm(c,.35),1.71,.975,z);pcy(d,.042,.042,.014,'#fffbef',1.71,1.06,z);pbx(d,.002,.03,.05,'#fffbef',1.668,1.0,z)});
-  {const q=new THREE.Group();q.position.set(1.72,0,-.44);q.rotation.z=.1;d.add(q);pcy(q,.012,.012,.95,'#b98a58',0,0,0);prb(q,.03,.2,.18,.012,pm('#c9a06c'),0,.95,0)}
-  pcy(d,.05,.05,.7,'#8a3f2c',1.5,1.08,-.9);pcy(d,.065,.065,.03,'#6b4a3a',1.5,1.75,-.9);
-  for(const [x,y,z,ry] of [[-1.56,0,-1.2,.2],[-1.34,0,-1.24,-.3],[-1.47,.15,-1.22,1.3]]){prb(d,.24,.16,.18,.06,pm('#efe6d2',.95),x,y,z,{ry});pbx(d,.2,.03,.186,'#8fb7d6',x,y+.065,z,{ry})}
-  // on the table: a teapot, a cup, a little vase; a bell and a jar on the till
-  psl(d,.045,'#fffbef',.6,.495,.37,{s:[1,.85,1]});pcone(d,.012,.05,'#fffbef',.555,.49,.37,{rz:1.1},8);psl(d,.012,'#e8564a',.6,.537,.37);pcy(d,.028,.022,.04,'#fffbef',.88,.45,.33);pcy(d,.024,.024,.003,'#7a4a2a',.88,.487,.33);
-  pcy(d,.022,.028,.06,'#8fc4d6',.9,.45,.56);pcy(d,.004,.004,.07,'#3f8a3a',.9,.51,.56);psl(d,.02,'#ffd23f',.9,.59,.56,{s:[1,.5,1]});
+  for(const [x,y,z,ry] of [[-1.56,0,-1.2,.2],[-1.34,0,-1.24,-.3],[-1.47,.15,-1.22,1.3]]){prb(d,.24,.16,.18,.06,pm('#efe6d2',.95),x,y,z,{ry});pbx(d,.2,.03,.186,'#e8913a',x,y+.065,z,{ry})}
   psl(d,.022,'#d9b25e',.9,.39,-.72,{s:[1,.7,1]});pcy(d,.03,.03,.06,pm('#f39aa8',.3),.6,.375,-.72);pcy(d,.032,.032,.01,'#fffbef',.6,.435,-.72);
   pmerge(d);
-  for(const [x,z,w,dd] of [[-.3,-.95,1.95,.85],[.75,-.8,.75,.7],[1.35,-.9,1.0,.95],[.75,.45,.5,.5],[.33,.45,.36,.36],[1.17,.45,.36,.36],[-1.45,.45,.85,1.0],[-1.28,-.95,.4,.4],[-1.56,1.28,.42,.42],[1.56,1.28,.42,.42],[-1.46,-1.2,.6,.45],[.75,-1.1,.6,.5]])pao(s,x,z,w,dd)};
+  for(const [x,z,w,dd] of [[-.3,-.95,1.95,.85],[.75,-.8,.75,.7],[1.35,-.9,.85,.7],[.75,.45,.75,.75],[-1.45,.45,.85,1.0],[-1.28,-.95,.5,.45],[-1.56,1.28,.42,.42],[1.56,1.28,.42,.42],[-1.46,-1.2,.6,.45],[.75,-1.1,.6,.5]])pao(s,x,z,w,dd)};
 
 PUP.flower=(P,s)=>{const d=new THREE.Group();s.add(d);const W='#a9cfae',W2='#6f9f7a',L1='#4f9a45',L2='#62ad52';
   pwains(d,3.6,.1,0,-1.375,.42,W,W2);pwains(d,.1,6,-1.755,1.6,.42,W,W2);pwains(d,.1,6,1.755,1.6,.42,W,W2);
@@ -4034,65 +4057,75 @@ function pnpc(s,x,z,ry,kind){const g=new THREE.Group();g.position.set(x,0,z);g.r
   psp(g,.2,c,0,.24,0,{s:[1,1.1,.9]});psp(g,.14,c,0,.55,0);for(const sx of [-1,1]){psp(g,.06,c,sx*.19,.3,.07,{s:[.8,1.5,.8],rz:sx*.5});psp(g,.024,'#f7a8b0',sx*.085,.515,.112,{s:[1,.7,.4]})}psp(g,.1,'#fff4e2',0,.2,.15,{s:[1,1.1,.5]});
   for(const sx of [-1,1]){psp(g,.018,'#2a1d14',sx*.05,.58,.12);if(kind==='bunny')psp(g,.045,c,sx*.05,.78,-.01,{s:[.55,2.1,.5]});else psp(g,.05,c,sx*.1,.67,0)}
   psp(g,.03,kind==='bunny'?'#f39aa8':'#3a2a20',0,.53,.135);
-  if(kind==='bear'){pcy(g,.09,.08,.1,'#ffffff',0,.64,0);psp(g,.11,'#ffffff',0,.78,0,{s:[1,.7,1]})}
+  if(kind==='bear'){pbx(g,.3,.24,.02,'#2f6f62',0,.1,.17);pbx(g,.12,.07,.005,'#fffbef',0,.2,.183,{ns:true});for(const sx of [-1,1])pbx(g,.02,.16,.012,'#2f6f62',sx*.11,.3,.165,{rz:sx*.25})}   // the pet shop's keeper, in a green apron
   if(kind==='bunny')pbx(g,.3,.2,.02,'#7fc8a8',0,.12,.17);
   g.userData.bob=Math.random()*6;return g}
 function pnpcBob(g){if(g)g.position.y=Math.abs(Math.sin(tm*1.6+g.userData.bob))*.012}
 const pcapLeft=(st,k,cap)=>Math.max(0,cap-(pday(st)[k]||0));
 const pcapHit=(st,k)=>{const n=pday(st);n[k]=(n[k]||0)+1};
 
-/* ======================= 빵집 ======================= */
-const BREAD=[{k:'bun',n:'소보로빵',c:3,h:15,m:3},{k:'cro',n:'크루아상',c:5,h:22,m:5},{k:'cake',n:'딸기 케이크',c:8,h:25,m:12,b:1}];
-PLD.bakery={n:'빵집',bounds:[-1.45,1.45,-.5,1.05],start:[0,.95,Math.PI/2],sky:['#f3e3c8','#f7ecd9'],fog:'#f2e6d2',fogN:8,fogF:18,hi:1.2,si:1.6,dist:2,pitch:.78,yawLim:.55,
-  hint:'진열대·곰 아저씨·화덕·창가를 눌러 보세요.',
+/* ======================= 애견용품샵 (once the bakery: its id stays 'bakery', so saves, requests and the map keep working) ======================= */
+PLD.bakery={n:'애견용품샵',bounds:[-1.45,1.45,-.5,1.05],start:[0,.95,Math.PI/2],sky:['#e4eef0','#f1f6f6'],fog:'#edf3f1',fogN:8,fogF:18,hi:1.2,si:1.6,dist:2,pitch:.78,yawLim:.55,
+  hint:'진열대·장난감 바구니·목욕용품 선반·화분 코너를 눌러 물건을 사요.',
   build(P,s){const st=pst('bakery');
-    pfloor(P,pmk(s,new THREE.PlaneGeometry(3.6,6),pmt('check',6,10,{r:.42,bump:.005}),0,0,1.6,{rx:-Math.PI/2,ns:true}));
-    pmk(s,new THREE.PlaneGeometry(40,40),pm('#c9b08a'),0,-.01,0,{rx:-Math.PI/2,ns:true});
-    const wm=pmt('stucco',3,1.5,{c:'#f8ecd2',bump:.004});
+    pfloor(P,pmk(s,new THREE.PlaneGeometry(3.6,6),pmt('check',6,10,{r:.42,bump:.005,c:'#eef0ea'}),0,0,1.6,{rx:-Math.PI/2,ns:true}));
+    pmk(s,new THREE.PlaneGeometry(40,40),pm('#b9b6a4'),0,-.01,0,{rx:-Math.PI/2,ns:true});
+    const wm=pmt('stucco',3,1.5,{c:'#eef4ec',bump:.004});
     pbx(s,3.6,1.7,.08,wm,0,0,-1.42);pbx(s,.08,1.7,6,wm,-1.8,0,1.6);pbx(s,.08,1.7,6,wm,1.8,0,1.6);
-    // shelves of loaves on the back wall
-    psign(s,'멍멍 베이커리',-.3,-1.36,0,'#8a4a22',.6).position.y=1.0;
-    // glass display counter
+    psign(s,'멍멍 애견용품',-.3,-1.36,0,'#2f6f62',.6).position.y=1.0;
+    // the food table, where the bread counter stood: bags of kibble, a crate of carrots, packets of jerky, a punnet of strawberries
     const ct=new THREE.Group();ct.position.set(-.3,0,-.95);s.add(ct);pbx(ct,1.5,.3,.42,pmt('plank',2,1,{c:'#c9a06c',rot:Math.PI/2}),0,0,0);prb(ct,1.56,.035,.48,.02,pmt('plank',2,.5,{c:'#8d6239'}),0,.3,0);
-    pmk(ct,new THREE.BoxGeometry(1.46,.22,.38),new THREE.MeshStandardMaterial({color:lc('#dff3f7'),roughness:.05,transparent:true,opacity:.28}),0,.44,0,{ns:true});
-    for(let i=0;i<3;i++){const x=-.5+i*.5,b=BREAD[i];
-      if(b.k==='bun')for(let j=0;j<3;j++)psp(ct,.055,'#d99a52',x-.1+j*.1,.37,0,{s:[1,.6,1]});
-      if(b.k==='cro')for(let j=0;j<2;j++)pmk(ct,new THREE.TorusGeometry(.05,.026,8,14,Math.PI*1.3),pm('#e2a85a'),x-.07+j*.14,.37,0,{rx:-Math.PI/2,rz:.6});
-      if(b.k==='cake'){pcy(ct,.09,.09,.08,'#fff6ec',x,.33,0);pcy(ct,.092,.092,.014,'#f4a6b4',x,.41,0);for(let j=0;j<4;j++)psp(ct,.016,'#e8394a',x+Math.cos(j*1.6)*.05,.43,Math.sin(j*1.6)*.05)}}
-    phot(P,{n:'빵 진열대',x:-.3,z:-.95,st:[-.3,-.42],fa:Math.PI/2,ty:.85,desc:()=>'먹고 싶은 빵을 골라요. 그 자리에서 먹어요.',acts:()=>BREAD.map(b=>({t:`${b.n} 먹기`,sub:`${b.c}코인`,dis:S.coins<b.c?'코인이 모자라요.':S.hunger>95?'배가 불러요.':'',an:'eat',csArg:{k:b.k},d:2.4,say:'냠냠!',
-      start:()=>ppay(b.c),go:()=>{pgain({hunger:b.h,mood:b.m,bond:b.b||0});hush(`${jo(b.n,'을','를')} 맛있게 먹었어요!`)}}))},[ct]);
+    pbx(ct,1.5,.1,.16,pmt('plank',2,.5,{c:'#b98a58'}),0,.335,-.13);
+    const top=.335,food=(k,x,y,z,ry,sc)=>{if(!W.food||!W.food[k])return;const m=W.food[k].clone();m.position.set(x,y,z);m.rotation.y=ry;if(sc)m.scale.multiplyScalar(sc);ct.add(m)};
+    for(const [x,z,c] of [[-.66,-.13,'#e8913a'],[-.5,-.13,'#4f8fc0'],[-.6,.06,'#e8913a']]){const y=z<-.1?top+.1:top;prb(ct,.14,.2,.065,.025,pm(c,.7),x,y,z);pbx(ct,.085,.065,.004,'#fffbef',x,y+.08,z+.034,{ns:true});psl(ct,.012,c,x,y+.112,z+.036,{s:[1,1,.3]})}
+    pbx(ct,.26,.05,.15,'#b98a58',-.17,top,.05);for(let i=0;i<5;i++)food('lettuce',-.27+i*.05,top+.05,.05,1.57+(i%2)*.2,1);
+    for(let i=0;i<3;i++){const x=-.24+i*.08;prb(ct,.07,.11,.02,.012,pm('#a0472c',.6),x,top+.1,-.13);pbx(ct,.04,.03,.003,'#fff1c9',x,top+.16,-.118,{ns:true})}
+    for(let i=0;i<3;i++)food('shrimp',.12+i*.07,top+.006,.06,-.6+i*.4,1);
+    pbx(ct,.2,.045,.13,'#fffbef',.48,top,.04);for(let i=0;i<6;i++)food('berry',.42+(i%3)*.055,top+.045,.01+((i/3)|0)*.06,i,1);
+    for(let i=0;i<3;i++){const x=.28+i*.14;prb(ct,.1,.13,.06,.02,pm(['#7fb069','#f2c14e','#9b6fc0'][i],.6),x,top+.1,-.13)}
+    for(const x of [-.58,-.17,.15,.48])pbx(ct,.07,.035,.004,'#fffbef',x,.24,.212,{ns:true});
+    phot(P,{n:'사료·간식 진열대',tn:'먹이',x:-.3,z:-.95,st:[-.3,-.42],fa:Math.PI/2,ty:.85,desc:()=>`사료와 간식을 팔아요. 가진 코인 ${S.coins}개`,acts:()=>Object.keys(FOODS).map(k=>shopAct('food',k))},[ct]);
     for(const x of [-.9,-.3,.3])P.obs.push({x,z:-.95,r:.24});
-    // the baker, by the till
+    // the keeper, by the till
     P.bear=pnpc(s,.75,-1.1,0,'bear');pbx(s,.4,.34,.34,pmt('plank',1,1,{c:'#c9a06c',rot:Math.PI/2}),.75,0,-.8);prb(s,.44,.03,.38,.02,pmt('plank',1,.5,{c:'#8d6239'}),.75,.34,-.8);pbx(s,.16,.1,.12,'#6b6f78',.75,.34,-.8);
-    phot(P,{n:'곰 아저씨',x:.75,z:-1.05,st:[.75,-.4],fa:Math.PI/2,ty:1.05,desc:()=>'빵집 주인 곰 아저씨예요. 화덕에서 빵 굽는 걸 도와줄 수 있어요.',acts:()=>{const n=pday(st);return[
-      {t:'인사하기',an:'nod',d:1.5,say:'안녕하세요!',go:()=>{pgain({bond:.5});if(!n.roll){n.roll=1;pgain({hunger:8,mood:3});note('곰 아저씨가 갓 구운 모닝빵을 하나 주셨어요!')}else hush('곰 아저씨가 손을 흔들어요.')}},
-      {t:'빵 굽기 돕기',sub:`오늘 ${pcapLeft(st,'bake',3)}번`,mini:{label:'빵이 노릇노릇해지면 꺼내요!',btn:'꺼내기!',once:true,dur:2.6,zone:[.55,.84],best:[.64,.74],grad:'linear-gradient(90deg,#f6e7c1,#ecc277 45%,#c98235 70%,#6b3a18)',
-        end:q=>{const left=pcapLeft(st,'bake',3);if(q===2){if(left){pcapHit(st,'bake');pearn(4,'황금빛 빵이 나왔어요! 코인 4개를 받았어요.')}else note('황금빛 빵이 나왔어요! (오늘 보상은 다 받았어요)');pgain({mood:4});say('완벽해요!')}
-          else if(q===1){if(left){pcapHit(st,'bake');pearn(2,'맛있게 구워졌어요. 코인 2개를 받았어요.')}else note('맛있게 구워졌어요.');pgain({mood:2})}
-          else{note('앗, 조금 탔어요… 다시 해 봐요.');say('앗 뜨거!')}}}}]}},[P.bear]);pprox(P,P.hots[P.hots.length-1],.75,.22,-.8,.24);P.obs.push({x:.75,z:-.85,r:.24},{x:.75,z:-1.1,r:.2});
-    // brick oven in the corner
-    const ov=new THREE.Group();ov.position.set(1.35,0,-.9);s.add(ov);pbx(ov,.6,.5,.55,pmt('brick',2,2.4,{bump:.02}),0,0,0);pmk(ov,new THREE.SphereGeometry(.3,18,12),pmt('brick',3,2.4,{bump:.02}),0,.5,0,{s:[1,.75,.92]});pbx(ov,.64,.03,.59,'#8d8676',0,.5,0);pmk(ov,new THREE.TorusGeometry(.135,.022,8,14,Math.PI),'#6b4a3a',0,.18,.28);
-    pmk(ov,new THREE.CircleGeometry(.13,20,0,Math.PI),pm('#2a1410'),0,.18,.278);P.glow=pmk(ov,new THREE.CircleGeometry(.1,16,0,Math.PI),new THREE.MeshBasicMaterial({color:0xff8a3a}),0,.19,.279);
-    pcy(ov,.05,.05,.35,'#8a3f2c',.15,.75,0);
-    phot(P,{n:'화덕',x:1.35,z:-.9,st:[1.05,-.4],fa:Math.atan2(.5,.3),ty:1.1,desc:()=>`장작불이 따뜻해요. 오늘 굽기 보상 ${pcapLeft(st,'bake',3)}번 남았어요.`,acts:()=>[{t:'불 쬐기',an:'nap',cs:'warm',d:3,say:'따뜻해…',go:()=>{pgain({mood:3});hush('화덕 앞이 따뜻해요.')}}]},[ov]);P.obs.push({x:1.35,z:-.9,r:.36});
+    phot(P,{n:'곰 사장님',x:.75,z:-1.05,st:[.75,-.4],fa:Math.PI/2,ty:1.05,desc:()=>'애견용품샵 주인 곰 사장님이에요. 가게 물건을 한눈에 보여 주고, 간식 포장 일도 맡겨요.',acts:()=>{const n=pday(st);return[
+      {t:'인사하기',an:'nod',d:1.5,say:'안녕하세요!',go:()=>{pgain({bond:.5});if(!n.treat){n.treat=1;S.food.shrimp++;note('곰 사장님이 육포 한 장을 덤으로 주셨어요!')}else hush('곰 사장님이 손을 흔들어요.')}},
+      {t:'물건 한눈에 보기',go:()=>{shop();show('shop')}},
+      {t:'간식 포장 돕기',sub:`오늘 ${pcapLeft(st,'bake',3)}번`,mini:{label:'저울 바늘이 초록 칸에 오면 멈춰요!',btn:'멈춤!',once:true,dur:2.6,zone:[.55,.84],best:[.64,.74],grad:'linear-gradient(90deg,#eef1ee,#cfe8c4 45%,#6fbf62 70%,#e8564a)',
+        end:q=>{const left=pcapLeft(st,'bake',3);if(q===2){if(left){pcapHit(st,'bake');pearn(4,'딱 맞게 포장했어요! 코인 4개를 받았어요.')}else note('딱 맞게 포장했어요! (오늘 보상은 다 받았어요)');pgain({mood:4});say('완벽해요!')}
+          else if(q===1){if(left){pcapHit(st,'bake');pearn(2,'잘 포장했어요. 코인 2개를 받았어요.')}else note('잘 포장했어요.');pgain({mood:2})}
+          else{note('앗, 무게가 안 맞아요… 다시 해 봐요.');say('앗!')}}}}]}},[P.bear]);pprox(P,P.hots[P.hots.length-1],.75,.22,-.8,.24);P.obs.push({x:.75,z:-.85,r:.24},{x:.75,z:-1.1,r:.2});
+    // the bath shelf in the corner where the oven stood: shampoo bottles, folded towels, a rubber duck
+    const ov=new THREE.Group();ov.position.set(1.35,0,-.9);s.add(ov);const SW='#f4f1ea';
+    pbx(ov,.62,.06,.46,SW,0,0,0);for(const sx of [-1,1])pbx(ov,.03,.82,.46,SW,sx*.295,0,0);pbx(ov,.62,.82,.02,SW,0,0,-.22);for(const y of [.3,.56,.8])pbx(ov,.59,.025,.44,SW,0,y,0);
+    for(let i=0;i<5;i++){const x=-.2+i*.1;pcy(ov,.026,.028,.13,pm(i%2?'#6fc3dc':'#8fd0e4',.3),x,.325,.05);pcy(ov,.014,.014,.03,'#fffbef',x,.455,.05)}
+    for(let i=0;i<3;i++)prb(ov,.17,.045,.13,.02,pm(['#f39aa8','#fff1c9','#8fc4a8'][i],.95),-.18+i*.18,.585,.04,{ry:(i-1)*.08});
+    for(let i=0;i<3;i++)prb(ov,.17,.045,.13,.02,pm(['#8fc4a8','#f39aa8','#fff1c9'][i],.95),-.18+i*.18,.63,.04,{ry:(1-i)*.06});
+    psp(ov,.035,'#ffd23f',.08,.86,.05,{s:[1.2,.9,1]});psp(ov,.022,'#ffd23f',.12,.91,.05);pcone(ov,.01,.02,'#f08a2e',.145,.905,.05,{rz:-1.57},8);
+    for(let i=0;i<4;i++)pcy(ov,.02,.02,.1,pm(['#6fc3dc','#fffbef','#8fd0e4','#f39aa8'][i],.3),-.22+i*.07,.825,.06);
+    phot(P,{n:'목욕용품 선반',tn:'목욕용품',x:1.35,z:-.9,st:[1.05,-.4],fa:Math.atan2(.5,.3),ty:1.1,desc:()=>`목욕할 때 쓰는 샴푸를 팔아요. 목욕 한 번에 샴푸 한 개를 써요.`,acts:()=>Object.keys(CARE).map(k=>shopAct('care',k))},[ov]);P.obs.push({x:1.35,z:-.9,r:.34});
     // window seat
-    const ws=new THREE.Group();ws.position.set(-1.45,0,.45);s.add(ws);pbx(ws,.5,.2,.7,pmt('plank',1,.6,{c:'#b98a58'}),0,0,0);prb(ws,.47,.07,.67,.05,pm('#e88f7a',.95),0,.2,0);for(const dz of [-.2,.2])prb(ws,.14,.1,.2,.045,pm(dz<0?'#fff1c9':'#8fc4a8',.95),-.14,.25,dz,{rz:.5});
-    {const vt=canvasTex(128,96,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#9fd2f2');g.addColorStop(.6,'#e4f3f6');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#8cc66f';x.beginPath();x.ellipse(30,h,60,30,0,0,7);x.fill();x.fillStyle='#74b45c';x.beginPath();x.ellipse(105,h+4,55,36,0,0,7);x.fill();x.fillStyle='#fff';for(const [cx,cy,r] of [[40,22,10],[54,20,13],[68,24,9]]){x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}});vt.encoding=THREE.sRGBEncoding;
+    const ws=new THREE.Group();ws.position.set(-1.45,0,.45);s.add(ws);pbx(ws,.5,.2,.7,pmt('plank',1,.6,{c:'#b98a58'}),0,0,0);prb(ws,.47,.07,.67,.05,pm('#8fc4a8',.95),0,.2,0);for(const dz of [-.2,.2])prb(ws,.14,.1,.2,.045,pm(dz<0?'#fff1c9':'#f39aa8',.95),-.14,.25,dz,{rz:.5});
+    {const vt=canvasTex(128,96,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#9fd2f2');g.addColorStop(.6,'#e4f3f6');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#8cc66f';x.beginPath();x.ellipse(30,h,60,30,0,0,7);x.fill();x.fillStyle='#74b45c';x.beginPath();x.ellipse(105,h+4,55,36,0,0,7);x.fill();x.fillStyle='#fff';for(const [cx,cy,r] of [[40,22,10],[54,20,13],[68,24,9]]){x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}});
       pmk(s,new THREE.PlaneGeometry(.75,.55),new THREE.MeshBasicMaterial({map:vt}),-1.755,.75,.45,{ry:Math.PI/2,ns:true})}
     for(const [w,h,y,z] of [[.06,.6,.47,.45],[.8,.05,1.03,.45],[.8,.05,.47,.45]])pbx(s,.03,h===.6?.6:.05,h===.6?.06:.8,'#fffbef',-1.75,y,z);
     phot(P,{n:'창가 자리',x:-1.45,z:.45,st:[-1.0,.45],fa:Math.PI,ty:.7,desc:()=>'햇살이 드는 창가예요.',acts:()=>[{t:'창가에서 쉬기',an:'nap',d:3.5,say:'포근해…',go:()=>{pgain({mood:6});hush('창가에서 푹 쉬었어요.')}},{t:'창밖 구경',an:'look',d:2.6,go:()=>{pgain({mood:2});hush('밖에 새가 날아가요.')}}]},[ws]);P.obs.push({x:-1.45,z:.3,r:.24},{x:-1.45,z:.6,r:.24});
-    // a little table
-    pcy(s,.3,.3,.03,pmt('plank',2,2,{c:'#d3a878'}),.75,.42,.45,{},28);pcy(s,.03,.04,.42,'#8d6239',.75,0,.45);for(const dx of [-.42,.42]){pcy(s,.1,.11,.21,'#b98a58',.75+dx,0,.45);prb(s,.25,.06,.25,.11,pm('#e88f7a',.95),.75+dx,.2,.45)}P.obs.push({x:.75,z:.45,r:.32},{x:.33,z:.45,r:.13},{x:1.17,z:.45,r:.13});
-    prug(s,-.35,.38,.6,['#f1dcc0','#d98f6a','#b8563f'],1.25);pmat(s,0,1.34,.62,.3,'#8a5a3a','#c79a6b');
-    // a basket of baguettes, something on the table, the menu board, plants by the door
-    pcy(s,.11,.09,.2,'#c8a06a',-1.28,0,-.95);for(let i=0;i<4;i++)pmk(s,new THREE.CylinderGeometry(.022,.022,.42,8),'#d99a52',-1.28+(i-1.5)*.04,.3,-.95+(i%2)*.04,{rz:(i-1.5)*.12,rx:(i%2-.5)*.2});P.obs.push({x:-1.28,z:-.95,r:.14});
-    pcy(s,.1,.1,.012,'#fffbef',.75,.45,.45);pmk(s,new THREE.TorusGeometry(.04,.022,8,14,Math.PI*1.3),pm('#e2a85a'),.75,.48,.45,{rx:-Math.PI/2,rz:.6});
-    pbx(s,.03,.52,.8,'#7a5232',1.745,.72,.15);pbx(s,.02,.44,.72,'#2f3b33',1.725,.76,.15);for(let i=0;i<4;i++)pbx(s,.006,.02,.2+((i*7)%3)*.12,'#e9efe6',1.712,1.08-i*.09,.15-((i*5)%3)*.05);
+    // a big wicker basket of toys where the table stood, and a crate of chews beside it
+    const tb=new THREE.Group();tb.position.set(.75,0,.45);s.add(tb);pcy(tb,.27,.23,.24,pmt('plank',3,1,{c:'#c8a06a'}),0,0,0,{},28);pmk(tb,new THREE.TorusGeometry(.265,.022,8,32),pm('#a8804a'),0,.24,0,{rx:Math.PI/2});pcy(tb,.255,.255,.01,'#6b4a2e',0,.205,0,{},28);
+    for(let i=0;i<24;i++){const a=i*2.4,r=i?.035+(i%5)*.045:0,k=['ball','bone','hand','ribbon','ball'][i%5];const t=makeToy(k),g=t.g;g.remove(t.pick);g.scale.setScalar(1.15);g.position.set(Math.cos(a)*r,.212+((i*7)%5)*.011+(r<.1?.02:0),Math.sin(a)*r);g.rotation.y=a*1.7;g.rotation.z=(i%3-1)*.3;tb.add(g)}
+    pbx(tb,.24,.1,.16,'#b98a58',-.38,0,.12,{ry:.3});for(let i=0;i<3;i++){const t=makeToy(i%2?'bone':'ribbon'),g=t.g;g.remove(t.pick);g.position.set(-.38+(i-1)*.06,.105,.12);g.rotation.y=.3+i*.2;tb.add(g)}
+    phot(P,{n:'장난감 바구니',tn:'장난감',x:.75,z:.45,st:[.75,.05],fa:-Math.PI/2,ty:.6,desc:()=>'공, 뼈다귀, 오리, 밧줄이 가득해요. 한 번 사면 집에서 계속 갖고 놀아요.',acts:()=>Object.keys(TOYS).map(k=>shopAct('toy',k))},[tb]);
+    P.obs.push({x:.75,z:.45,r:.3},{x:.4,z:.57,r:.13});
+    // the plant corner where the baguettes stood: pots for the living room
+    const pc=new THREE.Group();pc.position.set(-1.28,0,-.95);s.add(pc);pbx(pc,.36,.12,.3,'#b98a58',0,0,0);pplanter(pc,-.06,-.03,.75);
+    {pcy(pc,.055,.045,.09,'#f04e6a',.1,.12,.06);pcy(pc,.05,.05,.01,'#5e4027',.1,.205,.06);for(let i=0;i<3;i++){const f=pflower(pc,.1+(i-1)*.02,.06+(i%2)*.015,['#f04e6a','#ffd23f','#ff7aa2'][i],.13);f.position.y+=.2}}
+    phot(P,{n:'화분 코너',tn:'화분',x:-1.28,z:-.95,st:[-1.0,-.45],fa:Math.atan2(.5,-.28),ty:.75,desc:()=>'거실에 둘 화분을 팔아요. 사면 집에 가서 바로 놓여 있어요.',acts:()=>Object.keys(DECO).map(k=>shopAct('deco',k))},[pc]);P.obs.push({x:-1.28,z:-.95,r:.2});
+    prug(s,-.35,.38,.6,['#eef1e4','#8fc4a8','#2f6f62'],1.25);pmat(s,0,1.34,.62,.3,'#2f6f62','#8fc4a8');
     pplanter(s,-1.56,1.28,1.15);pplanter(s,1.56,1.28,1.15,'#8fa3b0');
-    P.tick=dt=>{P.stm=(P.stm||0)-dt;if(P.stm<=0){P.stm=.55;P.stk=!P.stk;if(P.stk)pfx('#ffffff',1.5,1.15,-.9,1,{g:-.05,v0:.14,v1:.05,s:.1,l:1.9,r:.03,a:.35});else pfx('#ffffff',-.3+(Math.random()-.5)*.9,.5,-.95,1,{g:-.03,v0:.07,v1:.03,s:.06,l:1.4,r:.02,a:.22})}};
-    const lamp=new THREE.PointLight(0xffc27a,.6,3.5);lamp.position.set(1.2,.6,-.6);s.add(lamp);
-    P.draw=()=>{pnpcBob(P.bear);lamp.intensity=.6+Math.sin(tm*7)*.08+Math.sin(tm*3.1)*.07;P.glow.material.color.setRGB(1,.45+Math.sin(tm*7)*.08+Math.sin(tm*3.1)*.06,.15)}},
-  inv(){return[]},hello:()=>'빵집에 들어왔어요. 고소한 냄새가 나요!'};
+    const lamp=new THREE.PointLight(0xfff0d8,.35,3.5);lamp.position.set(1.0,.9,-.5);s.add(lamp);
+    P.draw=()=>{pnpcBob(P.bear)}},
+  enter(){if(!S.tip.shop){S.tip.shop=1;setTimeout(()=>{if(pxOn())note('애견용품샵이에요! 진열대·바구니·선반을 누르면 먹이·장난감·샴푸·화분을 살 수 있어요.')},900)}},
+  inv(){return[]},hello:()=>'애견용품샵에 들어왔어요. 새 장난감 냄새가 나요!'};
 
 /* ======================= 꽃집 ======================= */
 const FLW=['#ff7aa2','#ffd23f','#b28cff','#ff8a4c','#ffffff'];
@@ -4394,7 +4427,7 @@ function start(data){
   $('meters').innerHTML=ST.map(([k,n,c])=>`<div class="st"><div class="sl"><span>${n}</span><b id="v-${k}"></b></div><div class="bar"><i id="b-${k}" style="background:${c}"></i></div></div>`).join('');
   $('tray').innerHTML=Object.entries(FOODS).map(([k,f])=>`<button class="fd" data-food="${k}">${fimg(k)}<span>${f.n} <b id="c-${k}"></b></span></button>`).join('');
   $('tray').addEventListener('click',e=>{const b=e.target.closest('[data-food]');if(!b)return;listShow(false);if(b.dataset.food==='pellet')pourStart();else{setFood(b.dataset.food);hush(`${jo(FOODS[b.dataset.food].n,'을','를')} 골랐어요. 바닥을 누르면 놓아 줘요.`)}});   // kibble goes into the bowl; the rest is put on the floor
-  $('ttray').innerHTML=Object.entries(TOYS).map(([k,t])=>`<button class="fd" data-toy="${k}" aria-pressed="false">${TIMG[k]?`<img class="ic" src="${TIMG[k]}" alt="">`:'<span class="ic"></span>'}<span>${t.n}</span></button>`).join('');
+  toyTray();
   $('ttray').addEventListener('click',e=>{const b=e.target.closest('[data-toy]');if(!b)return;const k=b.dataset.toy,t=TOYS[k];listShow(false);
     if(TY.k===k){hush(toyNear()?`${jo(t.n,'이','가')} 바로 앞에 있어요. 눌러서 집어 보세요.`:`${jo(t.n,'은','는')} 멀리 있어요. 바닥을 누르면 가져와요.`);return}
     if(TY.st==='held')handAt(0,0,false);spawnToy(k);SND.boop();hush(`${jo(t.n,'을','를')} 꺼냈어요. ${t.d}${bat(t.d)?'이에요':'예요'}.`)});

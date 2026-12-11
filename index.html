@@ -346,6 +346,7 @@ button.hcard:hover{background:var(--glass2)}
 body.racing .side,body.walking .side{display:none!important}
 .fan{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:66px}
 .tray{position:absolute;left:auto;bottom:auto;right:calc(max(12px,env(safe-area-inset-right,0px)) + var(--sw,108px) + 8px);top:72px;z-index:4;flex-direction:column;align-items:stretch;gap:2px;padding:5px;border-radius:18px;max-width:none;max-height:calc(100% - 84px);overflow-y:auto;overflow-x:hidden;background:var(--glass2);animation:trin .16s ease-out}
+.tray .tnote{margin:3px 6px 2px;max-width:150px;font:12px/1.35 Jua,sans-serif;color:var(--hi);opacity:.78;white-space:normal}
 .tray .fd{flex-direction:row;justify-content:flex-start;gap:6px;min-height:38px;padding:2px 14px 2px 6px;border-radius:12px;font-size:15px;line-height:1.2}
 @keyframes trin{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 @media(max-height:350px){.side{top:64px;gap:1px;padding:4px}.sb{height:29px}.tray{top:64px;max-height:calc(100% - 72px)}.tray .fd{min-height:34px}}
@@ -425,6 +426,7 @@ body.cutting .cskip{opacity:.9;pointer-events:auto}
 <symbol id="i-walk" viewBox="0 0 24 24"><path d="M12 22V3M12 5h7l2 2.5L19 10h-7M12 12H5l-2 2.5L5 17h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
 <symbol id="s-home" viewBox="0 0 24 24"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v10h12V10M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></symbol>
 <symbol id="s-bread" viewBox="0 0 24 24"><path d="M4 12.5C4 8.5 7.6 6 12 6s8 2.5 8 6.5V19H4zM9 9.5l-1 3M13 9l-1 3.2M17 9.8l-1 2.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="s-shop" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
 <symbol id="s-flower" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="8" r="2"/><path d="M12 6a2.6 2.6 0 1 1 3.4 2.6M14.6 9.4a2.6 2.6 0 1 1-2.6 3.6M12 13a2.6 2.6 0 1 1-3.4-3.6M8.6 9.4A2.6 2.6 0 1 1 12 6M12 13v8M12 18.5c1.6-2 3.6-2.4 5.5-2.2"/></g></symbol>
 <symbol id="s-pond" viewBox="0 0 24 24"><path d="M3 9.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></symbol>
 <symbol id="s-slide" viewBox="0 0 24 24"><path d="M5 21V6h3.5v15M5 10.5h3.5M5 15h3.5M8.5 7l10 11.5H21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
@@ -476,7 +478,6 @@ body.cutting .cskip{opacity:.9;pointer-events:auto}
     <button class="sb" data-mode="play" aria-pressed="false"><svg aria-hidden="true"><use href="#i-play"/></svg><span>장난감</span></button>
     <button class="sb" id="raceb"><svg aria-hidden="true"><use href="#i-race"/></svg><span>경주</span></button>
     <button class="sb" id="walkb"><svg aria-hidden="true"><use href="#i-walk"/></svg><span>산책</span></button>
-    <button class="sb" id="shopb"><svg aria-hidden="true"><use href="#i-shop"/></svg><span>상점</span></button>
     <button class="sb reqb" id="reqb" title="오늘의 부탁 보기"><svg aria-hidden="true"><use href="#i-req"/></svg><span id="reqt">부탁</span></button>
     <button class="sb reqb" id="bookb" title="훈련 수첩: 가르칠 수 있는 동작과 배운 훈련 보기"><svg aria-hidden="true"><use href="#i-book"/></svg><span id="bookt">훈련</span></button>
     <button class="sb" id="menu" aria-expanded="false" aria-label="설정 열기"><svg aria-hidden="true"><use href="#i-gear"/></svg><span>설정</span></button>
@@ -589,8 +590,8 @@ body.cutting .cskip{opacity:.9;pointer-events:auto}
   <div class="row"><button class="tb" id="wroom">방으로</button><button class="tb alt" id="wagain">다른 코스로 또 가기</button></div>
 </div></div>
 <div class="ov" id="ov-shop" role="dialog" aria-modal="true" aria-labelledby="stt"><div class="sheet">
-  <div class="sh"><h2 id="stt">상점</h2><button class="x" data-close>닫기</button></div>
-  <p class="sub">가진 코인 <b id="scoin">0</b>개 · 경주에서 코인을 벌 수 있어요.</p>
+  <div class="sh"><h2 id="stt">애견용품샵</h2><button class="x" data-close>닫기</button></div>
+  <p class="sub">가진 코인 <b id="scoin">0</b>개 · 경주와 부탁으로 코인을 벌 수 있어요.</p>
   <div id="shopl"></div>
 </div></div>
 <div class="ov" id="ov-req" role="dialog" aria-modal="true" aria-labelledby="qtt"><div class="sheet">
